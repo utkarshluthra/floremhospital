@@ -144,8 +144,71 @@ for (let i = 0; i < 5; i++) await thr('POST', '/api/auth/login', { email: 'nobod
 r = await thr('POST', '/api/auth/login', { email: 'nobody@florem.test', password: 'guess-x-abcdef' });
 ok(r.status === 429, 'repeated failed logins are slowed down', r.status);
 
+
+/* ----- front desk: call-back form, CAPTCHA, inbox, doctors ----- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const solve = c => c.question.match(/(\d+) \+ (\d+)/).slice(1).reduce((a, b) => a + Number(b), 0);
+r = await anon('GET', '/api/form-config');
+ok(r.status === 200 && r.data.captcha.type === 'builtin' && r.data.challenge?.token, 'form config gives a check question');
+let ch = r.data.challenge;
+const form = { name: 'Harpreet Kaur', phone: '+91 98765 43210', need: 'Pregnancy care', callTime: 'morning', message: 'First pregnancy, 7 weeks', consent: true };
+r = await anon('POST', '/api/queries', { ...form, captchaToken: ch.token, captchaAnswer: solve(ch) });
+ok(r.status === 400 && r.data.code === 'captcha', 'form sent in under 3 seconds is refused', JSON.stringify(r.data));
+await sleep(3100);
+r = await anon('POST', '/api/queries', { ...form, captchaToken: ch.token, captchaAnswer: solve(ch) + 1 });
+ok(r.status === 400 && r.data.code === 'captcha', 'wrong check answer is refused');
+r = await anon('POST', '/api/queries', { ...form, consent: false, captchaToken: ch.token, captchaAnswer: solve(ch) });
+ok(r.status === 422 && r.data.problems.some(p => p.field === 'consent'), 'consent is required');
+r = await anon('POST', '/api/queries', { ...form, captchaToken: ch.token, captchaAnswer: solve(ch) });
+ok(r.status === 201 && r.data.firstName === 'Harpreet', 'valid call-back request is accepted', JSON.stringify(r.data));
+r = await anon('POST', '/api/queries', { ...form, phone: '9876500000', captchaToken: ch.token, captchaAnswer: solve(ch) });
+ok(r.status === 400, 'a check token cannot be used twice');
+r = await anon('POST', '/api/queries', { ...form, name: 'Bot', website: 'http://spam.example' });
+ok(r.status === 201, 'honeypot submissions look accepted to bots');
+ch = (await anon('GET', '/api/captcha')).data; await sleep(3100);
+r = await anon('POST', '/api/queries', { ...form, captchaToken: ch.token, captchaAnswer: solve(ch) });
+ok(r.data.duplicate === true, 'same number twice in 12 hours is not duplicated');
+
+r = await admin('GET', '/api/admin/queries?status=new');
+const inbox = r.data.queries;
+ok(r.status === 200 && inbox.length === 1 && inbox[0].phone === '9876543210' && inbox[0].callTimeLabel.startsWith('Morning'), 'request shows in the admin inbox (bot one filtered out)', JSON.stringify(r.data).slice(0, 300));
+r = await admin('PUT', `/api/admin/queries/${inbox[0].id}`, { status: 'booked', notes: 'Booked with Dr. Swarnima, Tue 11 am' });
+ok(r.status === 200 && r.data.query.status === 'booked' && r.data.query.handledByName, 'mark request as booked with a note');
+r = await admin('GET', '/api/admin/queries.csv');
+ok(typeof r.data === 'string' && r.data.includes('Harpreet Kaur') && r.data.includes('Booked with Dr. Swarnima'), 'admin can export requests as CSV');
+r = await anon('GET', '/api/admin/queries');
+ok(r.status === 401, 'inbox needs sign-in');
+
+r = await admin('POST', '/api/admin/users', { name: 'Front Desk', email: 'desk@florem.test', role: 'editor', worlds: ['mc'], perms: ['queries'] });
+const desk = client();
+await desk('POST', '/api/auth/login', { email: 'desk@florem.test', password: r.data.tempPassword });
+await desk('POST', '/api/auth/password', { current: r.data.tempPassword, next: 'DeskPass2026x' });
+r = await desk('GET', '/api/admin/queries?status=all');
+ok(r.status === 200, 'staff given request access can see the inbox');
+r = await desk('GET', '/api/admin/doctors');
+ok(r.status === 403, 'but not the doctors list');
+r = await desk('DELETE', `/api/admin/queries/${inbox[0].id}`);
+ok(r.status === 403, 'only admins can delete requests');
+
+r = await admin('GET', '/api/admin/doctors');
+ok(r.status === 200 && r.data.doctors.length === 4, 'four doctors seeded');
+const docs = r.data.doctors;
+r = await admin('POST', '/api/admin/doctors', { name: 'Dr. Test Nephro', role: 'Nephrology', world: 'care', timings: 'Mon to Sat, 10 am to 2 pm', bio: 'Kidney care and dialysis.' });
+ok(r.status === 201 && r.data.doctor.sortOrder > docs[3].sortOrder, 'add a doctor');
+const nd = r.data.doctor;
+r = await admin('POST', '/api/admin/doctors/order', { ids: [nd.id, ...docs.map(d => d.id)] });
+r = await anon('GET', '/api/doctors');
+ok(r.data.doctors[0].name === 'Dr. Test Nephro', 'new order shows on the public site');
+r = await admin('PUT', `/api/admin/doctors/${nd.id}`, { ...nd, visible: false });
+r = await anon('GET', '/api/doctors');
+ok(!r.data.doctors.some(d => d.id === nd.id), 'hidden doctor is not shown publicly');
+r = await admin('POST', '/api/admin/upload?scope=doctors&name=doc.webp', webp, { 'content-type': 'image/webp' });
+ok(r.status === 201, 'doctor photo upload');
+r = await admin('DELETE', `/api/admin/doctors/${nd.id}`);
+ok(r.status === 200, 'remove a doctor');
+
 r = await admin('GET', '/api/admin/stats');
-ok(r.data.stats.care && r.data.activity.length > 3, 'dashboard stats and activity');
+ok(r.data.stats.care && r.data.activity.length > 3 && r.data.queriesNew === 0, 'dashboard stats, activity and new-request count');
 r = await admin('POST', '/api/auth/logout');
 r = await admin('GET', '/api/auth/me');
 ok(r.data.user === null, 'sign out');

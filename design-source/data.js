@@ -37,7 +37,7 @@ const DOCS = {
 // level: now | today | book
 const NAV = {
   "I'm pregnant":[
-    {c:"Just found out, or planning", l:"book", k:"obs", h:"Book your first pregnancy visit.", p:"We'll confirm the pregnancy, date it with a scan between 6 and 9 weeks, and plan your visits. Book online and the first consultation and ultrasound are free.", b:"Any earlier reports, a list of medicines you take"},
+    {c:"Just found out, or planning", l:"book", k:"obs", h:"Book your first pregnancy visit.", p:"We'll confirm the pregnancy, date it with a scan between 6 and 9 weeks, and plan your visits.", b:"Any earlier reports, a list of medicines you take"},
     {c:"Routine check-up or scan", l:"book", k:"obs", h:"Book your antenatal visit.", p:"Pick a morning slot. Your scans, blood tests and doctor visit can be done in one trip.", b:"Previous scans and your pregnancy file"},
     {c:"Bleeding or leaking fluid", l:"now", f:1, k:"obs", h:"Come in now. Don't wait for it to stop.", p:"Bleeding or a gush of fluid in pregnancy needs a same-hour check. Call ahead so the labour room is ready for you.", b:"Pregnancy reports, someone to accompany you"},
     {c:"Bad headache, blurred vision or swelling", l:"now", f:1, k:"obs", h:"Come in now for a blood pressure check.", p:"These can be signs of preeclampsia, which can turn serious quickly. We'll check your blood pressure, urine and baby straight away.", b:"Pregnancy reports"},
@@ -87,7 +87,7 @@ const FAQ = [
   ["When is Florem open?","Emergency, the labour room, NICU and ICU are open 24 hours, every day. Outpatient clinics, the lab and radiology run 9 am to 5 pm, Monday to Friday. Call ahead to confirm a doctor's timing."],
   ["Is Florem only for women and children?","No. We're best known for pregnancy, newborn and child care, but we also treat adults in critical care, general medicine, neurology, kidney care, gastroenterology, neurosurgery, pain medicine and our burn unit."],
   ["Which insurance and schemes do you accept?","We're empanelled with 27 insurers, TPAs and schemes, including CGHS, ECHS, ESIC, CAPF, Northern Railways and Airport Authority of India, plus major private insurers. Our desk handles cashless approvals."],
-  ["What do I get if I book online?","Your first consultation and first ultrasound are free, and lab tests are 20% off. You can book online any time, or call us during working hours."],
+  ["How does booking online work?","Leave your name and number in the form, and say what you need. Our desk calls you back to fix a time with the right doctor. For anything urgent, call 77103 06161 instead."],
   ["Is there parking?","Yes, mainly for two-wheelers. For cars, drop off at the entrance and our staff will guide you."],
   ["Do you have wheelchairs?","Yes, for anyone who can't walk comfortably, including after an accident. Ask at the entrance and someone will bring one to you."],
   ["Is food available for families?","Our canteen serves fresh, nutritious meals at prices below the local market."],

@@ -49,6 +49,13 @@ const I = {
   edit: svg('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>'),
   power: svg('<path d="M12 3v9M6.4 6.4a8 8 0 1 0 11.2 0"/>'),
   move: svg('<path d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"/>'),
+  phone: svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
+  chat: svg('<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/>'),
+  inbox: svg('<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/>'),
+  doctor: svg('<circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M12 14v4M10 16h4"/>'),
+  up: svg('<path d="m6 15 6-6 6 6"/>'),
+  down: svg('<path d="m6 9 6 6 6-6"/>'),
+  download: svg('<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>'),
 };
 
 const state = { user: null, world: 'mc', stats: {}, activity: [], labels: {}, aiLabels: false, dirty: false, lastHash: '' };
@@ -194,7 +201,7 @@ async function boot() {
 function loginArt() {
   return `<section class="login-art">
     <img src="/assets/img/florem-logo.png" alt="Florem Hospital">
-    <div><h1>The health library editor.</h1><p>Write, label and publish the articles families read on floremhospital.com. Ob/Gyn and Blue articles are kept in separate workspaces.</p></div>
+    <div><h1>The Florem website editor.</h1><p>Publish health articles, keep the doctors list up to date, and answer call-back requests from floremhospital.com. Ob/Gyn and Blue articles are kept in separate workspaces.</p></div>
     <div class="worlds-key"><span><i class="dot mc"></i>Ob/Gyn: mother and child</span><span><i class="dot care"></i>Blue: advanced care</span></div>
   </section>`;
 }
@@ -287,6 +294,8 @@ async function signOut() {
 
 /* ================= shell and routing ================= */
 const allowed = w => state.user.worlds.includes(w);
+const can = p => state.user.role === 'admin' || (state.user.perms || []).includes(p);
+let viewTimer = null;
 
 function start() {
   const fromHash = location.hash.split('/')[1];
@@ -308,7 +317,7 @@ function renderShell() {
   <div class="scrim" id="scrim"></div>
   <div class="shell">
     <aside class="rail" id="rail" aria-label="Editor navigation">
-      <div class="logo"><img src="/assets/img/florem-logo.png" alt="Florem Hospital"><small>Health library<br>editor</small></div>
+      <div class="logo"><img src="/assets/img/florem-logo.png" alt="Florem Hospital"><small>Website<br>editor</small></div>
       <div class="wswitch"><p>Workspace</p>${tile('mc')}${tile('care')}</div>
       <nav class="rnav">
         <a href="#" data-view="articles">${I.doc}Articles</a>
@@ -316,6 +325,9 @@ function renderShell() {
         <a href="#" data-view="labels">${I.tag}Labels</a>
         <a href="#" data-view="images">${I.image}Images</a>
         <a href="#" data-view="trash">${I.trash}Trash<em data-trash></em></a>
+        ${can('queries') || can('doctors') ? '<hr>' : ''}
+        ${can('queries') ? `<a href="#" data-view="queries">${I.inbox}Call-back requests<em data-qnew></em></a>` : ''}
+        ${can('doctors') ? `<a href="#" data-view="doctors">${I.doctor}Doctors</a>` : ''}
         ${u.role === 'admin' ? `<hr><a href="#" data-view="team">${I.users}Team</a>` : ''}
         <hr><a href="/#/blog" target="_blank" rel="noopener">${I.globe}View health library</a>
       </nav>
@@ -339,7 +351,7 @@ const closeRail = () => { $('#rail')?.classList.remove('open'); $('#scrim')?.cla
 
 function switchWorld(w) {
   if (!allowed(w) || w === state.world) return;
-  const view = location.hash.split('/')[2] || 'articles';
+  const view = location.hash.split('?')[0].split('/')[2] || 'articles';
   go(`#/${w}/${['edit', 'new'].includes(view) ? 'articles' : view}`);
   closeRail();
 }
@@ -374,12 +386,13 @@ addEventListener('hashchange', async () => {
 addEventListener('beforeunload', e => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 async function route() {
-  const [, w, view = 'articles', id] = location.hash.split('/');
+  const [, w, view = 'articles', id] = location.hash.split('?')[0].split('/');
   if (!W[w] || !allowed(w)) return go(`#/${state.world}/articles`, true);
   setWorld(w);
   state.lastHash = location.hash;
   $$('.rnav a[data-view]').forEach(a => a.setAttribute('aria-current', a.dataset.view === (view === 'edit' ? 'articles' : view) ? 'page' : 'false'));
   const main = $('#main');
+  clearInterval(viewTimer);
   main.innerHTML = '';
   scrollTo(0, 0);
   try {
@@ -390,6 +403,8 @@ async function route() {
     else if (view === 'images') await viewImages(main);
     else if (view === 'trash') await viewTrash(main);
     else if (view === 'team' && state.user.role === 'admin') await viewTeam(main);
+    else if (view === 'queries' && can('queries')) await viewQueries(main);
+    else if (view === 'doctors' && can('doctors')) await viewDoctors(main);
     else go(`#/${w}/articles`, true);
   } catch (e) {
     if (e.status !== 401) { main.innerHTML = `<div class="notice bad">${esc(e.message)}</div><button class="btn btn-line" id="reload">Reload</button>`; $('#reload').onclick = () => location.reload(); }
@@ -399,7 +414,7 @@ async function route() {
 async function refreshStats() {
   try {
     const r = await api('GET', 'admin/stats');
-    state.stats = r.stats; state.activity = r.activity;
+    state.stats = r.stats; state.activity = r.activity; state.queriesNew = r.queriesNew;
     paintCounts();
   } catch { /* counts are optional */ }
 }
@@ -411,7 +426,12 @@ function paintCounts() {
   }
   const t = $('[data-trash]'), s = state.stats[state.world];
   if (t) t.textContent = s?.trash ? s.trash : '';
+  const qn = $('[data-qnew]'), n = state.queriesNew || 0;
+  if (qn) { qn.textContent = n || ''; qn.classList.toggle('hot', n > 0); }
+  document.title = `${n ? `(${n}) ` : ''}Website editor | Florem Hospital`;
 }
+// Keep the new-request count fresh while the editor is open.
+setInterval(() => { if (state.user && !document.hidden) refreshStats(); }, 60_000);
 
 async function ensureLabels(world, force = false) {
   if (!state.labels[world] || force) state.labels[world] = (await api('GET', `admin/labels?world=${world}`)).labels;
@@ -1256,7 +1276,8 @@ async function viewTrash(main) {
 /* ================= team ================= */
 async function viewTeam(main) {
   const { users } = await api('GET', 'admin/users');
-  const access = u => u.worlds.map(w => `<span class="chip"><i class="dot ${w}"></i>${W[w].name}</span>`).join('');
+  const access = u => u.worlds.map(w => `<span class="chip"><i class="dot ${w}"></i>${W[w].name}</span>`).join('') +
+    (u.role !== 'admin' ? (u.perms || []).map(p => `<span class="chip">${p === 'queries' ? 'Requests' : 'Doctors'}</span>`).join('') : '');
   main.innerHTML = `<div class="topline"><div><h1>Team</h1><p>Who can sign in to the editor. Editors only see the workspaces you give them. Admins see everything and manage the team.</p></div>
     <button class="btn btn-primary" id="addU">${I.plus}Add a person</button></div>
     <div class="list"><div class="trow head"><span>Person</span><span class="role">Role</span><span class="acc">Access</span><span class="seen">Last sign-in</span><span></span></div>
@@ -1294,7 +1315,10 @@ function userDialog(u, after) {
     <label class="field"><span>Role</span><select class="select" name="role"><option value="editor" ${u?.role !== 'admin' ? 'selected' : ''}>Editor: writes and publishes articles</option><option value="admin" ${u?.role === 'admin' ? 'selected' : ''}>Admin: everything, plus the team</option></select></label>
     <fieldset class="field" id="accF" style="border:0"><span>Workspaces they can use</span>
       <label class="check"><input type="checkbox" name="w" value="mc" ${!u || u.worlds.includes('mc') ? 'checked' : ''}><span><b>Ob/Gyn</b>, mother and child articles</span></label>
-      <label class="check"><input type="checkbox" name="w" value="care" ${u?.worlds.includes('care') ? 'checked' : ''}><span><b>Blue</b>, advanced care articles</span></label></fieldset>
+      <label class="check"><input type="checkbox" name="w" value="care" ${u?.worlds.includes('care') ? 'checked' : ''}><span><b>Blue</b>, advanced care articles</span></label>
+      <span style="margin-top:10px">Front desk</span>
+      <label class="check"><input type="checkbox" name="p" value="queries" ${u?.perms?.includes('queries') ? 'checked' : ''}><span><b>Call-back requests</b>. They will see patients' names and phone numbers</span></label>
+      <label class="check"><input type="checkbox" name="p" value="doctors" ${u?.perms?.includes('doctors') ? 'checked' : ''}><span><b>Doctors list</b>, add and edit doctors on the website</span></label></fieldset>
     <div class="notice bad" id="uErr" hidden></div>
     <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">${u ? 'Save' : 'Add and create password'}</button></div></form>`);
   const f = d.querySelector('#uf');
@@ -1303,7 +1327,7 @@ function userDialog(u, after) {
   f.role.onchange = syncRole; syncRole();
   f.onsubmit = async e => {
     e.preventDefault();
-    const data = { name: f.name.value, role: f.role.value, worlds: $$('input[name=w]:checked', f).map(i => i.value) };
+    const data = { name: f.name.value, role: f.role.value, worlds: $$('input[name=w]:checked', f).map(i => i.value), perms: $$('input[name=p]:checked', f).map(i => i.value) };
     try {
       if (u) { await api('PUT', `admin/users/${u.id}`, data); d.close(); toast('Saved.'); after(); }
       else { const r = await api('POST', 'admin/users', { ...data, email: f.email.value }); after(); showTempPassword(r.user, r.tempPassword); }
@@ -1312,13 +1336,168 @@ function userDialog(u, after) {
 }
 
 function showTempPassword(u, pw) {
-  const msg = `Hi ${u.name.split(' ')[0]}, here is your login for the Florem health library editor.\n\nAddress: ${location.origin}/admin\nEmail: ${u.email}\nTemporary password: ${pw}\n\nYou'll be asked to choose your own password when you first sign in.`;
+  const msg = `Hi ${u.name.split(' ')[0]}, here is your login for the Florem website editor.\n\nAddress: ${location.origin}/admin\nEmail: ${u.email}\nTemporary password: ${pw}\n\nYou'll be asked to choose your own password when you first sign in.`;
   const d = openDialog(`<h2>Temporary password for ${esc(u.name)}</h2><p>Share this with them privately. It is shown only once.</p>
     <div class="secret"><code>${esc(pw)}</code><button class="btn btn-line btn-sm" data-cp>${I.copy}Copy</button></div>
     <div class="dlg-acts"><a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Send on WhatsApp</a><button class="btn btn-line" data-msg>${I.copy}Copy message</button><button class="btn btn-primary" data-close>Done</button></div>`);
   d.querySelector('[data-cp]').onclick = () => navigator.clipboard?.writeText(pw).then(() => toast('Password copied.'));
   d.querySelector('[data-msg]').onclick = () => navigator.clipboard?.writeText(msg).then(() => toast('Message copied.'));
   d.querySelectorAll('[data-close]').forEach(b => (b.onclick = () => d.close()));
+}
+
+
+/* ================= call-back requests ================= */
+const QSTATUS = { new: 'New', called: 'Called', booked: 'Booked', no_answer: 'No answer', closed: 'Closed' };
+const telLink = p => `tel:+91${p}`;
+const waLink = (q, text) => `https://wa.me/91${q.phone}?text=${encodeURIComponent(text || `Hello ${q.name.split(' ')[0]}, this is Florem Hospital, Amritsar, about your request for ${q.need.toLowerCase()}.`)}`;
+const fmtPhone = p => `${p.slice(0, 5)} ${p.slice(5)}`;
+
+async function viewQueries(main) {
+  let status = new URLSearchParams(location.hash.split('?')[1] || '').get('status') || 'new', search = '', need = '';
+  main.innerHTML = `<div class="topline"><div><h1>Call-back requests</h1><p>People who asked Florem to call them from the website. Call them, then mark what happened so everyone on the desk can see it.</p></div>
+    ${state.user.role === 'admin' ? `<a class="btn btn-line" href="/api/admin/queries.csv" download>${I.download}Export to Excel</a>` : ''}</div>
+    <div class="filters"><div class="seg" role="group" aria-label="Show" id="qseg"></div>
+      <label class="search"><span class="sr">Search requests</span>${I.search}<input class="input" type="search" placeholder="Search name, number or note"></label>
+      <select class="select" id="qneed" aria-label="Filter by need"><option value="">Any need</option></select></div>
+    <div class="list" id="qlist"><div class="empty-state">Loading requests…</div></div>`;
+  const load = async (quiet = false) => {
+    const qs = new URLSearchParams({ status, q: search, ...(need ? { need } : {}) });
+    const r = await api('GET', `admin/queries?${qs}`);
+    const total = Object.values(r.counts).reduce((a, b) => a + b, 0);
+    $('#qseg').innerHTML = [...Object.entries(QSTATUS), ['all', 'All']].map(([k, v]) => `<button data-s="${k}" aria-pressed="${k === status}">${v}${k === 'all' ? (total ? ` <em>${total}</em>` : '') : r.counts[k] ? ` <em>${r.counts[k]}</em>` : ''}</button>`).join('');
+    $$('#qseg button').forEach(b => (b.onclick = () => { status = b.dataset.s; history.replaceState(null, '', `#/${state.world}/queries?status=${status}`); state.lastHash = location.hash; load(); }));
+    const sel = $('#qneed');
+    if (sel.options.length === 1) sel.insertAdjacentHTML('beforeend', r.needs.map(n => `<option>${esc(n)}</option>`).join(''));
+    state.queriesNew = r.counts.new || 0; paintCounts();
+    renderQ(r.queries, quiet);
+  };
+  const renderQ = (rows) => {
+    const list = $('#qlist');
+    if (!rows.length) {
+      list.innerHTML = `<div class="empty-state"><h3>${status === 'new' ? 'No new requests' : 'Nothing here'}</h3><p>${status === 'new' ? 'New requests from the website form appear here within seconds. This page refreshes every minute.' : 'Try another filter.'}</p></div>`;
+      return;
+    }
+    list.innerHTML = `<div class="qrow head"><span>Received</span><span>Patient</span><span>Needs</span><span class="qt">Best time</span><span>Status</span><span></span></div>` + rows.map(q => `
+      <div class="qrow ${q.status === 'new' ? 'is-new' : ''}" data-id="${q.id}" tabindex="0">
+        <span class="when"><b>${ago(q.createdAt)}</b>${fmtDateTime(q.createdAt)}</span>
+        <span class="who2"><b>${esc(q.name)}</b><a href="${telLink(q.phone)}" class="ph">${fmtPhone(q.phone)}</a></span>
+        <span class="need"><b>${esc(q.need)}</b>${q.doctorName ? `<small>Asked for ${esc(q.doctorName)}</small>` : ''}${q.message ? `<small class="msg">“${esc(q.message)}”</small>` : ''}${q.notes ? `<small class="note">Note: ${esc(q.notes)}</small>` : ''}</span>
+        <span class="qt when">${esc(q.callTimeLabel)}</span>
+        <span><select class="select qstat s-${q.status}" aria-label="Status for ${esc(q.name)}">${Object.entries(QSTATUS).map(([k, v]) => `<option value="${k}" ${k === q.status ? 'selected' : ''}>${v}</option>`).join('')}</select>
+          ${q.handledByName && q.status !== 'new' ? `<small class="by">by ${esc(q.handledByName)}</small>` : ''}</span>
+        <span class="qacts"><a class="icon-btn" href="${telLink(q.phone)}" aria-label="Call ${esc(q.name)}" title="Call">${I.phone}</a><a class="icon-btn" href="${waLink(q)}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(q.name)}" title="WhatsApp">${I.chat}</a></span>
+      </div>`).join('');
+    $$('.qrow[data-id]', list).forEach(row => {
+      const q = rows.find(x => x.id === Number(row.dataset.id));
+      row.onclick = e => { if (!e.target.closest('a,select')) queryDialog(q, load); };
+      row.onkeydown = e => { if (e.key === 'Enter' && e.target === row) queryDialog(q, load); };
+      row.querySelector('.qstat').onchange = async e => {
+        try { await api('PUT', `admin/queries/${q.id}`, { status: e.target.value }); toast(`${q.name}: ${QSTATUS[e.target.value]}.`); load(); }
+        catch (ex) { toast(ex.message, { bad: true }); }
+      };
+    });
+  };
+  $('.search input', main).oninput = debounce(e => { search = e.target.value.trim(); load(); }, 250);
+  $('#qneed').onchange = e => { need = e.target.value; load(); };
+  await load();
+  viewTimer = setInterval(() => { if (!document.hidden && !$('#dlg').open) load(true).catch(() => {}); }, 60_000);
+}
+
+function queryDialog(q, after) {
+  const d = openDialog(`<h2>${esc(q.name)}</h2><p>Asked ${ago(q.createdAt)} (${fmtDateTime(q.createdAt)}) for <b>${esc(q.need.toLowerCase())}</b>.</p>
+    <div class="secret" style="font-family:var(--display)"><code>${fmtPhone(q.phone)}</code>
+      <a class="btn btn-primary btn-sm" href="${telLink(q.phone)}">${I.phone}Call</a><a class="btn btn-line btn-sm" href="${waLink(q)}" target="_blank" rel="noopener">${I.chat}WhatsApp</a></div>
+    <dl class="qdl"><dt>Doctor</dt><dd>${esc(q.doctorName || 'Any available doctor')}</dd><dt>Best time to call</dt><dd>${esc(q.callTimeLabel)}</dd>
+      ${q.message ? `<dt>Their note</dt><dd>${esc(q.message)}</dd>` : ''}${q.handledByName ? `<dt>Last updated</dt><dd>${esc(q.handledByName)}, ${ago(q.updatedAt)}</dd>` : ''}</dl>
+    <form id="qf"><label class="field"><span>Status</span><select class="select" name="status">${Object.entries(QSTATUS).map(([k, v]) => `<option value="${k}" ${k === q.status ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label class="field"><span>Desk notes</span><textarea class="textarea" name="notes" maxlength="2000" placeholder="e.g. Booked with Dr. Swarnima, Tuesday 11 am">${esc(q.notes)}</textarea><small>Only staff see these notes.</small></label>
+    <div class="dlg-acts">${state.user.role === 'admin' ? '<button type="button" class="btn btn-danger" data-del>Delete</button>' : ''}<button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form>`);
+  d.querySelectorAll('[data-close]').forEach(b => (b.onclick = () => d.close()));
+  d.querySelector('#qf').onsubmit = async e => {
+    e.preventDefault();
+    try { await api('PUT', `admin/queries/${q.id}`, { status: e.target.status.value, notes: e.target.notes.value }); d.close(); toast('Saved.'); after(); }
+    catch (ex) { toast(ex.message, { bad: true }); }
+  };
+  d.querySelector('[data-del]')?.addEventListener('click', async () => {
+    d.close();
+    if (!(await confirmDialog({ title: `Delete ${esc(q.name)}'s request?`, body: 'Their name, number and notes are removed for good. Do this when someone asks for their details to be deleted.', ok: 'Delete', danger: true }))) return;
+    try { await api('DELETE', `admin/queries/${q.id}`); toast('Deleted.'); after(); } catch (ex) { toast(ex.message, { bad: true }); }
+  });
+}
+
+/* ================= doctors ================= */
+const SECTION = { mc: 'Mother and child', care: 'Advanced care', all: 'Both' };
+
+async function viewDoctors(main) {
+  const { doctors } = await api('GET', 'admin/doctors');
+  main.innerHTML = `<div class="topline"><div><h1>Doctors</h1><p>The doctors shown on the website, in this order. They also appear in the "Preferred doctor" list on the call-back form. Hidden doctors stay here but don't show on the site.</p></div>
+    <button class="btn btn-primary" id="addD">${I.plus}Add a doctor</button></div>
+    <div class="list">${doctors.length ? doctors.map((d, i) => `<div class="drow ${d.visible ? '' : 'off'}" data-id="${d.id}">
+      ${d.photoUrl ? `<img class="dph" src="${esc(d.photoUrl)}" alt="">` : `<span class="dph mono">${esc(initials(d.name.replace(/^Dr\.?\s*/, '')))}</span>`}
+      <span class="ttl"><b>${esc(d.name)}</b><span>${esc(d.role)}${d.qualifications ? `, ${esc(d.qualifications)}` : ''}</span></span>
+      <span class="chips"><span class="chip">${d.world !== 'all' ? `<i class="dot ${d.world}"></i>` : ''}${SECTION[d.world]}</span>${d.visible ? '' : '<span class="chip">Hidden</span>'}</span>
+      <span class="when dtime">${esc(d.timings || 'No timings added')}</span>
+      <span class="dacts"><button class="icon-btn" data-up aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${I.up}</button><button class="icon-btn" data-down aria-label="Move down" ${i === doctors.length - 1 ? 'disabled' : ''}>${I.down}</button>
+        <button class="icon-btn" data-edit aria-label="Edit ${esc(d.name)}">${I.edit}</button><button class="icon-btn" data-del aria-label="Remove ${esc(d.name)}">${I.trash}</button></span></div>`).join('')
+      : '<div class="empty-state"><h3>No doctors listed</h3><p>Add the first one.</p></div>'}</div>`;
+  $('#addD').onclick = () => doctorDialog(null, () => viewDoctors(main));
+  const move = async (i, dir) => {
+    const ids = doctors.map(d => d.id);
+    [ids[i], ids[i + dir]] = [ids[i + dir], ids[i]];
+    await api('POST', 'admin/doctors/order', { ids });
+    viewDoctors(main);
+  };
+  $$('.drow', main).forEach((row, i) => {
+    const d = doctors[i];
+    row.querySelector('[data-up]').onclick = () => move(i, -1);
+    row.querySelector('[data-down]').onclick = () => move(i, 1);
+    row.querySelector('[data-edit]').onclick = () => doctorDialog(d, () => viewDoctors(main));
+    row.querySelector('[data-del]').onclick = async () => {
+      if (!(await confirmDialog({ title: `Remove ${esc(d.name)}?`, body: 'They come off the website and the call-back form. To take them off the site only for a while, edit them and untick "Show on the website" instead.', ok: 'Remove', danger: true }))) return;
+      await api('DELETE', `admin/doctors/${d.id}`); toast('Removed.'); viewDoctors(main);
+    };
+  });
+}
+
+function doctorDialog(doc, after) {
+  const d0 = doc || { name: 'Dr. ', role: '', qualifications: '', bio: '', timings: '', photoUrl: '', world: 'mc', visible: true };
+  let photo = d0.photoUrl || '';
+  const d = openDialog(`<h2>${doc ? `Edit ${esc(doc.name)}` : 'Add a doctor'}</h2>
+    <form id="df2"><div class="dphoto"><div id="dph">${photo ? `<img src="${esc(photo)}" alt="">` : I.doctor}</div>
+      <div><button type="button" class="btn btn-line btn-sm" id="dup">${I.upload}${photo ? 'Change photo' : 'Add a photo'}</button>
+      ${photo ? '<button type="button" class="btn btn-quiet btn-sm" id="drm">Remove</button>' : ''}<small style="display:block;margin-top:6px;color:var(--muted);font-size:12.5px">A portrait photo works best. Without one, the site shows their initials.</small></div></div>
+    <label class="field"><span>Name</span><input class="input" name="name" value="${esc(d0.name)}" required maxlength="100"></label>
+    <label class="field"><span>Speciality</span><input class="input" name="role" value="${esc(d0.role)}" required maxlength="120" placeholder="e.g. Obstetrics and Gynaecology"></label>
+    <label class="field"><span>Qualifications (optional)</span><input class="input" name="qualifications" value="${esc(d0.qualifications)}" maxlength="160" placeholder="e.g. MBBS, MS (Obstetrics and Gynaecology)"></label>
+    <label class="field"><span>Short introduction</span><textarea class="textarea" name="bio" maxlength="400" placeholder="One or two sentences families will read on the website">${esc(d0.bio)}</textarea></label>
+    <label class="field"><span>OPD days and times (optional)</span><input class="input" name="timings" value="${esc(d0.timings)}" maxlength="160" placeholder="e.g. Monday to Saturday, 10 am to 2 pm"></label>
+    <label class="field"><span>Website section</span><select class="select" name="world">${Object.entries(SECTION).map(([k, v]) => `<option value="${k}" ${k === d0.world ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label class="check"><input type="checkbox" name="visible" ${d0.visible ? 'checked' : ''}><span>Show on the website and the call-back form</span></label>
+    <div class="notice bad" id="dErr" hidden></div>
+    <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">${doc ? 'Save' : 'Add doctor'}</button></div></form>`);
+  d.querySelectorAll('[data-close]').forEach(b => (b.onclick = () => d.close()));
+  const paintPhoto = () => { $('#dph', d).innerHTML = photo ? `<img src="${esc(photo)}" alt="">` : I.doctor; };
+  $('#dup', d).onclick = async e => {
+    const f = await pickFile();
+    if (!f) return;
+    busy(e.currentTarget, true);
+    try {
+      const img = await compress(f, 1000);
+      photo = (await api('POST', `admin/upload?scope=doctors&name=${encodeURIComponent(f.name)}&w=${img.w}&h=${img.h}`, img.blob)).url;
+      paintPhoto();
+    } catch (ex) { toast(ex.message, { bad: true }); }
+    finally { busy(e.currentTarget, false); }
+  };
+  $('#drm', d)?.addEventListener('click', () => { photo = ''; paintPhoto(); });
+  $('#df2', d).onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target;
+    const data = { name: f.name.value, role: f.role.value, qualifications: f.qualifications.value, bio: f.bio.value, timings: f.timings.value, world: f.world.value, visible: f.visible.checked, photoUrl: photo };
+    try {
+      if (doc) await api('PUT', `admin/doctors/${doc.id}`, data); else await api('POST', 'admin/doctors', data);
+      d.close(); toast(doc ? 'Saved. The website updates within a minute.' : 'Doctor added. The website updates within a minute.'); after();
+    } catch (ex) { const el = $('#dErr', d); el.textContent = ex.message; el.hidden = false; }
+  };
 }
 
 /* ================= account ================= */

@@ -1010,6 +1010,43 @@ body{background:var(--milk);color:var(--ink)}
 .pvbar{display:none;position:sticky;top:0;z-index:80;background:var(--amber);color:#2A1A00;text-align:center;font:600 14px var(--display);padding:9px 16px}
 body.is-preview .pvbar{display:block}
 .readnext[hidden]{display:none}
+
+/* ===== Call-back form v2 ===== */
+.form .perk a{color:var(--rose-deep);font-weight:600}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.field textarea{width:100%;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);font:inherit;font-size:16px;background:var(--milk);resize:vertical;min-height:56px;transition:border-color .2s}
+.field textarea:focus{outline:none;border-color:var(--rose)}
+.field label small{font-weight:400;color:var(--muted)}
+.field.bad select,.field.bad textarea{border-color:var(--alert)}
+.ftime{border:0;padding:0;min-width:0}
+.ftime legend{font-size:14px;font-weight:600;margin-bottom:8px;padding:0}
+.tchips{display:flex;flex-wrap:wrap;gap:8px}
+.tchips label{margin:0;cursor:pointer}
+.tchips input{position:absolute;opacity:0;width:1px;height:1px}
+.tchips span{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--milk);font-size:14.5px;font-weight:600;transition:border-color .2s,background-color .2s,color .2s}
+.tchips input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.tchips input:focus-visible+span{outline:2.5px solid var(--rose);outline-offset:2px}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fcheck:empty{display:none}
+.capline{display:flex;gap:8px}
+.capline input{max-width:140px}
+.caprf{border:0;background:none;color:var(--rose-deep);font:600 14px var(--display);cursor:pointer;padding:0 6px}
+.fcheck.bad input{border-color:var(--alert)}
+.consent{display:grid;grid-template-columns:22px 1fr;gap:4px 10px;align-items:start;font-size:14px;color:var(--muted);line-height:1.45;cursor:pointer}
+.consent input{width:20px;height:20px;padding:0;margin-top:1px;accent-color:var(--rose)}
+.consent .err{grid-column:2}
+.ferr{background:#FDEBEE;color:#9B1C2C;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.doc .quals{color:var(--muted);font-size:13.5px;margin-top:2px}
+.doc .otime{font-family:var(--display);font-size:13.5px;color:var(--ink);margin-top:8px;font-weight:600}
+@media (max-width:560px){.frow{grid-template-columns:1fr}}
+
+/* ===== Readable part titles ("Mother and child.", "Advanced care.") ===== */
+.ptitle2{letter-spacing:-.015em;font-variation-settings:"wdth" 96;line-height:.92;font-weight:700}
+/* Slightly looser display type so letters never touch */
+.h2{letter-spacing:-.025em;font-variation-settings:"wdth" 94}
+.hero h1{letter-spacing:-.03em;font-variation-settings:"wdth" 92}
+.bloghero h1{letter-spacing:-.03em;font-variation-settings:"wdth" 94}
+.wk{letter-spacing:-.03em;font-variation-settings:"wdth" 90}
 </style>
 </head>
 <body>
@@ -1414,7 +1451,7 @@ body.is-preview .pvbar{display:block}
   <div class="wrap">
     <h2 class="h2 reveal">The people who will know your name.</h2>
     <p class="sub">Florem was founded by two doctors, an anaesthesia and critical care specialist and a neonatologist, who wanted mothers and babies in Amritsar to have intensive care close at hand.</p>
-    <div class="docs">
+    <div class="docs" id="docGrid">
       <article class="doc tilt"><div class="ph"><img src="assets/img/a94660_cd0e6023bfa84059be57a17739e4e937.webp" data-k="a94660_cd0e6023bfa84059be57a17739e4e937" alt="Dr. Ritu Singh Josan" loading="lazy"></div><h3>Dr. Ritu Singh Josan</h3><div class="role">Paediatrician and Neonatologist</div><p>Co-founder. Over a decade caring for newborns, including premature and very low birth weight babies.</p></article>
       <article class="doc tilt"><div class="ph"><img src="assets/img/a94660_35f24534ba944995acb718074da76419.webp" data-k="a94660_35f24534ba944995acb718074da76419" alt="Dr. Gurpreet Singh Josan" loading="lazy"></div><h3>Dr. Gurpreet Singh Josan</h3><div class="role">Critical Care and Pain Medicine</div><p>Co-founder and Managing Director. MD Anaesthesiology, with over a decade in intensive care and pain management.</p></article>
       <article class="doc tilt"><div class="ph"><span class="mono">SS</span></div><h3>Dr. Swarnima Singh</h3><div class="role">Obstetrics and Gynaecology</div><p>Pregnancy care, high-risk pregnancies, deliveries and women's health.</p></article>
@@ -1551,7 +1588,7 @@ body.is-preview .pvbar{display:block}
     <p class="sub">Every visit, scan and report sits in one place, so whoever is caring for you sees the whole story.</p>
     <div class="track" id="track">
       <div class="rail"><i id="railFill"></i></div>
-      <div class="jstep"><span class="n">1</span><h3>Book in under a minute</h3><p>Online, by phone or on WhatsApp. Book online and your first consultation and first ultrasound are free, with 20% off lab tests.</p></div>
+      <div class="jstep"><span class="n">1</span><h3>Book in under a minute</h3><p>Online, by phone or on WhatsApp. Leave your number and our desk calls you back to fix a time with the right doctor.</p></div>
       <div class="jstep"><span class="n">2</span><h3>Scans, labs and reports, joined up</h3><p>Lab, radiology and pharmacy all work from your record. No carrying files between counters, no repeating your history.</p></div>
       <div class="jstep"><span class="n">3</span><h3>Delivery your way, with backup in the next room</h3><p>Normal, painless or caesarean birth, with the anaesthesia team and newborn intensive care on the same floor.</p></div>
       <div class="jstep"><span class="n">4</span><h3>If your baby needs extra help</h3><p>Level 2B NICU with bedside echo, cranial Doppler and therapeutic cooling, led by a neonatologist who already knows your pregnancy.</p></div>
@@ -1613,12 +1650,26 @@ body.is-preview .pvbar{display:block}
     </div>
     <form class="form" id="form" novalidate>
       <div id="formBody">
-        <h3>Book a visit</h3>
-        <p class="perk">Booking online? Your first consultation and first ultrasound are free, and lab tests are 20% off.</p>
-        <div class="field"><label for="fName">Your name</label><input id="fName" autocomplete="name" placeholder="e.g. Harpreet Kaur"><div class="err">Add your name so our desk knows who to ask for.</div></div>
-        <div class="field"><label for="fPhone">Mobile number</label><input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile"><div class="err">Enter a 10-digit mobile number.</div></div>
-        <div class="field"><label for="fNeed">What do you need?</label>
-          <select id="fNeed"><option>Pregnancy care</option><option>Gynaecology</option><option>Baby or child</option><option>Newborn intensive care</option><option>Pain medicine</option><option>Critical care follow-up</option><option>Surgery</option><option>Kidney care</option><option>General medicine</option><option>Something else</option></select></div>
+        <h3>Request a call back</h3>
+        <p class="perk">Tell us what you need and our desk will call you to fix a time. For an emergency, call <a href="tel:+917710306161">77103 06161</a> now.</p>
+        <div class="frow">
+          <div class="field"><label for="fName">Patient's name</label><input id="fName" name="name" autocomplete="name" maxlength="80" placeholder="e.g. Harpreet Kaur"><div class="err">Add the patient's name.</div></div>
+          <div class="field"><label for="fPhone">Mobile number</label><input id="fPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10-digit mobile"><div class="err">Enter a 10-digit mobile number.</div></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label for="fNeed">What do you need?</label>
+            <select id="fNeed" name="need"><option>Pregnancy care</option><option>Gynaecology</option><option>Baby or child</option><option>Newborn intensive care</option><option>Pain medicine</option><option>Critical care follow-up</option><option>Surgery</option><option>Kidney care</option><option>General medicine</option><option>Something else</option></select></div>
+          <div class="field"><label for="fDoc">Preferred doctor</label>
+            <select id="fDoc" name="doctor"><option value="">Any available doctor</option></select></div>
+        </div>
+        <fieldset class="field ftime"><legend>Best time to call</legend>
+          <div class="tchips"><label><input type="radio" name="callTime" value="morning"><span>Morning</span></label><label><input type="radio" name="callTime" value="afternoon"><span>Afternoon</span></label><label><input type="radio" name="callTime" value="evening"><span>Evening</span></label><label><input type="radio" name="callTime" value="any" checked><span>Any time</span></label></div>
+        </fieldset>
+        <div class="field"><label for="fMsg">Anything we should know? <small>(optional)</small></label><textarea id="fMsg" name="message" rows="2" maxlength="500" placeholder="e.g. 7 weeks pregnant, first visit"></textarea></div>
+        <div class="hp" aria-hidden="true"><label for="fWeb">Leave this empty</label><input id="fWeb" name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="field fcheck" id="captchaBox"></div>
+        <label class="consent field"><input type="checkbox" id="fConsent"><span>Florem Hospital may call or WhatsApp me on this number about this request.</span><div class="err">Tick this so our desk is allowed to call you.</div></label>
+        <div class="ferr" id="fErr" role="alert" hidden></div>
         <button class="btn btn-rose" type="submit">Request a call back</button>
       </div>
     </form>
@@ -1676,7 +1727,7 @@ body.is-preview .pvbar{display:block}
     <div><h4>Care</h4><ul><li><a href="#/part-mc">Mother and child</a></li><li><a href="#/ch-first">Newborn intensive care</a></li><li><a href="#/part-care">Advanced care</a></li><li><a href="#/ch-critical">Critical care</a></li><li><a href="#/ch-surgery">Keyhole surgery</a></li><li><a href="#/ch-kidney">Kidney care</a></li><li><a href="#/ch-pain">Pain medicine</a></li></ul></div>
     <div><h4>Visit</h4><ul><li><a href="#/blog">Health library</a></li><li><a href="#/care">Find the right care</a></li><li><a href="#/book">Book a visit</a></li><li><a href="#/insurance">Insurance and schemes</a></li><li><a href="#/faq">Questions</a></li><li><a href="#/faq">Careers</a></li></ul></div>
     <div><h4>Reach us</h4><ul><li><a href="tel:+917710306161">+91 77103 06161</a></li><li><a href="tel:+917508706161">+91 75087 06161</a></li><li><a href="mailto:floremhospital@gmail.com">floremhospital@gmail.com</a></li><li>Emergency open 24×7</li><li>Clinics Mon–Fri, 9 am–5 pm</li></ul></div>
-    <div class="legal"><span>© 2026 Florem Hospital, Amritsar. Information on this site is not a substitute for medical advice.</span><span>Redesign concept prepared by Medoc Health. Not the live site.</span></div>
+    <div class="legal"><span>© 2026 Florem Hospital, Amritsar. Information on this site is not a substitute for medical advice.</span></div>
   </div>
 </footer>
 
@@ -1723,7 +1774,7 @@ const DOCS = {
 // level: now | today | book
 const NAV = {
   "I'm pregnant":[
-    {c:"Just found out, or planning", l:"book", k:"obs", h:"Book your first pregnancy visit.", p:"We'll confirm the pregnancy, date it with a scan between 6 and 9 weeks, and plan your visits. Book online and the first consultation and ultrasound are free.", b:"Any earlier reports, a list of medicines you take"},
+    {c:"Just found out, or planning", l:"book", k:"obs", h:"Book your first pregnancy visit.", p:"We'll confirm the pregnancy, date it with a scan between 6 and 9 weeks, and plan your visits.", b:"Any earlier reports, a list of medicines you take"},
     {c:"Routine check-up or scan", l:"book", k:"obs", h:"Book your antenatal visit.", p:"Pick a morning slot. Your scans, blood tests and doctor visit can be done in one trip.", b:"Previous scans and your pregnancy file"},
     {c:"Bleeding or leaking fluid", l:"now", f:1, k:"obs", h:"Come in now. Don't wait for it to stop.", p:"Bleeding or a gush of fluid in pregnancy needs a same-hour check. Call ahead so the labour room is ready for you.", b:"Pregnancy reports, someone to accompany you"},
     {c:"Bad headache, blurred vision or swelling", l:"now", f:1, k:"obs", h:"Come in now for a blood pressure check.", p:"These can be signs of preeclampsia, which can turn serious quickly. We'll check your blood pressure, urine and baby straight away.", b:"Pregnancy reports"},
@@ -1773,7 +1824,7 @@ const FAQ = [
   ["When is Florem open?","Emergency, the labour room, NICU and ICU are open 24 hours, every day. Outpatient clinics, the lab and radiology run 9 am to 5 pm, Monday to Friday. Call ahead to confirm a doctor's timing."],
   ["Is Florem only for women and children?","No. We're best known for pregnancy, newborn and child care, but we also treat adults in critical care, general medicine, neurology, kidney care, gastroenterology, neurosurgery, pain medicine and our burn unit."],
   ["Which insurance and schemes do you accept?","We're empanelled with 27 insurers, TPAs and schemes, including CGHS, ECHS, ESIC, CAPF, Northern Railways and Airport Authority of India, plus major private insurers. Our desk handles cashless approvals."],
-  ["What do I get if I book online?","Your first consultation and first ultrasound are free, and lab tests are 20% off. You can book online any time, or call us during working hours."],
+  ["How does booking online work?","Leave your name and number in the form, and say what you need. Our desk calls you back to fix a time with the right doctor. For anything urgent, call 77103 06161 instead."],
   ["Is there parking?","Yes, mainly for two-wheelers. For cars, drop off at the entrance and our staff will guide you."],
   ["Do you have wheelchairs?","Yes, for anyone who can't walk comfortably, including after an accident. Ask at the entrance and someone will bring one to you."],
   ["Is food available for families?","Our canteen serves fresh, nutritious meals at prices below the local market."],
@@ -2534,14 +2585,90 @@ addEventListener('hashchange', () => { if (!location.hash.startsWith('#/blog/'))
 $('#faqList').innerHTML = FAQ.map(([q, a]) => `<div class="qa"><button aria-expanded="false">${q}</button><div class="a"><div><p>${a}</p></div></div></div>`).join('');
 $$('.qa button').forEach(b => b.onclick = () => { const o = b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
 
-/* ---------- Form ---------- */
-$('#form').addEventListener('submit', e => {
+/* ---------- Doctors (managed in the editor under Doctors) ---------- */
+const docGrid = $('#docGrid'), fDoc = $('#fDoc');
+const docInitials = n => n.replace(/^Dr\.?\s*/i, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+function fillDoctorSelect(list) {
+  fDoc.innerHTML = '<option value="">Any available doctor</option>' + list.map(d => `<option value="${d.id ?? ''}">${escH(d.name)}${d.role ? `, ${escH(d.role)}` : ''}</option>`).join('');
+}
+fillDoctorSelect($$('.doc', docGrid).map(el => ({id: '', name: $('h3', el).textContent, role: $('.role', el)?.textContent || ''})));
+if (API) {
+  fetch(`${API}/doctors`).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d?.doctors?.length) return;
+    docGrid.innerHTML = d.doctors.map(doc => `<article class="doc tilt w-${doc.world}"><div class="ph">${doc.photo ? `<img src="${escH(doc.photo)}" alt="${escH(doc.name)}" loading="lazy">` : `<span class="mono">${escH(docInitials(doc.name))}</span>`}</div>
+      <h3>${escH(doc.name)}</h3><div class="role">${escH(doc.role)}</div>${doc.qualifications ? `<div class="quals">${escH(doc.qualifications)}</div>` : ''}
+      ${doc.bio ? `<p>${escH(doc.bio)}</p>` : ''}${doc.timings ? `<p class="otime">OPD: ${escH(doc.timings)}</p>` : ''}</article>`).join('');
+    docGrid.dataset.n = Math.min(d.doctors.length, 4);
+    fillDoctorSelect(d.doctors);
+  }).catch(() => { /* keep the built-in doctors */ });
+}
+
+/* ---------- Call-back form ----------
+   Sends to /api/queries, which shows in the editor under Call-back requests.
+   Bot check: Cloudflare Turnstile when configured, otherwise a small sum. */
+const form = $('#form'), capBox = $('#captchaBox'), fErr = $('#fErr');
+let capType = null, capToken = null, tsWidget = null;
+function paintChallenge(ch) {
+  capToken = ch.token;
+  capBox.innerHTML = `<label for="fCap">Quick check: ${escH(ch.question)}</label><div class="capline"><input id="fCap" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Answer"><button type="button" class="caprf" aria-label="Show a different question">New question</button></div><div class="err">Answer the question so we know you're not a bot.</div>`;
+  $('.caprf', capBox).onclick = () => fetch(`${API}/captcha`).then(r => r.json()).then(paintChallenge).catch(() => {});
+}
+function loadTurnstile(siteKey) {
+  capBox.innerHTML = '<div id="tsBox"></div><div class="err">Please complete the security check.</div>';
+  window.floremTs = () => { tsWidget = window.turnstile.render('#tsBox', {sitekey: siteKey, theme: 'light', callback: t => { capToken = t; capBox.classList.remove('bad'); }, 'expired-callback': () => { capToken = null; }}); };
+  const sc = document.createElement('script');
+  sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=floremTs'; sc.async = true;
+  document.head.appendChild(sc);
+}
+let capReady = false;
+function setupCaptcha() {
+  if (capReady || !API) return; capReady = true;
+  fetch(`${API}/form-config`).then(r => r.json()).then(c => {
+    capType = c.captcha.type;
+    if (capType === 'turnstile') loadTurnstile(c.captcha.siteKey); else paintChallenge(c.challenge);
+  }).catch(() => { capReady = false; });
+}
+// Load the check only when someone is near the form.
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { setupCaptcha(); o.disconnect(); } }, {rootMargin: '600px'}).observe(form);
+form.addEventListener('focusin', setupCaptcha);
+
+form.addEventListener('input', e => e.target.closest('.field,.consent')?.classList.remove('bad'));
+form.addEventListener('change', e => e.target.closest('.field,.consent')?.classList.remove('bad'));
+const mark = (id, bad) => document.getElementById(id)?.closest('.field')?.classList.toggle('bad', bad);
+form.addEventListener('submit', async e => {
   e.preventDefault();
-  const n = $('#fName'), ph = $('#fPhone'), digits = ph.value.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
-  const okN = n.value.trim().length > 1, okP = /^[6-9]\d{9}$/.test(digits);
-  n.parentElement.classList.toggle('bad', !okN); ph.parentElement.classList.toggle('bad', !okP);
-  if (!okN || !okP) return;
-  $('#formBody').innerHTML = `<div class="sent"><svg viewBox="0 0 52 52"><path d="M14 27l8 8 16-17"/></svg><h3>Request received</h3><p class="perk" style="margin:10px auto 0;max-width:32ch">Our desk will call ${n.value.trim().split(' ')[0]} on ${digits.slice(0, 5)} ${digits.slice(5)} shortly about ${$('#fNeed').value.toLowerCase()}.</p><p style="font-size:12.5px;color:var(--muted);margin-top:18px">Concept preview: this form isn't connected yet.</p></div>`;
+  fErr.hidden = true;
+  const name = $('#fName').value.trim(), digits = $('#fPhone').value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+  const okN = name.length > 1, okP = /^[6-9]\d{9}$/.test(digits), okC = $('#fConsent').checked;
+  const okCap = !API || (capType === 'turnstile' ? !!capToken : !!$('#fCap')?.value.trim());
+  mark('fName', !okN); mark('fPhone', !okP); $('#fConsent').closest('.consent').classList.toggle('bad', !okC); capBox.classList.toggle('bad', !okCap);
+  if (!okN || !okP || !okC || !okCap) return;
+  const callTime = $('input[name=callTime]:checked', form)?.value || 'any';
+  const done = (dup) => {
+    const need = $('#fNeed').value.toLowerCase();
+    $('#formBody').innerHTML = `<div class="sent"><svg viewBox="0 0 52 52"><path d="M14 27l8 8 16-17"/></svg><h3>${dup ? 'We already have your request' : 'Request received'}</h3>
+      <p class="perk" style="margin:10px auto 0;max-width:34ch">${dup ? `Our desk will call ${escH(name.split(' ')[0])} on ${digits.slice(0, 5)} ${digits.slice(5)} soon.` : `Our desk will call ${escH(name.split(' ')[0])} on ${digits.slice(0, 5)} ${digits.slice(5)} about ${escH(need)}${callTime !== 'any' ? `, in the ${callTime}` : ''}.`}</p>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:18px">Need help sooner? Call <a href="tel:+917710306161">77103 06161</a>.</p></div>`;
+  };
+  if (!API) { done(false); return; }
+  const btn = $('button[type=submit]', form); btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const r = await fetch(`${API}/queries`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({
+      name, phone: digits, need: $('#fNeed').value, doctorId: Number(fDoc.value) || null, callTime, message: $('#fMsg').value.trim(), consent: true,
+      website: $('#fWeb').value, source: location.hash || '/',
+      ...(capType === 'turnstile' ? {turnstileToken: capToken} : {captchaToken: capToken, captchaAnswer: $('#fCap')?.value.trim()}),
+    })});
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) { done(!!d.duplicate); return; }
+    if (d.problems) d.problems.forEach(p => mark({name: 'fName', phone: 'fPhone', need: 'fNeed'}[p.field], true));
+    if (d.code === 'captcha') {
+      capBox.classList.add('bad');
+      if (capType === 'turnstile') { capToken = null; window.turnstile?.reset(tsWidget); } else fetch(`${API}/captcha`).then(x => x.json()).then(paintChallenge);
+    }
+    fErr.textContent = d.error || 'Something went wrong. Please call 77103 06161.'; fErr.hidden = false;
+  } catch {
+    fErr.textContent = 'No connection. Check your internet, or call 77103 06161.'; fErr.hidden = false;
+  } finally { btn.disabled = false; btn.textContent = 'Request a call back'; }
 });
 
 /* ---------- Reveals, counters, magnetic ---------- */

@@ -435,7 +435,7 @@
   <div class="wrap">
     <h2 class="h2 reveal">The people who will know your name.</h2>
     <p class="sub">Florem was founded by two doctors, an anaesthesia and critical care specialist and a neonatologist, who wanted mothers and babies in Amritsar to have intensive care close at hand.</p>
-    <div class="docs">
+    <div class="docs" id="docGrid">
       <article class="doc tilt"><div class="ph"><img src="{{W:a94660_cd0e6023bfa84059be57a17739e4e937~mv2.jpg:600:800}}" alt="Dr. Ritu Singh Josan" loading="lazy"></div><h3>Dr. Ritu Singh Josan</h3><div class="role">Paediatrician and Neonatologist</div><p>Co-founder. Over a decade caring for newborns, including premature and very low birth weight babies.</p></article>
       <article class="doc tilt"><div class="ph"><img src="{{W:a94660_35f24534ba944995acb718074da76419~mv2.png:600:800}}" alt="Dr. Gurpreet Singh Josan" loading="lazy"></div><h3>Dr. Gurpreet Singh Josan</h3><div class="role">Critical Care and Pain Medicine</div><p>Co-founder and Managing Director. MD Anaesthesiology, with over a decade in intensive care and pain management.</p></article>
       <article class="doc tilt"><div class="ph"><span class="mono">SS</span></div><h3>Dr. Swarnima Singh</h3><div class="role">Obstetrics and Gynaecology</div><p>Pregnancy care, high-risk pregnancies, deliveries and women's health.</p></article>
@@ -572,7 +572,7 @@
     <p class="sub">Every visit, scan and report sits in one place, so whoever is caring for you sees the whole story.</p>
     <div class="track" id="track">
       <div class="rail"><i id="railFill"></i></div>
-      <div class="jstep"><span class="n">1</span><h3>Book in under a minute</h3><p>Online, by phone or on WhatsApp. Book online and your first consultation and first ultrasound are free, with 20% off lab tests.</p></div>
+      <div class="jstep"><span class="n">1</span><h3>Book in under a minute</h3><p>Online, by phone or on WhatsApp. Leave your number and our desk calls you back to fix a time with the right doctor.</p></div>
       <div class="jstep"><span class="n">2</span><h3>Scans, labs and reports, joined up</h3><p>Lab, radiology and pharmacy all work from your record. No carrying files between counters, no repeating your history.</p></div>
       <div class="jstep"><span class="n">3</span><h3>Delivery your way, with backup in the next room</h3><p>Normal, painless or caesarean birth, with the anaesthesia team and newborn intensive care on the same floor.</p></div>
       <div class="jstep"><span class="n">4</span><h3>If your baby needs extra help</h3><p>Level 2B NICU with bedside echo, cranial Doppler and therapeutic cooling, led by a neonatologist who already knows your pregnancy.</p></div>
@@ -634,12 +634,26 @@
     </div>
     <form class="form" id="form" novalidate>
       <div id="formBody">
-        <h3>Book a visit</h3>
-        <p class="perk">Booking online? Your first consultation and first ultrasound are free, and lab tests are 20% off.</p>
-        <div class="field"><label for="fName">Your name</label><input id="fName" autocomplete="name" placeholder="e.g. Harpreet Kaur"><div class="err">Add your name so our desk knows who to ask for.</div></div>
-        <div class="field"><label for="fPhone">Mobile number</label><input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile"><div class="err">Enter a 10-digit mobile number.</div></div>
-        <div class="field"><label for="fNeed">What do you need?</label>
-          <select id="fNeed"><option>Pregnancy care</option><option>Gynaecology</option><option>Baby or child</option><option>Newborn intensive care</option><option>Pain medicine</option><option>Critical care follow-up</option><option>Surgery</option><option>Kidney care</option><option>General medicine</option><option>Something else</option></select></div>
+        <h3>Request a call back</h3>
+        <p class="perk">Tell us what you need and our desk will call you to fix a time. For an emergency, call <a href="tel:+917710306161">77103 06161</a> now.</p>
+        <div class="frow">
+          <div class="field"><label for="fName">Patient's name</label><input id="fName" name="name" autocomplete="name" maxlength="80" placeholder="e.g. Harpreet Kaur"><div class="err">Add the patient's name.</div></div>
+          <div class="field"><label for="fPhone">Mobile number</label><input id="fPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10-digit mobile"><div class="err">Enter a 10-digit mobile number.</div></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label for="fNeed">What do you need?</label>
+            <select id="fNeed" name="need"><option>Pregnancy care</option><option>Gynaecology</option><option>Baby or child</option><option>Newborn intensive care</option><option>Pain medicine</option><option>Critical care follow-up</option><option>Surgery</option><option>Kidney care</option><option>General medicine</option><option>Something else</option></select></div>
+          <div class="field"><label for="fDoc">Preferred doctor</label>
+            <select id="fDoc" name="doctor"><option value="">Any available doctor</option></select></div>
+        </div>
+        <fieldset class="field ftime"><legend>Best time to call</legend>
+          <div class="tchips"><label><input type="radio" name="callTime" value="morning"><span>Morning</span></label><label><input type="radio" name="callTime" value="afternoon"><span>Afternoon</span></label><label><input type="radio" name="callTime" value="evening"><span>Evening</span></label><label><input type="radio" name="callTime" value="any" checked><span>Any time</span></label></div>
+        </fieldset>
+        <div class="field"><label for="fMsg">Anything we should know? <small>(optional)</small></label><textarea id="fMsg" name="message" rows="2" maxlength="500" placeholder="e.g. 7 weeks pregnant, first visit"></textarea></div>
+        <div class="hp" aria-hidden="true"><label for="fWeb">Leave this empty</label><input id="fWeb" name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="field fcheck" id="captchaBox"></div>
+        <label class="consent field"><input type="checkbox" id="fConsent"><span>Florem Hospital may call or WhatsApp me on this number about this request.</span><div class="err">Tick this so our desk is allowed to call you.</div></label>
+        <div class="ferr" id="fErr" role="alert" hidden></div>
         <button class="btn btn-rose" type="submit">Request a call back</button>
       </div>
     </form>
@@ -697,7 +711,7 @@
     <div><h4>Care</h4><ul><li><a href="#/part-mc">Mother and child</a></li><li><a href="#/ch-first">Newborn intensive care</a></li><li><a href="#/part-care">Advanced care</a></li><li><a href="#/ch-critical">Critical care</a></li><li><a href="#/ch-surgery">Keyhole surgery</a></li><li><a href="#/ch-kidney">Kidney care</a></li><li><a href="#/ch-pain">Pain medicine</a></li></ul></div>
     <div><h4>Visit</h4><ul><li><a href="#/blog">Health library</a></li><li><a href="#/care">Find the right care</a></li><li><a href="#/book">Book a visit</a></li><li><a href="#/insurance">Insurance and schemes</a></li><li><a href="#/faq">Questions</a></li><li><a href="#/faq">Careers</a></li></ul></div>
     <div><h4>Reach us</h4><ul><li><a href="tel:+917710306161">+91 77103 06161</a></li><li><a href="tel:+917508706161">+91 75087 06161</a></li><li><a href="mailto:floremhospital@gmail.com">floremhospital@gmail.com</a></li><li>Emergency open 24×7</li><li>Clinics Mon–Fri, 9 am–5 pm</li></ul></div>
-    <div class="legal"><span>© 2026 Florem Hospital, Amritsar. Information on this site is not a substitute for medical advice.</span><span>Redesign concept prepared by Medoc Health. Not the live site.</span></div>
+    <div class="legal"><span>© 2026 Florem Hospital, Amritsar. Information on this site is not a substitute for medical advice.</span></div>
   </div>
 </footer>
 

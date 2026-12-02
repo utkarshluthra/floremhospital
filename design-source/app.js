@@ -588,14 +588,90 @@ addEventListener('hashchange', () => { if (!location.hash.startsWith('#/blog/'))
 $('#faqList').innerHTML = FAQ.map(([q, a]) => `<div class="qa"><button aria-expanded="false">${q}</button><div class="a"><div><p>${a}</p></div></div></div>`).join('');
 $$('.qa button').forEach(b => b.onclick = () => { const o = b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
 
-/* ---------- Form ---------- */
-$('#form').addEventListener('submit', e => {
+/* ---------- Doctors (managed in the editor under Doctors) ---------- */
+const docGrid = $('#docGrid'), fDoc = $('#fDoc');
+const docInitials = n => n.replace(/^Dr\.?\s*/i, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+function fillDoctorSelect(list) {
+  fDoc.innerHTML = '<option value="">Any available doctor</option>' + list.map(d => `<option value="${d.id ?? ''}">${escH(d.name)}${d.role ? `, ${escH(d.role)}` : ''}</option>`).join('');
+}
+fillDoctorSelect($$('.doc', docGrid).map(el => ({id: '', name: $('h3', el).textContent, role: $('.role', el)?.textContent || ''})));
+if (API) {
+  fetch(`${API}/doctors`).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d?.doctors?.length) return;
+    docGrid.innerHTML = d.doctors.map(doc => `<article class="doc tilt w-${doc.world}"><div class="ph">${doc.photo ? `<img src="${escH(doc.photo)}" alt="${escH(doc.name)}" loading="lazy">` : `<span class="mono">${escH(docInitials(doc.name))}</span>`}</div>
+      <h3>${escH(doc.name)}</h3><div class="role">${escH(doc.role)}</div>${doc.qualifications ? `<div class="quals">${escH(doc.qualifications)}</div>` : ''}
+      ${doc.bio ? `<p>${escH(doc.bio)}</p>` : ''}${doc.timings ? `<p class="otime">OPD: ${escH(doc.timings)}</p>` : ''}</article>`).join('');
+    docGrid.dataset.n = Math.min(d.doctors.length, 4);
+    fillDoctorSelect(d.doctors);
+  }).catch(() => { /* keep the built-in doctors */ });
+}
+
+/* ---------- Call-back form ----------
+   Sends to /api/queries, which shows in the editor under Call-back requests.
+   Bot check: Cloudflare Turnstile when configured, otherwise a small sum. */
+const form = $('#form'), capBox = $('#captchaBox'), fErr = $('#fErr');
+let capType = null, capToken = null, tsWidget = null;
+function paintChallenge(ch) {
+  capToken = ch.token;
+  capBox.innerHTML = `<label for="fCap">Quick check: ${escH(ch.question)}</label><div class="capline"><input id="fCap" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Answer"><button type="button" class="caprf" aria-label="Show a different question">New question</button></div><div class="err">Answer the question so we know you're not a bot.</div>`;
+  $('.caprf', capBox).onclick = () => fetch(`${API}/captcha`).then(r => r.json()).then(paintChallenge).catch(() => {});
+}
+function loadTurnstile(siteKey) {
+  capBox.innerHTML = '<div id="tsBox"></div><div class="err">Please complete the security check.</div>';
+  window.floremTs = () => { tsWidget = window.turnstile.render('#tsBox', {sitekey: siteKey, theme: 'light', callback: t => { capToken = t; capBox.classList.remove('bad'); }, 'expired-callback': () => { capToken = null; }}); };
+  const sc = document.createElement('script');
+  sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=floremTs'; sc.async = true;
+  document.head.appendChild(sc);
+}
+let capReady = false;
+function setupCaptcha() {
+  if (capReady || !API) return; capReady = true;
+  fetch(`${API}/form-config`).then(r => r.json()).then(c => {
+    capType = c.captcha.type;
+    if (capType === 'turnstile') loadTurnstile(c.captcha.siteKey); else paintChallenge(c.challenge);
+  }).catch(() => { capReady = false; });
+}
+// Load the check only when someone is near the form.
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { setupCaptcha(); o.disconnect(); } }, {rootMargin: '600px'}).observe(form);
+form.addEventListener('focusin', setupCaptcha);
+
+form.addEventListener('input', e => e.target.closest('.field,.consent')?.classList.remove('bad'));
+form.addEventListener('change', e => e.target.closest('.field,.consent')?.classList.remove('bad'));
+const mark = (id, bad) => document.getElementById(id)?.closest('.field')?.classList.toggle('bad', bad);
+form.addEventListener('submit', async e => {
   e.preventDefault();
-  const n = $('#fName'), ph = $('#fPhone'), digits = ph.value.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
-  const okN = n.value.trim().length > 1, okP = /^[6-9]\d{9}$/.test(digits);
-  n.parentElement.classList.toggle('bad', !okN); ph.parentElement.classList.toggle('bad', !okP);
-  if (!okN || !okP) return;
-  $('#formBody').innerHTML = `<div class="sent"><svg viewBox="0 0 52 52"><path d="M14 27l8 8 16-17"/></svg><h3>Request received</h3><p class="perk" style="margin:10px auto 0;max-width:32ch">Our desk will call ${n.value.trim().split(' ')[0]} on ${digits.slice(0, 5)} ${digits.slice(5)} shortly about ${$('#fNeed').value.toLowerCase()}.</p><p style="font-size:12.5px;color:var(--muted);margin-top:18px">Concept preview: this form isn't connected yet.</p></div>`;
+  fErr.hidden = true;
+  const name = $('#fName').value.trim(), digits = $('#fPhone').value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+  const okN = name.length > 1, okP = /^[6-9]\d{9}$/.test(digits), okC = $('#fConsent').checked;
+  const okCap = !API || (capType === 'turnstile' ? !!capToken : !!$('#fCap')?.value.trim());
+  mark('fName', !okN); mark('fPhone', !okP); $('#fConsent').closest('.consent').classList.toggle('bad', !okC); capBox.classList.toggle('bad', !okCap);
+  if (!okN || !okP || !okC || !okCap) return;
+  const callTime = $('input[name=callTime]:checked', form)?.value || 'any';
+  const done = (dup) => {
+    const need = $('#fNeed').value.toLowerCase();
+    $('#formBody').innerHTML = `<div class="sent"><svg viewBox="0 0 52 52"><path d="M14 27l8 8 16-17"/></svg><h3>${dup ? 'We already have your request' : 'Request received'}</h3>
+      <p class="perk" style="margin:10px auto 0;max-width:34ch">${dup ? `Our desk will call ${escH(name.split(' ')[0])} on ${digits.slice(0, 5)} ${digits.slice(5)} soon.` : `Our desk will call ${escH(name.split(' ')[0])} on ${digits.slice(0, 5)} ${digits.slice(5)} about ${escH(need)}${callTime !== 'any' ? `, in the ${callTime}` : ''}.`}</p>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:18px">Need help sooner? Call <a href="tel:+917710306161">77103 06161</a>.</p></div>`;
+  };
+  if (!API) { done(false); return; }
+  const btn = $('button[type=submit]', form); btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const r = await fetch(`${API}/queries`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({
+      name, phone: digits, need: $('#fNeed').value, doctorId: Number(fDoc.value) || null, callTime, message: $('#fMsg').value.trim(), consent: true,
+      website: $('#fWeb').value, source: location.hash || '/',
+      ...(capType === 'turnstile' ? {turnstileToken: capToken} : {captchaToken: capToken, captchaAnswer: $('#fCap')?.value.trim()}),
+    })});
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) { done(!!d.duplicate); return; }
+    if (d.problems) d.problems.forEach(p => mark({name: 'fName', phone: 'fPhone', need: 'fNeed'}[p.field], true));
+    if (d.code === 'captcha') {
+      capBox.classList.add('bad');
+      if (capType === 'turnstile') { capToken = null; window.turnstile?.reset(tsWidget); } else fetch(`${API}/captcha`).then(x => x.json()).then(paintChallenge);
+    }
+    fErr.textContent = d.error || 'Something went wrong. Please call 77103 06161.'; fErr.hidden = false;
+  } catch {
+    fErr.textContent = 'No connection. Check your internet, or call 77103 06161.'; fErr.hidden = false;
+  } finally { btn.disabled = false; btn.textContent = 'Request a call back'; }
 });
 
 /* ---------- Reveals, counters, magnetic ---------- */

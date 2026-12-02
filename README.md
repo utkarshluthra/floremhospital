@@ -1,6 +1,10 @@
-# Florem Hospital website with health library editor
+# Florem Hospital website and editor
 
-This is the redesigned floremhospital.com plus a working blog system. Florem's team signs in at `/admin`, writes articles with images, labels them, and publishes, edits, unpublishes or deletes them. Ob/Gyn articles (mother and child) and Blue articles (advanced care) live in separate workspaces with their own labels, and the public site shows them in separate sections.
+This is the redesigned floremhospital.com plus a working editor at `/admin`. Florem's team uses it to:
+
+- write, label and publish health articles, with Ob/Gyn (mother and child) and Blue (advanced care) articles in separate workspaces;
+- answer call-back requests that patients send from the website form;
+- keep the doctors on the website up to date.
 
 Everything runs as one Vercel project:
 
@@ -17,11 +21,12 @@ Everything runs as one Vercel project:
 |---|---|
 | `public/index.html` | The public site. It loads articles from the database and falls back to the 13 built-in articles if the database can't be reached |
 | `public/admin/` | The editor (`/admin`) |
-| `api/router.js` | Every API route: sign-in, articles, labels, image uploads, team, share pages and the sitemap |
-| `lib/` | Database, auth, sanitising, label suggestions, storage and share-page code. `lib/migrate.js` creates the tables and loads the 13 existing articles on first run |
+| `api/router.js` | The one Vercel function. It loads `lib/routes.js` and reports any startup error as readable JSON |
+| `lib/routes.js` | Every API route: sign-in, articles, labels, images, call-back requests, doctors, team, share pages and the sitemap |
+| `lib/` | Database, auth, form check (CAPTCHA), sanitising, label suggestions, storage and share-page code. `lib/migrate.js` creates and updates the tables, and loads the 13 existing articles and 4 doctors on first run |
 | `vercel.json` | Routes, security headers and function settings |
 | `scripts/dev-server.mjs` | Runs everything locally with a built-in database. No accounts needed |
-| `scripts/smoke-test.mjs` | 45 end-to-end API checks |
+| `scripts/smoke-test.mjs` | 66 end-to-end API checks |
 | `design-source/` | Template, styles and scripts that `public/index.html` is built from (see "Changing the public site's design") |
 
 ## Deploy on Vercel (about 15 minutes)
@@ -40,6 +45,8 @@ Everything runs as one Vercel project:
    | `ADMIN_EMAIL` | Email for the first admin account |
    | `ADMIN_PASSWORD` | That admin's starting password, at least 10 characters |
    | `ADMIN_NAME` | Optional, for example `Dr. Josan` |
+   | `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` | Recommended. Cloudflare Turnstile protects the call-back form from bots. It's free: in Cloudflare, open Turnstile, add a widget for `floremhospital.com`, and copy the two keys. Without them, the form asks a simple "What is 3 + 4?" question instead |
+   | `QUERY_WEBHOOK_URL` | Optional. Posts every new call-back request to Slack, Google Chat, n8n, Zapier or Make, so the desk gets an alert |
    | `ANTHROPIC_API_KEY` | Optional. Lets "Suggest labels" ask Claude as well as matching keywords |
 
 6. **Redeploy** (Deployments, then the latest one, then Redeploy).
@@ -57,7 +64,13 @@ After the admin account exists, the `ADMIN_*` variables aren't used again. You c
 - **Publishing.** Publish is blocked until the article has a title, summary, cover with alt text, category and at least 80 words; the editor lists anything missing. Pick a future publish date to schedule an article. Changes reach the public site within about a minute.
 - **Preview.** Shows the article exactly as it will look on the site, including unsaved changes, without publishing.
 - **Safety nets.** Unsaved work is backed up on the device and offered back if the browser closes. If two people edit the same article, the second save is stopped instead of silently overwriting the first. Deleted articles go to Trash and can be restored as drafts. Only admins can delete articles permanently.
-- **Team.** Admins add people under Team and choose which workspaces they can use. New people get a temporary password, with a ready message to send on WhatsApp, and must set their own password at first sign-in. Switching someone off signs them out at once.
+- **Call-back requests.** Every form submission lands here within seconds, with the patient's name, number, what they need, preferred doctor, best time to call and any note. Staff can call or WhatsApp from the row, set a status (New, Called, Booked, No answer, Closed) and add desk notes. The menu shows a count of new requests, which refreshes every minute. Admins can export everything to Excel and delete a request when a patient asks for their details to be removed.
+- **Doctors.** Add, edit, reorder, hide or remove doctors, with a photo, speciality, qualifications, short introduction and OPD timings. Changes show on the website and in the form's "Preferred doctor" list within a minute.
+- **Team.** Admins add people under Team and choose which workspaces they can use, and whether they can see call-back requests or edit doctors. Request access is off by default because it shows patients' phone numbers. New people get a temporary password, with a ready message to send on WhatsApp, and must set their own password at first sign-in. Switching someone off signs them out at once.
+
+## The call-back form
+
+The form asks for the patient's name, mobile number, what they need, a preferred doctor (optional), the best time to call, an optional note, and consent to be called or messaged on WhatsApp. Bots are kept out by Cloudflare Turnstile (or the built-in question), a hidden trap field, a limit of 6 requests an hour from one network, and a one-time-use check. If the same number asks again within 12 hours while the first request is still open, no duplicate is created.
 
 ## Share links
 
@@ -72,6 +85,7 @@ Every live article has a clean address, `/blog/<article-address>`. WhatsApp, Lin
 - Uploads are checked by their file contents, not their name, and limited to 4 MB after compression.
 - The editor sends a strict Content-Security-Policy and is hidden from search engines.
 - Editors can only see and change articles in the workspaces they've been given.
+- Patient details from the form are visible only to admins and staff given request access. Network addresses are stored only as one-way hashes, for rate limiting.
 
 ## Run it locally
 
@@ -97,7 +111,10 @@ To work against the real Vercel database and storage, run `vercel env pull .env.
 
 **Florem must decide or own:**
 
-- Who gets admin access, and who edits Ob/Gyn versus Blue. Keep at least two admins so no one gets locked out.
+- Who gets admin access, who edits Ob/Gyn versus Blue, and who on the desk sees call-back requests. Keep at least two admins so no one gets locked out.
+- How fast the desk calls back, and who checks the inbox on Sundays and at night. The form says "our desk will call you", so someone has to.
+- How long patient requests are kept. Under India's data protection law (the DPDP Act), personal data should be deleted once it's no longer needed. A simple rule like "export and delete closed requests every 3 months" is enough.
+- Photos and correct details for every doctor listed.
 - A medical review rule, for example "no article goes live without a named reviewer". The editor has a "Medically reviewed by" field shown on the article, but doesn't enforce it.
 - The Vercel Pro account and billing, owned by the hospital rather than a vendor.
 - Checking the 13 existing articles and their automatically assigned labels.
@@ -105,7 +122,7 @@ To work against the real Vercel database and storage, run `vercel env pull .env.
 **A developer can handle:**
 
 - Steps 1 to 8 of the deployment, and the DNS change.
-- Connecting the site's booking form, which still shows a confirmation without sending anything.
+- Creating the Cloudflare Turnstile keys and the alert webhook (for example, a WhatsApp or Slack alert through n8n).
 - Adding Hindi or Punjabi articles (the editor stores any language as written).
 
 ## Known limits

@@ -977,3 +977,40 @@ body{background:var(--milk);color:var(--ink)}
 .pvbar{display:none;position:sticky;top:0;z-index:80;background:var(--amber);color:#2A1A00;text-align:center;font:600 14px var(--display);padding:9px 16px}
 body.is-preview .pvbar{display:block}
 .readnext[hidden]{display:none}
+
+/* ===== Call-back form v2 ===== */
+.form .perk a{color:var(--rose-deep);font-weight:600}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.field textarea{width:100%;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);font:inherit;font-size:16px;background:var(--milk);resize:vertical;min-height:56px;transition:border-color .2s}
+.field textarea:focus{outline:none;border-color:var(--rose)}
+.field label small{font-weight:400;color:var(--muted)}
+.field.bad select,.field.bad textarea{border-color:var(--alert)}
+.ftime{border:0;padding:0;min-width:0}
+.ftime legend{font-size:14px;font-weight:600;margin-bottom:8px;padding:0}
+.tchips{display:flex;flex-wrap:wrap;gap:8px}
+.tchips label{margin:0;cursor:pointer}
+.tchips input{position:absolute;opacity:0;width:1px;height:1px}
+.tchips span{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--milk);font-size:14.5px;font-weight:600;transition:border-color .2s,background-color .2s,color .2s}
+.tchips input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.tchips input:focus-visible+span{outline:2.5px solid var(--rose);outline-offset:2px}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fcheck:empty{display:none}
+.capline{display:flex;gap:8px}
+.capline input{max-width:140px}
+.caprf{border:0;background:none;color:var(--rose-deep);font:600 14px var(--display);cursor:pointer;padding:0 6px}
+.fcheck.bad input{border-color:var(--alert)}
+.consent{display:grid;grid-template-columns:22px 1fr;gap:4px 10px;align-items:start;font-size:14px;color:var(--muted);line-height:1.45;cursor:pointer}
+.consent input{width:20px;height:20px;padding:0;margin-top:1px;accent-color:var(--rose)}
+.consent .err{grid-column:2}
+.ferr{background:#FDEBEE;color:#9B1C2C;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.doc .quals{color:var(--muted);font-size:13.5px;margin-top:2px}
+.doc .otime{font-family:var(--display);font-size:13.5px;color:var(--ink);margin-top:8px;font-weight:600}
+@media (max-width:560px){.frow{grid-template-columns:1fr}}
+
+/* ===== Readable part titles ("Mother and child.", "Advanced care.") ===== */
+.ptitle2{letter-spacing:-.015em;font-variation-settings:"wdth" 96;line-height:.92;font-weight:700}
+/* Slightly looser display type so letters never touch */
+.h2{letter-spacing:-.025em;font-variation-settings:"wdth" 94}
+.hero h1{letter-spacing:-.03em;font-variation-settings:"wdth" 92}
+.bloghero h1{letter-spacing:-.03em;font-variation-settings:"wdth" 94}
+.wk{letter-spacing:-.03em;font-variation-settings:"wdth" 90}
