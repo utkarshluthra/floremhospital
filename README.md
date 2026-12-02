@@ -114,4 +114,3 @@ To work against the real Vercel database and storage, run `vercel env pull .env.
 - Images stay in storage when the article using them is deleted, so they can be reused.
 - The public library has world, category and label filters, but no text search.
 - Changes can take up to a minute to appear on the site because of caching.
-# floremhospital
