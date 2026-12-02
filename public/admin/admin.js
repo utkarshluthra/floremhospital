@@ -1,0 +1,1341 @@
+// Florem health library editor. Plain JavaScript, no build step.
+// Routes: #/<world>/<view>[/<id>]   world = mc (Ob/Gyn) | care (Blue)
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+const W = {
+  mc: { name: 'Ob/Gyn', long: 'Ob/Gyn blogs', desc: 'Mother and child: pregnancy, gynaecology, newborns and children.' },
+  care: { name: 'Blue', long: 'Blue blogs', desc: 'Advanced care: critical care, keyhole surgery, kidney care and pain medicine.' },
+};
+
+const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+const I = {
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  search: svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+  doc: svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),
+  tag: svg('<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
+  image: svg('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/>'),
+  trash: svg('<path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/>'),
+  users: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>'),
+  ext: svg('<path d="M14 4h6v6M20 4 10 14M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>'),
+  more: svg('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'),
+  back: svg('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+  eye: svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  eyeoff: svg('<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'),
+  copy: svg('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'),
+  restore: svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
+  x: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
+  bold: svg('<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/>', 'stroke-width="2.4"'),
+  italic: svg('<path d="M19 4h-9M14 20H5M15 4 9 20"/>'),
+  link: svg('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+  ul: svg('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>'),
+  ol: svg('<path d="M10 6h10M10 12h10M10 18h10M4 5h1v4M4 9h2M4 14.5a1 1 0 0 1 2 0c0 1-2 2-2 3.5h2"/>'),
+  quote: svg('<path d="M7 7H4v6h3l-1 4M17 7h-3v6h3l-1 4"/>'),
+  callout: svg('<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v3M12 13.5v.01"/>'),
+  hr: svg('<path d="M4 12h16"/>'),
+  undo: svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
+  redo: svg('<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>'),
+  clear: svg('<path d="M4 7V5h13v2M10 5 7 19M5 19h6M15 13l6 6M21 13l-6 6"/>'),
+  code: svg('<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/>'),
+  sparkle: svg('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'),
+  menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  logout: svg('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>'),
+  key: svg('<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2"/>'),
+  globe: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
+  upload: svg('<path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>'),
+  edit: svg('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>'),
+  power: svg('<path d="M12 3v9M6.4 6.4a8 8 0 1 0 11.2 0"/>'),
+  move: svg('<path d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"/>'),
+};
+
+const state = { user: null, world: 'mc', stats: {}, activity: [], labels: {}, aiLabels: false, dirty: false, lastHash: '' };
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full or blocked */ } },
+  del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
+};
+
+/* ================= API ================= */
+async function api(method, path, body, { quiet = false } = {}) {
+  const headers = { 'x-florem': '1' };
+  let payload;
+  if (body instanceof Blob) { payload = body; headers['content-type'] = body.type || 'application/octet-stream'; }
+  else if (body !== undefined) { payload = JSON.stringify(body); headers['content-type'] = 'application/json'; }
+  let res;
+  try {
+    res = await fetch(`/api/${path}`, { method, headers, body: payload, credentials: 'same-origin' });
+  } catch {
+    const e = new Error('No connection. Check the internet and try again; your changes are kept on this device.');
+    e.status = 0; throw e;
+  }
+  let data = {};
+  try { data = await res.json(); } catch { /* empty body */ }
+  if (res.status === 401 && !quiet && state.user) {
+    state.user = null;
+    renderLogin({ message: 'Your session ended. Sign in again to carry on.' });
+  }
+  if (res.status === 403 && data.code === 'must_change_password') renderForcePassword();
+  if (!res.ok) {
+    const e = new Error(data.error || `Request failed (${res.status}).`);
+    e.status = res.status; e.data = data; throw e;
+  }
+  return data;
+}
+
+/* ================= feedback ================= */
+function toast(msg, { bad = false, action = null, ms = 4200 } = {}) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (bad ? ' bad' : '');
+  t.innerHTML = `<span>${esc(msg)}</span>${action ? `<button type="button">${esc(action.label)}</button>` : ''}`;
+  if (action) t.querySelector('button').onclick = () => { action.fn(); t.remove(); };
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), bad ? ms + 2500 : ms);
+}
+
+function openDialog(html, { wide = false } = {}) {
+  const d = $('#dlg');
+  d.className = wide ? 'wide' : '';
+  d.innerHTML = `<div class="dlg"><button class="icon-btn x" type="button" data-close aria-label="Close">${I.x}</button>${html}</div>`;
+  d.querySelectorAll('[data-close]').forEach(b => (b.onclick = () => d.close()));
+  if (!d.open) d.showModal();
+  return d;
+}
+
+function confirmDialog({ title, body = '', ok = 'Confirm', danger = false, cancel = 'Cancel' }) {
+  return new Promise(resolve => {
+    const d = openDialog(`<h2>${esc(title)}</h2>${body ? `<p>${body}</p>` : ''}
+      <div class="dlg-acts"><button class="btn btn-line" data-no>${esc(cancel)}</button><button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-yes>${esc(ok)}</button></div>`);
+    let answered = false;
+    const done = v => { answered = true; d.close(); resolve(v); };
+    d.querySelector('[data-yes]').onclick = () => done(true);
+    d.querySelector('[data-no]').onclick = () => done(false);
+    d.addEventListener('close', () => { if (!answered) resolve(false); }, { once: true });
+    d.querySelector('[data-yes]').focus();
+  });
+}
+
+const busy = (btn, on) => { if (!btn) return; btn.classList.toggle('busy', on); btn.disabled = on; };
+
+/* ================= dates ================= */
+const fmtDate = d => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d));
+const fmtDateTime = d => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(d));
+function ago(d) {
+  if (!d) return '';
+  const s = (Date.now() - new Date(d)) / 1000;
+  if (s < 50) return 'just now';
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  if (s < 172800) return 'yesterday';
+  return fmtDate(d);
+}
+const toLocalInput = iso => { if (!iso) return ''; const d = new Date(iso); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
+const initials = n => String(n || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+
+/* ================= images ================= */
+// Resize in the browser before upload: keeps pages fast on mobile data and
+// stays well under the server's 4 MB limit.
+async function compress(file, max, quality = 0.82) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch { bmp = await createImageBitmap(file); }
+  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+  const toBlob = (type, q) => new Promise(r => c.toBlob(r, type, q));
+  let blob = await toBlob('image/webp', quality);
+  if (!blob || blob.type !== 'image/webp') blob = await toBlob('image/jpeg', 0.85);
+  return { blob, w, h };
+}
+
+async function uploadImage(file, world, { thumb = false } = {}) {
+  if (!file.type.startsWith('image/')) throw new Error('Choose a photo or image file.');
+  if (file.size > 25 * 1024 * 1024) throw new Error('That image is larger than 25 MB. Choose a smaller one.');
+  const full = await compress(file, 1800);
+  const name = encodeURIComponent(file.name || 'image');
+  const up = await api('POST', `admin/upload?world=${world}&name=${name}&w=${full.w}&h=${full.h}`, full.blob);
+  let thumbUrl = up.url;
+  if (thumb) {
+    const small = await compress(file, 760, 0.78);
+    thumbUrl = (await api('POST', `admin/upload?world=${world}&name=${name}-thumb&thumbFor=${up.mediaId}`, small.blob)).url;
+  }
+  return { url: up.url, thumbUrl, w: full.w, h: full.h };
+}
+
+function pickFile(accept = 'image/*', multiple = false) {
+  return new Promise(resolve => {
+    const i = document.createElement('input');
+    i.type = 'file'; i.accept = accept; i.multiple = multiple;
+    i.onchange = () => resolve(multiple ? [...i.files] : i.files[0] || null);
+    i.click();
+  });
+}
+
+/* ================= boot ================= */
+async function boot() {
+  try {
+    const me = await api('GET', 'auth/me', undefined, { quiet: true });
+    state.aiLabels = me.aiLabels;
+    if (!me.user) return renderLogin({ setupNeeded: me.setupNeeded });
+    state.user = me.user;
+    if (me.user.mustChangePassword) return renderForcePassword();
+    start();
+  } catch (e) {
+    $('#app').innerHTML = `<div class="login-form" style="min-height:100vh"><div style="max-width:440px"><div class="notice bad">${esc(e.message)}</div>
+      <button class="btn btn-primary" id="retry">Try again</button></div></div>`;
+    $('#retry').onclick = () => location.reload();
+  }
+}
+
+function loginArt() {
+  return `<section class="login-art">
+    <img src="/assets/img/florem-logo.png" alt="Florem Hospital">
+    <div><h1>The health library editor.</h1><p>Write, label and publish the articles families read on floremhospital.com. Ob/Gyn and Blue articles are kept in separate workspaces.</p></div>
+    <div class="worlds-key"><span><i class="dot mc"></i>Ob/Gyn: mother and child</span><span><i class="dot care"></i>Blue: advanced care</span></div>
+  </section>`;
+}
+
+function renderLogin({ setupNeeded = false, message = '' } = {}) {
+  document.body.dataset.world = 'mc';
+  $('#app').innerHTML = `<div class="login">${loginArt()}
+  <section class="login-form"><form id="loginForm" novalidate>
+    <h2>Sign in</h2><p class="sub">Use the email your admin added you with.</p>
+    ${setupNeeded ? `<div class="notice">No accounts exist yet. In Vercel, add <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code> (10+ characters) under Settings, Environment Variables, then redeploy. That creates the first admin.</div>` : ''}
+    ${message ? `<div class="notice">${esc(message)}</div>` : ''}
+    <div class="notice bad" id="loginErr" hidden></div>
+    <label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="username" required></label>
+    <label class="field"><span>Password</span><div class="pw"><input class="input" type="password" name="password" autocomplete="current-password" required>
+      <button class="icon-btn" type="button" data-show aria-label="Show password">${I.eye}</button></div></label>
+    <button class="btn btn-primary" style="width:100%;height:46px;margin-top:6px" type="submit">Sign in</button>
+    <p style="color:var(--muted);font-size:13px;margin-top:18px">Forgot your password? Ask an admin to reset it from Team.</p>
+  </form></section></div>`;
+  const f = $('#loginForm');
+  bindShowPassword(f);
+  f.email.focus();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const err = $('#loginErr'), btn = f.querySelector('[type=submit]');
+    err.hidden = true; busy(btn, true);
+    try {
+      const r = await api('POST', 'auth/login', { email: f.email.value, password: f.password.value }, { quiet: true });
+      state.user = r.user;
+      if (r.user.mustChangePassword) return renderForcePassword();
+      start();
+    } catch (ex) { err.textContent = ex.message; err.hidden = false; busy(btn, false); f.password.select(); }
+  };
+}
+
+function bindShowPassword(root) {
+  root.querySelectorAll('[data-show]').forEach(b => (b.onclick = () => {
+    const i = b.previousElementSibling, show = i.type === 'password';
+    i.type = show ? 'text' : 'password';
+    b.innerHTML = show ? I.eyeoff : I.eye;
+    b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  }));
+}
+
+function passwordFields(withCurrent = true, currentLabel = 'Current password') {
+  return `${withCurrent ? `<label class="field"><span>${currentLabel}</span><div class="pw"><input class="input" type="password" name="current" autocomplete="current-password" required><button class="icon-btn" type="button" data-show aria-label="Show password">${I.eye}</button></div></label>` : ''}
+  <label class="field"><span>New password</span><div class="pw"><input class="input" type="password" name="next" autocomplete="new-password" required minlength="10"><button class="icon-btn" type="button" data-show aria-label="Show password">${I.eye}</button></div><small>At least 10 characters, with letters and numbers.</small></label>
+  <label class="field"><span>Type it again</span><input class="input" type="password" name="again" autocomplete="new-password" required></label>`;
+}
+
+async function submitPassword(f, errEl) {
+  errEl.hidden = true;
+  if (f.next.value !== f.again.value) { errEl.textContent = 'The two new passwords are different.'; errEl.hidden = false; return null; }
+  const btn = f.querySelector('[type=submit]');
+  busy(btn, true);
+  try {
+    const r = await api('POST', 'auth/password', { current: f.current.value, next: f.next.value });
+    return r.user;
+  } catch (e) { errEl.textContent = e.message; errEl.hidden = false; return null; }
+  finally { busy(btn, false); }
+}
+
+function renderForcePassword() {
+  document.body.dataset.world = 'mc';
+  $('#app').innerHTML = `<div class="login">${loginArt()}<section class="login-form"><form id="pwForm" novalidate>
+    <h2>Choose your own password</h2><p class="sub">You signed in with a temporary password. Set one only you know before carrying on.</p>
+    <div class="notice bad" id="pwErr" hidden></div>
+    ${passwordFields(true, 'Temporary password')}
+    <button class="btn btn-primary" style="width:100%;height:46px" type="submit">Save password and continue</button>
+    <button class="btn btn-quiet" style="width:100%;margin-top:8px" type="button" id="pwOut">Sign out</button>
+  </form></section></div>`;
+  const f = $('#pwForm');
+  bindShowPassword(f);
+  f.current.focus();
+  $('#pwOut').onclick = signOut;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const u = await submitPassword(f, $('#pwErr'));
+    if (u) { state.user = u; toast('Password saved.'); start(); }
+  };
+}
+
+async function signOut() {
+  if (state.dirty && !(await confirmDialog({ title: 'Leave without saving?', body: 'Your latest changes to this article have not been saved.', ok: 'Sign out anyway', danger: true }))) return;
+  state.dirty = false;
+  await api('POST', 'auth/logout').catch(() => {});
+  state.user = null;
+  location.hash = '';
+  renderLogin({ message: 'You have signed out.' });
+}
+
+/* ================= shell and routing ================= */
+const allowed = w => state.user.worlds.includes(w);
+
+function start() {
+  const fromHash = location.hash.split('/')[1];
+  const saved = store.get('fl_world');
+  state.world = [fromHash, saved, ...state.user.worlds].find(w => w && W[w] && allowed(w));
+  document.body.dataset.world = state.world;
+  renderShell();
+  if (!location.hash || location.hash === '#' || location.hash === '#/') history.replaceState(null, '', `#/${state.world}/articles`);
+  refreshStats().finally(route);
+}
+
+function renderShell() {
+  const u = state.user;
+  const tile = w => allowed(w) ? `<button class="wtile" data-world="${w}" aria-current="${state.world === w}">
+      <i class="dot ${w}"></i><b>${W[w].name}</b><small>${w === 'mc' ? 'Mother and child' : 'Advanced care'}</small><em data-count="${w}">–</em></button>` : '';
+  $('#app').innerHTML = `
+  <div class="mbar"><button class="icon-btn" id="openRail" aria-label="Open menu">${I.menu}</button><img src="/assets/img/florem-logo.png" alt="Florem">
+    <div class="mw">${u.worlds.map(w => `<button data-world="${w}" aria-current="${state.world === w}"><i class="dot ${w}"></i>${W[w].name}</button>`).join('')}</div></div>
+  <div class="scrim" id="scrim"></div>
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Editor navigation">
+      <div class="logo"><img src="/assets/img/florem-logo.png" alt="Florem Hospital"><small>Health library<br>editor</small></div>
+      <div class="wswitch"><p>Workspace</p>${tile('mc')}${tile('care')}</div>
+      <nav class="rnav">
+        <a href="#" data-view="articles">${I.doc}Articles</a>
+        <a href="#" data-view="new">${I.plus}New article</a>
+        <a href="#" data-view="labels">${I.tag}Labels</a>
+        <a href="#" data-view="images">${I.image}Images</a>
+        <a href="#" data-view="trash">${I.trash}Trash<em data-trash></em></a>
+        ${u.role === 'admin' ? `<hr><a href="#" data-view="team">${I.users}Team</a>` : ''}
+        <hr><a href="/#/blog" target="_blank" rel="noopener">${I.globe}View health library</a>
+      </nav>
+      <div class="rfoot">
+        <button class="who" id="whoBtn"><span class="avatar">${esc(initials(u.name))}</span><span><b>${esc(u.name)}</b><small>${u.role === 'admin' ? 'Admin' : 'Editor'}, account settings</small></span></button>
+        <button class="who" id="outBtn" style="color:var(--rail-muted)">${I.logout}<span style="font-size:13.5px">Sign out</span></button>
+      </div>
+    </aside>
+    <main class="main" id="main"></main>
+  </div>
+  <div class="wflash" id="wflash"><span></span></div>`;
+  $$('[data-world]', $('#app')).forEach(b => (b.onclick = () => switchWorld(b.dataset.world)));
+  $$('.rnav a[data-view]').forEach(a => (a.onclick = e => { e.preventDefault(); go(`#/${state.world}/${a.dataset.view}`); closeRail(); }));
+  $('#openRail').onclick = () => { $('#rail').classList.add('open'); $('#scrim').classList.add('open'); };
+  $('#scrim').onclick = closeRail;
+  $('#whoBtn').onclick = () => { closeRail(); accountDialog(); };
+  $('#outBtn').onclick = signOut;
+  paintCounts();
+}
+const closeRail = () => { $('#rail')?.classList.remove('open'); $('#scrim')?.classList.remove('open'); };
+
+function switchWorld(w) {
+  if (!allowed(w) || w === state.world) return;
+  const view = location.hash.split('/')[2] || 'articles';
+  go(`#/${w}/${['edit', 'new'].includes(view) ? 'articles' : view}`);
+  closeRail();
+}
+
+function setWorld(w) {
+  if (state.world === w && document.body.dataset.world === w) return;
+  state.world = w;
+  store.set('fl_world', w);
+  document.body.dataset.world = w;
+  $$('[data-world]', $('#app')).forEach(b => b.setAttribute('aria-current', b.dataset.world === w));
+  const f = $('#wflash');
+  if (f) { f.querySelector('span').textContent = W[w].long; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+  paintCounts();
+}
+
+function go(hash, replace = false) {
+  if (replace) { history.replaceState(null, '', hash); route(); }
+  else location.hash = hash;
+}
+
+addEventListener('hashchange', async () => {
+  if (!state.user) return;
+  if (state.dirty) {
+    const target = location.hash;
+    history.replaceState(null, '', state.lastHash);
+    if (!(await confirmDialog({ title: 'Leave without saving?', body: 'Your latest changes to this article have not been saved.', ok: 'Leave', cancel: 'Keep editing', danger: true }))) return;
+    state.dirty = false;
+    history.replaceState(null, '', target);
+  }
+  route();
+});
+addEventListener('beforeunload', e => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+async function route() {
+  const [, w, view = 'articles', id] = location.hash.split('/');
+  if (!W[w] || !allowed(w)) return go(`#/${state.world}/articles`, true);
+  setWorld(w);
+  state.lastHash = location.hash;
+  $$('.rnav a[data-view]').forEach(a => a.setAttribute('aria-current', a.dataset.view === (view === 'edit' ? 'articles' : view) ? 'page' : 'false'));
+  const main = $('#main');
+  main.innerHTML = '';
+  scrollTo(0, 0);
+  try {
+    if (view === 'articles') await viewArticles(main);
+    else if (view === 'new') await viewEditor(main, null);
+    else if (view === 'edit' && id) await viewEditor(main, Number(id));
+    else if (view === 'labels') await viewLabels(main);
+    else if (view === 'images') await viewImages(main);
+    else if (view === 'trash') await viewTrash(main);
+    else if (view === 'team' && state.user.role === 'admin') await viewTeam(main);
+    else go(`#/${w}/articles`, true);
+  } catch (e) {
+    if (e.status !== 401) { main.innerHTML = `<div class="notice bad">${esc(e.message)}</div><button class="btn btn-line" id="reload">Reload</button>`; $('#reload').onclick = () => location.reload(); }
+  }
+}
+
+async function refreshStats() {
+  try {
+    const r = await api('GET', 'admin/stats');
+    state.stats = r.stats; state.activity = r.activity;
+    paintCounts();
+  } catch { /* counts are optional */ }
+}
+
+function paintCounts() {
+  for (const [w, s] of Object.entries(state.stats)) {
+    const el = $(`[data-count="${w}"]`);
+    if (el) { el.textContent = s.published; el.title = `${s.published} live, ${s.drafts} drafts`; }
+  }
+  const t = $('[data-trash]'), s = state.stats[state.world];
+  if (t) t.textContent = s?.trash ? s.trash : '';
+}
+
+async function ensureLabels(world, force = false) {
+  if (!state.labels[world] || force) state.labels[world] = (await api('GET', `admin/labels?world=${world}`)).labels;
+  return state.labels[world];
+}
+
+/* ================= articles ================= */
+const STATE_NAME = { published: 'Live', scheduled: 'Scheduled', draft: 'Draft', trash: 'In trash' };
+const thumbHtml = p => p.thumbUrl || p.coverUrl ? `<img class="thumb" src="${esc(p.thumbUrl || p.coverUrl)}" alt="" loading="lazy">` : `<span class="thumb empty">${I.image}</span>`;
+
+function labelChips(p, max = 3) {
+  const out = [];
+  if (p.categoryName) out.push(`<span class="chip cat">${esc(p.categoryName)}</span>`);
+  (p.labels || []).slice(0, max).forEach(l => out.push(`<span class="chip">${esc(l.name)}</span>`));
+  if ((p.labels || []).length > max) out.push(`<span class="chip">+${p.labels.length - max}</span>`);
+  return out.join('');
+}
+
+async function viewArticles(main) {
+  const world = state.world;
+  const params = new URLSearchParams(location.hash.split('?')[1] || '');
+  let filter = params.get('state') || 'all', search = '', labelId = '';
+  const labels = await ensureLabels(world);
+  const s = state.stats[world] || {};
+  main.innerHTML = `
+  <div class="topline"><div><h1>${W[world].long}</h1><p>${W[world].desc}</p></div>
+    <a class="btn btn-primary" href="#/${world}/new">${I.plus}New article</a></div>
+  <div class="split"><div>
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Show">
+        <button data-f="all">All</button><button data-f="published">Live <em>${s.published ?? ''}</em></button>
+        ${s.scheduled ? `<button data-f="scheduled">Scheduled <em>${s.scheduled}</em></button>` : ''}
+        <button data-f="draft">Drafts <em>${s.drafts ?? ''}</em></button>
+      </div>
+      <label class="search"><span class="sr">Search articles</span>${I.search}<input class="input" type="search" placeholder="Search titles and summaries"></label>
+      <select class="select" aria-label="Filter by label"><option value="">Any label</option>
+        <optgroup label="Categories">${labels.filter(l => l.kind === 'category').map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</optgroup>
+        <optgroup label="Labels">${labels.filter(l => l.kind === 'tag').map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</optgroup></select>
+    </div>
+    <div class="list" id="plist"><div class="empty-state">Loading articles…</div></div>
+  </div>
+  <aside class="feed" id="feed"><h3>Recent changes</h3><ul></ul></aside></div>`;
+
+  const paintFilter = () => $$('.seg button', main).forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filter));
+  paintFilter();
+  const load = async () => {
+    const qs = new URLSearchParams({ world, state: filter, q: search, ...(labelId ? { label: labelId } : {}) });
+    const { posts } = await api('GET', `admin/posts?${qs}`);
+    if (state.world !== world) return;
+    renderRows(posts);
+  };
+  const renderRows = posts => {
+    const list = $('#plist');
+    if (!posts.length) {
+      list.innerHTML = `<div class="empty-state"><h3>${search || labelId ? 'Nothing matches' : filter === 'draft' ? 'No drafts' : `No ${W[world].name} articles yet`}</h3>
+        <p>${search || labelId ? 'Try another word or clear the label filter.' : 'Start one now. It stays a draft until you publish it.'}</p>
+        ${search || labelId ? '' : `<a class="btn btn-primary" href="#/${world}/new">${I.plus}New article</a>`}</div>`;
+      return;
+    }
+    list.innerHTML = `<div class="row head"><span></span><span>Article</span><span class="lab">Labels</span><span class="st">Status</span><span class="upd">Last change</span><span></span></div>` +
+      posts.map(p => `<div class="row" data-id="${p.id}" tabindex="0">
+        ${thumbHtml(p)}
+        <div class="ttl"><b>${esc(p.title || 'Untitled article')}${p.featured ? ' <span class="chip" title="Pinned to the top of the library">Pinned</span>' : ''}</b><span>${esc(p.excerpt || 'No summary yet')}</span>
+          <span class="mstate"><i class="state ${p.state}">${STATE_NAME[p.state]}</i>${ago(p.updatedAt)}</span></div>
+        <div class="chips lab">${labelChips(p, 1)}</div>
+        <span class="st"><i class="state ${p.state}">${STATE_NAME[p.state]}</i>${p.state === 'scheduled' ? `<div class="when">${fmtDateTime(p.publishedAt)}</div>` : ''}</span>
+        <span class="when upd"><b>${ago(p.updatedAt)}</b>${esc(p.updatedByName || p.createdByName || 'Florem team')}</span>
+        <div class="menu"><button class="icon-btn" data-menu aria-label="More actions">${I.more}</button><div class="menu-pop">
+          <button data-act="edit">${I.edit}Edit</button>
+          ${p.state === 'published' ? `<a href="/blog/${esc(p.slug)}" target="_blank" rel="noopener">${I.ext}View on site</a>` : ''}
+          <button data-act="dup">${I.copy}Duplicate</button>
+          <button data-act="trash" class="bad">${I.trash}Move to trash</button></div></div>
+      </div>`).join('');
+    $$('.row[data-id]', list).forEach(row => {
+      const id = Number(row.dataset.id), post = posts.find(x => x.id === id);
+      row.onclick = e => { if (!e.target.closest('.menu')) go(`#/${world}/edit/${id}`); };
+      row.onkeydown = e => { if (e.key === 'Enter' && e.target === row) go(`#/${world}/edit/${id}`); };
+      bindMenu(row, {
+        edit: () => go(`#/${world}/edit/${id}`),
+        dup: async () => { const r = await api('POST', `admin/posts/${id}/duplicate`); toast('Copy created as a draft.'); go(`#/${world}/edit/${r.post.id}`); },
+        trash: () => trashPost(post, () => { load(); refreshStats(); }),
+      });
+    });
+  };
+  $$('.seg button', main).forEach(b => (b.onclick = () => { filter = b.dataset.f; paintFilter(); history.replaceState(null, '', `#/${world}/articles${filter !== 'all' ? `?state=${filter}` : ''}`); state.lastHash = location.hash; load(); }));
+  $('.search input', main).oninput = debounce(e => { search = e.target.value.trim(); load(); }, 250);
+  $('.filters .select', main).onchange = e => { labelId = e.target.value; load(); };
+  await load();
+  paintFeed();
+}
+
+function paintFeed() {
+  const ul = $('#feed ul');
+  if (!ul) return;
+  const items = state.activity.filter(a => a.world === state.world).slice(0, 8);
+  ul.innerHTML = items.length ? items.map(a => `<li><b>${esc(a.user_name || 'Someone')}</b> ${esc(a.action)} ${a.post_id ? `<a href="#/${a.world}/edit/${a.post_id}">${esc(a.detail)}</a>` : esc(a.detail)}<small>${ago(a.at)}</small></li>`).join('')
+    : '<li style="color:var(--muted)">Edits, publishing and label changes show here.</li>';
+}
+
+function bindMenu(root, actions) {
+  const m = root.querySelector('.menu');
+  if (!m) return;
+  m.querySelector('[data-menu]').onclick = e => {
+    e.stopPropagation();
+    const was = m.classList.contains('open');
+    $$('.menu.open').forEach(x => x.classList.remove('open'));
+    if (!was) m.classList.add('open');
+  };
+  m.querySelectorAll('[data-act]').forEach(b => (b.onclick = async e => {
+    e.stopPropagation(); m.classList.remove('open');
+    try { await actions[b.dataset.act]?.(); } catch (ex) { toast(ex.message, { bad: true }); }
+  }));
+}
+document.addEventListener('click', e => { if (!e.target.closest('.menu')) $$('.menu.open').forEach(x => x.classList.remove('open')); });
+
+async function trashPost(post, after) {
+  const live = post.state === 'published' || post.state === 'scheduled';
+  if (!(await confirmDialog({
+    title: 'Move this article to the trash?',
+    body: `"${esc(post.title || 'Untitled article')}"${live ? ' will come off the website straight away.' : ''} You can restore it from Trash later.`,
+    ok: 'Move to trash', danger: true,
+  }))) return false;
+  await api('DELETE', `admin/posts/${post.id}`);
+  toast('Moved to trash.', { action: { label: 'Undo', fn: async () => { await api('POST', `admin/posts/${post.id}/restore`); toast('Restored as a draft.'); after?.(); refreshStats(); } } });
+  after?.();
+  return true;
+}
+
+/* ================= editor ================= */
+function blankPost(world) {
+  return { id: null, world, status: 'draft', state: 'draft', title: '', excerpt: '', body: '', coverUrl: '', thumbUrl: '', coverAlt: '', categoryId: null,
+    labelIds: [], author: 'Florem care team', reviewer: '', featured: false, publishedAt: null, slug: '' };
+}
+
+async function viewEditor(main, id) {
+  const world = state.world;
+  const labels = await ensureLabels(world);
+  let post = id ? (await api('GET', `admin/posts/${id}`)).post : blankPost(world);
+  if (post.deletedAt) { toast('That article is in the trash. Restore it first.', { bad: true }); return go(`#/${world}/trash`, true); }
+  if (post.world !== world) return go(`#/${post.world}/edit/${post.id}`, true);
+
+  const ed = { post, labelIds: new Set(post.labelIds), htmlMode: false, savedRange: null };
+  const backupKey = () => `fl_backup_${ed.post.id || 'new-' + world}`;
+  const cats = labels.filter(l => l.kind === 'category'), tags = labels.filter(l => l.kind === 'tag');
+  const bothWorlds = state.user.worlds.length > 1;
+
+  main.innerHTML = `
+  <div class="ed-top">
+    <a class="icon-btn" href="#/${world}/articles" aria-label="Back to articles">${I.back}</a>
+    <div class="savestate" id="saveState"></div>
+    <button class="btn btn-quiet btn-sm" id="previewBtn">${I.eye}<span>Preview</span></button>
+    <a class="btn btn-quiet btn-sm" id="liveBtn" target="_blank" rel="noopener" hidden>${I.ext}<span>View live</span></a>
+    <button class="btn btn-line" id="saveBtn">Save draft</button>
+    <button class="btn btn-primary" id="pubBtn">Publish</button>
+  </div>
+  <div class="notice" id="backupNote" hidden></div>
+  <div class="ed-grid">
+    <div class="canvas">
+      <div class="cover" id="cover" tabindex="0" role="button" aria-label="Cover image"></div>
+      <div class="alt-row"><input class="input" id="coverAlt" maxlength="300" placeholder="Describe the cover photo (for screen readers), e.g. Mother holding her newborn in the ward" value="${esc(post.coverAlt)}"></div>
+      <textarea class="t-title" id="title" rows="1" maxlength="200" placeholder="Article title">${esc(post.title)}</textarea>
+      <textarea class="t-ex" id="excerpt" rows="1" maxlength="300" placeholder="One-line summary. Shows on cards and when the link is shared.">${esc(post.excerpt)}</textarea>
+      <div class="counter" id="exCount"></div>
+      <div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting">
+        <select class="select" id="blockSel" aria-label="Text style">
+          <option value="p">Paragraph</option><option value="h2">Heading</option><option value="h3">Subheading</option><option value="lead">Intro paragraph</option>
+        </select><span class="sep"></span>
+        <button data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold">${I.bold}</button>
+        <button data-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic">${I.italic}</button>
+        <button data-cmd="link" title="Link (Ctrl+K)" aria-label="Link">${I.link}</button><span class="sep"></span>
+        <button data-cmd="insertUnorderedList" title="Bulleted list" aria-label="Bulleted list">${I.ul}</button>
+        <button data-cmd="insertOrderedList" title="Numbered list" aria-label="Numbered list">${I.ol}</button>
+        <button data-cmd="callout" title="Highlight box" aria-label="Highlight box">${I.callout}</button>
+        <button data-cmd="quote" title="Quote" aria-label="Quote">${I.quote}</button>
+        <button data-cmd="image" title="Insert image" aria-label="Insert image">${I.image}</button>
+        <button data-cmd="hr" title="Divider" aria-label="Divider">${I.hr}</button><span class="sep"></span>
+        <button data-cmd="undo" title="Undo" aria-label="Undo">${I.undo}</button>
+        <button data-cmd="redo" title="Redo" aria-label="Redo">${I.redo}</button>
+        <button data-cmd="clear" title="Clear formatting" aria-label="Clear formatting">${I.clear}</button>
+        <span class="grow"></span>
+        <button data-cmd="html" title="Edit HTML" aria-label="Edit HTML">${I.code}</button>
+      </div>
+      <div class="prose" id="body" contenteditable="true" data-ph="Start writing. Use Heading for each section so readers can jump around." spellcheck="true"></div>
+      <textarea class="html-src" id="htmlSrc" hidden spellcheck="false" aria-label="Article HTML"></textarea>
+      <div class="wc" id="wc"></div>
+    </div>
+
+    <aside class="side">
+      <div class="box problems" id="problems" hidden><h3>Before this can go live</h3><ul></ul></div>
+      <div class="box"><h3>Publishing</h3>
+        <label class="field"><span>Publish date and time</span><input class="input" type="datetime-local" id="pubAt" value="${toLocalInput(post.publishedAt)}">
+          <small>Leave empty to publish now. Pick a future time to schedule it.</small></label>
+        <label class="toggle"><span>Pin to the top of the library</span><input type="checkbox" id="featured" ${post.featured ? 'checked' : ''}></label>
+      </div>
+      <div class="box"><h3>Labels <button class="btn btn-quiet btn-sm" id="suggestBtn" type="button">${I.sparkle}Suggest</button></h3>
+        <label class="field"><span>Category</span><select class="select" id="category"><option value="">Choose a category</option>
+          ${cats.map(c => `<option value="${c.id}" ${c.id === post.categoryId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+        <div class="field tagbox"><span>Labels</span><div class="chips" id="tagChips"></div>
+          <input class="input" id="tagInput" placeholder="Add a label" autocomplete="off" aria-autocomplete="list" aria-controls="ac">
+          <div class="ac" id="ac" role="listbox"></div>
+          <small>Labels help families find related articles. Pick up to 5.</small></div>
+        <div class="sugg" id="sugg"></div>
+      </div>
+      <div class="box"><h3>Details</h3>
+        <label class="field"><span>Web address</span><div class="slug"><span>/blog/</span><input class="input" id="slug" value="${esc(post.slug)}" placeholder="made-from-the-title" spellcheck="false"></div>
+          <small id="slugHint">Made from the title if left empty.</small></label>
+        <label class="field"><span>Written by</span><input class="input" id="author" value="${esc(post.author)}" maxlength="120"></label>
+        <label class="field"><span>Medically reviewed by</span><input class="input" id="reviewer" value="${esc(post.reviewer)}" maxlength="160" placeholder="e.g. Dr. Gurpreet Singh Josan, MD"></label>
+      </div>
+      <div class="box"><h3>More</h3><div class="danger-zone">
+        ${bothWorlds ? `<button class="btn btn-line btn-sm" id="moveBtn" type="button">${I.move}Move to ${W[world === 'mc' ? 'care' : 'mc'].name}</button>` : ''}
+        <button class="btn btn-line btn-sm" id="dupBtn" type="button">${I.copy}Duplicate</button>
+        <button class="btn btn-line btn-sm" id="unpubBtn" type="button" hidden>${I.eyeoff}Unpublish</button>
+        <button class="btn btn-danger btn-sm" id="trashBtn" type="button">${I.trash}Move to trash</button>
+      </div></div>
+    </aside>
+  </div>`;
+
+  const body = $('#body'), title = $('#title'), excerpt = $('#excerpt'), htmlSrc = $('#htmlSrc');
+  body.innerHTML = post.body || '';
+  try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch { /* older browsers */ }
+
+  const autoGrow = el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; };
+  [title, excerpt].forEach(el => { autoGrow(el); el.addEventListener('input', () => autoGrow(el)); });
+  if (!post.id) title.focus();
+
+  /* ----- dirty tracking, backup and counters ----- */
+  const bodyHtml = () => (ed.htmlMode ? htmlSrc.value : body.innerHTML);
+  const words = () => (bodyHtml().replace(/<[^>]+>/g, ' ').match(/[^\s&;]+/g) || []).length;
+  const paintCounts = () => {
+    const n = excerpt.value.length;
+    $('#exCount').textContent = n ? `${n} characters${n > 220 ? ', try to keep it under 220' : ''}` : '';
+    $('#exCount').classList.toggle('over', n > 220);
+    const w = words();
+    $('#wc').innerHTML = `<span>${w} words</span><span>About ${Math.max(1, Math.round(w / 200))} min read</span>`;
+  };
+  const backup = debounce(() => store.set(backupKey(), { at: Date.now(), data: collect() }), 1200);
+  const markDirty = () => { state.dirty = true; paintState(); paintCounts(); backup(); };
+  main.addEventListener('input', e => { if (!e.target.closest('#tagInput')) markDirty(); });
+  main.addEventListener('change', e => { if (e.target.matches('select,input[type=checkbox],input[type=datetime-local]')) markDirty(); });
+
+  function paintState() {
+    const p = ed.post, el = $('#saveState');
+    const st = p.id ? p.state : 'draft';
+    const when = p.updatedAt ? `saved ${ago(p.updatedAt)}${p.updatedByName ? ` by ${esc(p.updatedByName)}` : ''}` : 'not saved yet';
+    el.innerHTML = `<i class="state ${st}">${STATE_NAME[st]}</i><span>${state.dirty ? '<b>Unsaved changes</b>' : when}${st === 'scheduled' ? `, goes live ${fmtDateTime(p.publishedAt)}` : ''}</span>`;
+    const isLive = p.status === 'published';
+    const future = $('#pubAt').value && new Date($('#pubAt').value) > new Date();
+    $('#saveBtn').textContent = isLive ? 'Save' : 'Save draft';
+    $('#saveBtn').hidden = isLive;
+    $('#pubBtn').textContent = isLive ? (future ? 'Update schedule' : 'Update') : future ? 'Schedule' : 'Publish';
+    $('#unpubBtn').hidden = !isLive;
+    const live = $('#liveBtn');
+    live.hidden = p.state !== 'published';
+    live.href = `/blog/${p.slug}`;
+    $('#dupBtn').hidden = !p.id; $('#trashBtn').hidden = !p.id;
+    if ($('#moveBtn')) $('#moveBtn').hidden = !p.id;
+    $('#slugHint').textContent = p.state === 'published' ? 'Changing this breaks links people have already shared.' : 'Made from the title if left empty.';
+  }
+
+  const saved = store.get(backupKey());
+  if (saved && saved.at > Date.parse(post.updatedAt || 0) + 2000 && JSON.stringify(saved.data.body) !== JSON.stringify(post.body || '') || (saved && !post.id && (saved.data.title || saved.data.body))) {
+    const note = $('#backupNote');
+    note.hidden = false;
+    note.innerHTML = `This device has unsaved changes from ${ago(saved.at)}. <button class="btn btn-sm btn-primary" id="restoreB" style="margin-left:8px">Restore them</button> <button class="btn btn-sm btn-quiet" id="discardB">Discard</button>`;
+    $('#restoreB').onclick = () => { applyData(saved.data); note.hidden = true; markDirty(); };
+    $('#discardB').onclick = () => { store.del(backupKey()); note.hidden = true; };
+  }
+
+  function applyData(d) {
+    title.value = d.title || ''; excerpt.value = d.excerpt || ''; body.innerHTML = d.body || '';
+    $('#coverAlt').value = d.coverAlt || ''; ed.post.coverUrl = d.coverUrl; ed.post.thumbUrl = d.thumbUrl;
+    $('#category').value = d.categoryId || ''; ed.labelIds = new Set(d.labelIds || []);
+    $('#slug').value = d.slug || ''; $('#author').value = d.author || ''; $('#reviewer').value = d.reviewer || '';
+    $('#featured').checked = !!d.featured; $('#pubAt').value = toLocalInput(d.publishedAt);
+    [title, excerpt].forEach(autoGrow); paintCover(); paintTags(); paintCounts();
+  }
+
+  function collect(status) {
+    const at = $('#pubAt').value;
+    return {
+      world: ed.post.world, title: title.value, excerpt: excerpt.value, body: bodyHtml(), slug: $('#slug').value.trim(),
+      coverUrl: ed.post.coverUrl || '', thumbUrl: ed.post.thumbUrl || '', coverAlt: $('#coverAlt').value,
+      categoryId: Number($('#category').value) || null, labelIds: [...ed.labelIds],
+      author: $('#author').value, reviewer: $('#reviewer').value, featured: $('#featured').checked,
+      publishedAt: at ? new Date(at).toISOString() : null, status: status ?? ed.post.status, expectedUpdatedAt: ed.post.updatedAt || undefined,
+    };
+  }
+
+  /* ----- saving ----- */
+  const FIELD_EL = { title: '#title', excerpt: '#excerpt', cover: '#cover', coverAlt: '#coverAlt', category: '#category', body: '#body', slug: '#slug' };
+  function showProblems(list) {
+    $$('.invalid', main).forEach(x => x.classList.remove('invalid'));
+    const box = $('#problems');
+    box.hidden = !list?.length;
+    if (!list?.length) return;
+    box.querySelector('ul').innerHTML = list.map(p => `<li>${esc(p.message)}</li>`).join('');
+    list.forEach(p => $(FIELD_EL[p.field] || '#none')?.classList.add('invalid'));
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  async function save(status, btn) {
+    if (ed.htmlMode) toggleHtml(false);
+    busy(btn, true);
+    try {
+      const data = collect(status);
+      const r = ed.post.id ? await api('PUT', `admin/posts/${ed.post.id}`, data) : await api('POST', 'admin/posts', data);
+      const wasNew = !ed.post.id, wasLive = ed.post.status === 'published';
+      store.del(backupKey());
+      ed.post = r.post;
+      state.dirty = false;
+      $('#slug').value = r.post.slug;
+      body.innerHTML = r.post.body;
+      showProblems([]);
+      paintState(); paintCounts();
+      if (wasNew) { history.replaceState(null, '', `#/${world}/edit/${r.post.id}`); state.lastHash = location.hash; }
+      const msg = r.post.state === 'scheduled' ? `Scheduled for ${fmtDateTime(r.post.publishedAt)}.`
+        : r.post.state === 'published' ? (wasLive ? 'Updated. The site shows the change within a minute.' : 'Published. It appears on the site within a minute.')
+        : wasLive ? 'Unpublished. It is now a draft and hidden from the site.' : 'Draft saved.';
+      toast(msg, r.post.state === 'published' ? { action: { label: 'View', fn: () => open(`/blog/${r.post.slug}`, '_blank') } } : {});
+      refreshStats();
+      return true;
+    } catch (e) {
+      if (e.data?.problems) { showProblems(e.data.problems); toast(e.message, { bad: true }); }
+      else if (e.data?.code === 'conflict') {
+        const reload = await confirmDialog({ title: 'Someone else changed this article', body: esc(e.message), ok: 'Load their version', cancel: 'Keep my changes on screen' });
+        if (reload) { state.dirty = false; route(); }
+      } else toast(e.message, { bad: true });
+      return false;
+    } finally { busy(btn, false); }
+  }
+
+  $('#saveBtn').onclick = e => save('draft', e.currentTarget);
+  $('#pubBtn').onclick = e => save('published', e.currentTarget);
+  $('#unpubBtn').onclick = async e => {
+    if (await confirmDialog({ title: 'Unpublish this article?', body: 'It will come off the website and become a draft. Shared links will stop working until you publish again.', ok: 'Unpublish', danger: true })) save('draft', e.currentTarget);
+  };
+  main.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(undefined, ed.post.status === 'published' ? $('#pubBtn') : $('#saveBtn')); }
+  });
+  $('#dupBtn').onclick = async () => {
+    if (state.dirty && !(await save(undefined, $('#saveBtn')))) return;
+    const r = await api('POST', `admin/posts/${ed.post.id}/duplicate`);
+    toast('Copy created as a draft.');
+    go(`#/${world}/edit/${r.post.id}`);
+  };
+  $('#trashBtn').onclick = async () => {
+    const ok = await trashPost(ed.post, () => {});
+    if (ok) { state.dirty = false; store.del(backupKey()); refreshStats(); go(`#/${world}/articles`); }
+  };
+  if ($('#moveBtn')) $('#moveBtn').onclick = async () => {
+    const to = world === 'mc' ? 'care' : 'mc';
+    if (!(await confirmDialog({
+      title: `Move to ${W[to].long}?`,
+      body: `The article becomes a draft in ${W[to].name}. Its ${W[world].name} category and labels are removed, so pick new ones there and publish again.`,
+      ok: `Move to ${W[to].name}`,
+    }))) return;
+    try {
+      const r = await api('PUT', `admin/posts/${ed.post.id}`, { ...collect('draft'), world: to, categoryId: null, labelIds: [] });
+      state.dirty = false; store.del(backupKey());
+      toast(`Moved to ${W[to].long}.`);
+      refreshStats();
+      go(`#/${to}/edit/${r.post.id}`);
+    } catch (e) { toast(e.message, { bad: true }); }
+  };
+
+  $('#previewBtn').onclick = () => {
+    const d = collect();
+    const cat = cats.find(c => c.id === d.categoryId);
+    store.set('fl_preview', {
+      slug: '__preview', world, title: d.title || 'Untitled article', excerpt: d.excerpt, body: d.body,
+      cover: d.coverUrl, thumb: d.thumbUrl, coverAlt: d.coverAlt, category: cat ? { name: cat.name, slug: cat.slug } : null,
+      labels: tags.filter(t => ed.labelIds.has(t.id)).map(t => ({ name: t.name, slug: t.slug })),
+      author: d.author, reviewer: d.reviewer, readMinutes: Math.max(1, Math.round(words() / 200)), publishedAt: d.publishedAt || new Date().toISOString(),
+    });
+    open('/?preview=local#/blog/__preview', '_blank');
+  };
+
+  /* ----- cover ----- */
+  function paintCover(progress = null) {
+    const c = $('#cover'), url = ed.post.coverUrl;
+    c.classList.toggle('has', !!url);
+    c.innerHTML = url
+      ? `<img src="${esc(url)}" alt=""><div class="tools"><button class="btn btn-sm" data-c="pick" aria-label="Choose from uploads">${I.image}<span>From uploads</span></button><button class="btn btn-sm" data-c="replace" aria-label="Replace">${I.upload}<span>Replace</span></button><button class="btn btn-sm" data-c="remove" aria-label="Remove cover">${I.x}<span>Remove</span></button></div>`
+      : `<div class="ph">${I.upload}<b>Add a cover image</b>Drop a photo here or click to choose. Wide photos work best.<div style="margin-top:12px"><button class="btn btn-line btn-sm" data-c="pick">${I.image}Choose from uploads</button></div></div>`;
+    if (progress !== null) c.insertAdjacentHTML('beforeend', `<div class="prog" style="width:${progress}%"></div>`);
+  }
+  async function setCoverFile(file) {
+    if (!file) return;
+    try {
+      paintCover(15);
+      const up = await uploadImage(file, world, { thumb: true });
+      ed.post.coverUrl = up.url; ed.post.thumbUrl = up.thumbUrl;
+      paintCover(); markDirty();
+      if (!$('#coverAlt').value) $('#coverAlt').focus();
+    } catch (e) { paintCover(); toast(e.message, { bad: true }); }
+  }
+  paintCover();
+  const cover = $('#cover');
+  cover.onclick = async e => {
+    const act = e.target.closest('[data-c]')?.dataset.c;
+    if (act === 'remove') { ed.post.coverUrl = ''; ed.post.thumbUrl = ''; paintCover(); markDirty(); return; }
+    if (act === 'pick') {
+      const m = await mediaPicker(world);
+      if (m) { ed.post.coverUrl = m.url; ed.post.thumbUrl = m.thumb_url || m.url; paintCover(); markDirty(); }
+      return;
+    }
+    if (act === 'replace' || !ed.post.coverUrl) setCoverFile(await pickFile());
+  };
+  cover.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === cover) { e.preventDefault(); cover.click(); } };
+  cover.ondragover = e => { e.preventDefault(); cover.classList.add('drag'); };
+  cover.ondragleave = () => cover.classList.remove('drag');
+  cover.ondrop = e => { e.preventDefault(); cover.classList.remove('drag'); setCoverFile(e.dataTransfer.files[0]); };
+
+  /* ----- rich text ----- */
+  const sel = () => window.getSelection();
+  const saveRange = () => { const s = sel(); if (s.rangeCount && body.contains(s.anchorNode)) ed.savedRange = s.getRangeAt(0).cloneRange(); };
+  const restoreRange = () => { body.focus(); if (ed.savedRange) { const s = sel(); s.removeAllRanges(); s.addRange(ed.savedRange); } };
+  const currentBlock = () => {
+    let n = sel().anchorNode;
+    if (!n || !body.contains(n)) return null;
+    while (n && n.parentNode !== body) n = n.parentNode;
+    return n && n.nodeType === 1 ? n : null;
+  };
+  const exec = (cmd, val = null) => { body.focus(); document.execCommand(cmd, false, val); markDirty(); paintToolbar(); };
+
+  function paintToolbar() {
+    if (ed.htmlMode) return;
+    ['bold', 'italic', 'insertUnorderedList', 'insertOrderedList'].forEach(c => {
+      const b = $(`[data-cmd="${c}"]`);
+      try { b?.setAttribute('aria-pressed', document.queryCommandState(c)); } catch { /* unsupported */ }
+    });
+    const blk = currentBlock();
+    const tag = blk?.tagName;
+    $('#blockSel').value = tag === 'H2' ? 'h2' : tag === 'H3' ? 'h3' : blk?.classList?.contains('lead') ? 'lead' : 'p';
+    $('[data-cmd="callout"]').setAttribute('aria-pressed', !!blk?.classList?.contains('callout'));
+    $('[data-cmd="quote"]').setAttribute('aria-pressed', tag === 'BLOCKQUOTE');
+  }
+  document.addEventListener('selectionchange', () => { if (document.activeElement === body) { saveRange(); paintToolbar(); } });
+
+  $('#blockSel').onchange = e => {
+    const v = e.target.value;
+    restoreRange();
+    document.execCommand('formatBlock', false, v === 'lead' ? 'p' : v);
+    const blk = currentBlock();
+    if (blk) blk.classList.toggle('lead', v === 'lead');
+    if (blk && !blk.className) blk.removeAttribute('class');
+    markDirty(); paintToolbar();
+  };
+
+  async function insertLink() {
+    saveRange();
+    const existing = sel().anchorNode?.parentElement?.closest('a');
+    const d = openDialog(`<h2>${existing ? 'Edit link' : 'Add a link'}</h2>
+      <form id="lf"><label class="field"><span>Web address</span><input class="input" name="url" placeholder="https:// or a page on this site like /#/blog" value="${esc(existing?.getAttribute('href') || '')}" required></label>
+      <div class="dlg-acts">${existing ? '<button type="button" class="btn btn-quiet" data-unlink>Remove link</button>' : ''}<button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">Save link</button></div></form>`);
+    const f = d.querySelector('#lf');
+    f.url.focus();
+    d.querySelectorAll('[data-close]').forEach(b => (b.onclick = () => d.close()));
+    d.querySelector('[data-unlink]')?.addEventListener('click', () => { d.close(); restoreRange(); if (existing) { const r = document.createRange(); r.selectNodeContents(existing); sel().removeAllRanges(); sel().addRange(r); } exec('unlink'); });
+    f.onsubmit = e => {
+      e.preventDefault();
+      let url = f.url.value.trim();
+      if (!/^(https?:|mailto:|tel:|\/|#)/i.test(url)) url = 'https://' + url;
+      d.close(); restoreRange();
+      if (existing) existing.setAttribute('href', url);
+      else if (sel().isCollapsed) document.execCommand('insertHTML', false, `<a href="${esc(url)}">${esc(url.replace(/^https?:\/\//, ''))}</a>`);
+      else document.execCommand('createLink', false, url);
+      $$('a', body).forEach(a => { if (/^https?:/i.test(a.getAttribute('href')) && !a.href.startsWith(location.origin)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } });
+      markDirty();
+    };
+  }
+
+  function toggleCallout() {
+    restoreRange();
+    const blk = currentBlock();
+    if (!blk) return;
+    let next;
+    if (blk.classList.contains('callout')) { next = document.createElement('p'); next.innerHTML = blk.innerHTML; }
+    else if (blk.tagName === 'UL' || blk.tagName === 'OL') { toast('Highlight boxes work on paragraphs. Put the list after a highlighted paragraph.'); return; }
+    else { next = document.createElement('div'); next.className = 'callout'; next.innerHTML = blk.innerHTML; }
+    blk.replaceWith(next);
+    const r = document.createRange(); r.selectNodeContents(next); r.collapse(false); sel().removeAllRanges(); sel().addRange(r);
+    markDirty(); paintToolbar();
+  }
+
+  async function insertImageFiles(files) {
+    for (const file of files) {
+      if (!file?.type?.startsWith('image/')) continue;
+      const tid = 'up' + Math.random().toString(36).slice(2, 8);
+      restoreRange();
+      document.execCommand('insertHTML', false, `<p id="${tid}" style="opacity:.6">Uploading ${esc(file.name)}…</p>`);
+      try {
+        const up = await uploadImage(file, world);
+        const meta = await imageMetaDialog({ alt: '', caption: '' }, up.url);
+        const ph = $('#' + tid);
+        if (!ph) continue;
+        const fig = document.createElement('figure');
+        fig.innerHTML = `<img src="${esc(up.url)}" alt="${esc(meta.alt)}" width="${up.w}" height="${up.h}">${meta.caption ? `<figcaption>${esc(meta.caption)}</figcaption>` : ''}`;
+        ph.replaceWith(fig);
+        if (!fig.nextElementSibling) fig.insertAdjacentHTML('afterend', '<p><br></p>');
+        markDirty();
+      } catch (e) { $('#' + tid)?.remove(); toast(e.message, { bad: true }); }
+    }
+  }
+
+  function imageMetaDialog({ alt, caption }, src, allowRemove = false) {
+    return new Promise(resolve => {
+      const d = openDialog(`<h2>${allowRemove ? 'Edit image' : 'Describe this image'}</h2>
+        <img src="${esc(src)}" alt="" style="border-radius:12px;max-height:220px;width:100%;object-fit:cover;margin-bottom:14px">
+        <form id="imf"><label class="field"><span>What does it show?</span><input class="input" name="alt" value="${esc(alt)}" placeholder="e.g. Ultrasound scan room at Florem"><small>Read aloud to people using screen readers.</small></label>
+        <label class="field"><span>Caption (optional)</span><input class="input" name="caption" value="${esc(caption)}"></label>
+        <div class="dlg-acts">${allowRemove ? '<button type="button" class="btn btn-danger" data-rm>Remove image</button>' : ''}<button class="btn btn-primary">Done</button></div></form>`);
+      const f = d.querySelector('#imf');
+      let result = { alt, caption };
+      f.alt.focus();
+      f.onsubmit = e => { e.preventDefault(); result = { alt: f.alt.value.trim(), caption: f.caption.value.trim() }; d.close(); };
+      d.querySelector('[data-rm]')?.addEventListener('click', () => { result = { remove: true }; d.close(); });
+      d.addEventListener('close', () => resolve(result), { once: true });
+    });
+  }
+
+  body.addEventListener('click', async e => {
+    const img = e.target.closest('figure img, img');
+    if (!img || !body.contains(img)) return;
+    const fig = img.closest('figure');
+    const cap = fig?.querySelector('figcaption');
+    img.classList.add('sel');
+    const r = await imageMetaDialog({ alt: img.alt, caption: cap?.textContent || '' }, img.src, true);
+    img.classList.remove('sel');
+    if (r.remove) { (fig || img).remove(); markDirty(); return; }
+    img.alt = r.alt;
+    if (fig) {
+      if (r.caption) { if (cap) cap.textContent = r.caption; else fig.insertAdjacentHTML('beforeend', `<figcaption>${esc(r.caption)}</figcaption>`); }
+      else cap?.remove();
+    }
+    markDirty();
+  });
+
+  function toggleHtml(on = !ed.htmlMode) {
+    ed.htmlMode = on;
+    if (on) { htmlSrc.value = prettyHtml(body.innerHTML); autoGrow(htmlSrc); }
+    else body.innerHTML = htmlSrc.value;
+    htmlSrc.hidden = !on; body.hidden = on;
+    $('[data-cmd="html"]').setAttribute('aria-pressed', on);
+    $$('#toolbar button:not([data-cmd="html"]), #blockSel').forEach(b => (b.disabled = on));
+  }
+  htmlSrc.addEventListener('input', () => autoGrow(htmlSrc));
+
+  $('#toolbar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  $('#toolbar').addEventListener('click', e => {
+    const b = e.target.closest('button[data-cmd]');
+    if (!b) return;
+    const c = b.dataset.cmd;
+    if (c === 'html') return toggleHtml();
+    if (c !== 'image') restoreRange();
+    if (c === 'link') return insertLink();
+    if (c === 'callout') return toggleCallout();
+    if (c === 'quote') { const blk = currentBlock(); return exec('formatBlock', blk?.tagName === 'BLOCKQUOTE' ? 'p' : 'blockquote'); }
+    if (c === 'image') { saveRange(); return pickFile('image/*', true).then(insertImageFiles); }
+    if (c === 'hr') return exec('insertHorizontalRule');
+    if (c === 'clear') { exec('removeFormat'); const blk = currentBlock(); if (blk && /^(H2|H3|BLOCKQUOTE)$/.test(blk.tagName)) exec('formatBlock', 'p'); return; }
+    exec(c);
+  });
+  body.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); insertLink(); }
+  });
+  body.addEventListener('paste', e => {
+    const files = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith('image/'));
+    if (files.length) { e.preventDefault(); saveRange(); insertImageFiles(files); return; }
+    const html = e.clipboardData?.getData('text/html');
+    const text = e.clipboardData?.getData('text/plain');
+    e.preventDefault();
+    if (html) document.execCommand('insertHTML', false, cleanPaste(html));
+    else if (text) document.execCommand('insertHTML', false, text.split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join(''));
+    markDirty();
+  });
+  body.addEventListener('dragover', e => { if ([...e.dataTransfer.items].some(i => i.kind === 'file')) e.preventDefault(); });
+  body.addEventListener('drop', e => {
+    const files = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/'));
+    if (!files.length) return;
+    e.preventDefault();
+    const r = document.caretRangeFromPoint?.(e.clientX, e.clientY);
+    if (r) { sel().removeAllRanges(); sel().addRange(r); }
+    saveRange(); insertImageFiles(files);
+  });
+
+  /* ----- labels ----- */
+  function paintTags() {
+    $('#tagChips').innerHTML = [...ed.labelIds].map(id => tags.find(t => t.id === id)).filter(Boolean)
+      .map(t => `<span class="chip">${esc(t.name)}<button type="button" data-rm="${t.id}" aria-label="Remove ${esc(t.name)}">${I.x}</button></span>`).join('');
+    $$('#tagChips [data-rm]').forEach(b => (b.onclick = () => { ed.labelIds.delete(Number(b.dataset.rm)); paintTags(); markDirty(); }));
+    $$('#sugg .chip[data-tag]').forEach(c => c.classList.toggle('added', ed.labelIds.has(Number(c.dataset.tag))));
+  }
+  paintTags();
+  const tagInput = $('#tagInput'), ac = $('#ac');
+  let acIndex = -1;
+  function addTag(id) {
+    if (ed.labelIds.size >= 5 && !ed.labelIds.has(id)) { toast('Five labels is the limit. Remove one first.'); return; }
+    ed.labelIds.add(id); paintTags(); markDirty();
+  }
+  async function createTag(name) {
+    try {
+      const r = await api('POST', 'admin/labels', { world, kind: 'tag', name });
+      tags.push(r.label); labels.push(r.label);
+      addTag(r.label.id);
+      toast(`Label "${r.label.name}" created.`);
+    } catch (e) { toast(e.message, { bad: true }); }
+  }
+  function paintAc() {
+    const term = tagInput.value.trim().toLowerCase();
+    const hits = tags.filter(t => !ed.labelIds.has(t.id) && (!term || t.name.toLowerCase().includes(term) || t.keywords.includes(term))).slice(0, 8);
+    const exact = tags.some(t => t.name.toLowerCase() === term);
+    const items = hits.map(t => `<button type="button" role="option" data-id="${t.id}">${esc(t.name)}<small>${t.count} article${t.count === 1 ? '' : 's'}</small></button>`);
+    if (term.length > 1 && !exact) items.push(`<button type="button" role="option" data-new="${esc(tagInput.value.trim())}">Create "${esc(tagInput.value.trim())}"<small>new label</small></button>`);
+    ac.innerHTML = items.join('');
+    ac.classList.toggle('open', items.length > 0 && document.activeElement === tagInput);
+    acIndex = -1;
+  }
+  tagInput.addEventListener('focus', paintAc);
+  tagInput.addEventListener('input', paintAc);
+  tagInput.addEventListener('blur', () => setTimeout(() => ac.classList.remove('open'), 150));
+  tagInput.addEventListener('keydown', e => {
+    const opts = $$('button', ac);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      acIndex = (acIndex + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length;
+      opts.forEach((o, i) => o.classList.toggle('hi', i === acIndex));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      (opts[acIndex] || opts[0])?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    } else if (e.key === 'Escape') ac.classList.remove('open');
+  });
+  ac.addEventListener('mousedown', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    e.preventDefault();
+    if (b.dataset.id) addTag(Number(b.dataset.id)); else if (b.dataset.new) createTag(b.dataset.new);
+    tagInput.value = ''; paintAc();
+  });
+
+  $('#suggestBtn').onclick = async e => {
+    const btn = e.currentTarget, box = $('#sugg');
+    busy(btn, true);
+    try {
+      const r = await api('POST', 'admin/suggest', { world, title: title.value, excerpt: excerpt.value, body: bodyHtml(), ai: state.aiLabels });
+      const cat = r.ai?.categoryId ? cats.find(c => c.id === r.ai.categoryId) : r.category ? cats.find(c => c.id === r.category.id) : null;
+      const tagIds = [...new Set([...(r.ai?.tagIds || []), ...r.tags.map(t => t.id)])].slice(0, 6);
+      const why = Object.fromEntries(r.tags.map(t => [t.id, t.matched.join(', ')]));
+      if (!cat && !tagIds.length && !r.ai?.newTags?.length) {
+        box.innerHTML = `<p>No matches yet. Write a little more, or add keywords to your labels under Labels so they can be matched.</p>`;
+      } else {
+        box.innerHTML = `<p>${r.ai ? 'Suggested from your label keywords and by Claude.' : 'Suggested from the keywords on each label.'} Click to add.</p>
+          ${cat ? `<div class="chips" style="margin-bottom:8px"><span class="chip ${Number($('#category').value) === cat.id ? 'added' : ''}" data-cat="${cat.id}">Category: ${esc(cat.name)}</span></div>` : ''}
+          <div class="chips">${tagIds.map(id => tags.find(t => t.id === id)).filter(Boolean).map(t => `<span class="chip" data-tag="${t.id}" title="${esc(why[t.id] ? 'Matched: ' + why[t.id] : 'Suggested by Claude')}">${esc(t.name)}</span>`).join('')}
+          ${(r.ai?.newTags || []).filter(n => !tags.some(t => t.name.toLowerCase() === n.toLowerCase())).map(n => `<span class="chip new" data-newtag="${esc(n)}">+ ${esc(n)}</span>`).join('')}</div>
+          <div class="sugg-actions"><button class="btn btn-primary btn-sm" type="button" data-all>Add all</button><button class="btn btn-quiet btn-sm" type="button" data-hide>Hide</button></div>`;
+      }
+      box.classList.add('open');
+      box.querySelector('[data-cat]')?.addEventListener('click', ev => { $('#category').value = ev.currentTarget.dataset.cat; ev.currentTarget.classList.add('added'); markDirty(); });
+      $$('[data-tag]', box).forEach(c => (c.onclick = () => addTag(Number(c.dataset.tag))));
+      $$('[data-newtag]', box).forEach(c => (c.onclick = () => { c.remove(); createTag(c.dataset.newtag); }));
+      box.querySelector('[data-all]')?.addEventListener('click', () => {
+        if (cat && !$('#category').value) { $('#category').value = cat.id; markDirty(); }
+        $$('[data-tag]', box).forEach(c => { if (ed.labelIds.size < 5) ed.labelIds.add(Number(c.dataset.tag)); });
+        paintTags(); markDirty();
+      });
+      box.querySelector('[data-hide]')?.addEventListener('click', () => box.classList.remove('open'));
+      paintTags();
+    } catch (ex) { toast(ex.message, { bad: true }); }
+    finally { busy(btn, false); }
+  };
+
+  $('#pubAt').addEventListener('input', paintState);
+  paintState(); paintCounts(); paintToolbar();
+}
+
+// Strip pasted Word / Google Docs styling down to the tags the site supports.
+function cleanPaste(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const KEEP = new Set(['P', 'H2', 'H3', 'UL', 'OL', 'LI', 'B', 'STRONG', 'I', 'EM', 'A', 'BR', 'BLOCKQUOTE', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD']);
+  const walk = node => {
+    [...node.children].forEach(el => {
+      walk(el);
+      let tag = el.tagName;
+      if (tag === 'H1') tag = 'H2';
+      if (tag === 'H4' || tag === 'H5' || tag === 'H6') tag = 'H3';
+      if (tag === 'DIV') tag = 'P';
+      const boldSpan = tag === 'SPAN' && /font-weight:\s*(bold|[6-9]00)/.test(el.getAttribute('style') || '');
+      const fakeBold = tag === 'B' && /font-weight:\s*normal/.test(el.getAttribute('style') || '');
+      if (boldSpan) tag = 'B';
+      if (!KEEP.has(tag) || fakeBold) { el.replaceWith(...el.childNodes); return; }
+      const clean = document.createElement(tag);
+      if (tag === 'A' && el.getAttribute('href')) clean.setAttribute('href', el.getAttribute('href'));
+      clean.append(...el.childNodes);
+      el.replaceWith(clean);
+    });
+  };
+  walk(doc.body);
+  return doc.body.innerHTML.replace(/<p>\s*<\/p>/g, '');
+}
+
+function prettyHtml(h) {
+  return h.replace(/>\s*</g, '><').replace(/<(\/?(p|h2|h3|ul|ol|li|div|figure|blockquote|hr|table|tr))(\s|>)/g, '\n<$1$3').replace(/^\n/, '');
+}
+
+/* ================= media picker ================= */
+async function mediaPicker(world) {
+  const { media } = await api('GET', `admin/media?world=${world}`);
+  return new Promise(resolve => {
+    let chosen = null;
+    const d = openDialog(`<h2>Choose an image</h2><p>Images uploaded to ${W[world].long}. Newest first.</p>
+      <div class="picker">${media.length ? `<div class="mgrid">${media.map(m => `<button class="mitem" type="button" data-id="${m.id}"><img src="${esc(m.thumb_url || m.url)}" alt="" loading="lazy"><div>${ago(m.created_at)}</div></button>`).join('')}</div>` : '<div class="empty-state">No images uploaded here yet.</div>'}</div>`, { wide: true });
+    $$('.mitem', d).forEach(b => (b.onclick = () => { chosen = media.find(m => m.id === Number(b.dataset.id)); d.close(); }));
+    d.addEventListener('close', () => resolve(chosen), { once: true });
+  });
+}
+
+/* ================= labels ================= */
+async function viewLabels(main) {
+  const world = state.world;
+  const labels = await ensureLabels(world, true);
+  const section = (kind, title, help) => {
+    const rows = labels.filter(l => l.kind === kind);
+    return `<section class="lsec"><h2>${title}</h2><p>${help}</p><div class="list">${rows.length ? rows.map(l => `
+      <div class="lrow" data-id="${l.id}"><b>${esc(l.name)}<em>${l.count} article${l.count === 1 ? '' : 's'}</em></b>
+        <span class="kw">${l.keywords ? `Matches: ${esc(l.keywords)}` : '<i>No keywords yet. Add some so suggestions can find this label.</i>'}</span>
+        <span class="acts"><button class="icon-btn" data-edit aria-label="Edit ${esc(l.name)}">${I.edit}</button><button class="icon-btn" data-del aria-label="Delete ${esc(l.name)}">${I.trash}</button></span></div>`).join('')
+      : '<div class="empty-state">None yet.</div>'}</div></section>`;
+  };
+  main.innerHTML = `<div class="topline"><div><h1>Labels for ${W[world].long}</h1><p>Each article has one category and up to five labels. Keywords tell the Suggest button when a label fits. ${W[world].name} labels are separate from ${W[world === 'mc' ? 'care' : 'mc'].name} labels.</p></div></div>
+    <form class="addlabel" id="addL">
+      <label class="field"><span>New label</span><input class="input" name="name" required maxlength="40" placeholder="${world === 'mc' ? 'e.g. IVF' : 'e.g. Dialysis diet'}"></label>
+      <label class="field"><span>Type</span><select class="select" name="kind"><option value="tag">Label</option><option value="category">Category</option></select></label>
+      <label class="field kwf"><span>Keywords, separated by commas</span><input class="input" name="keywords" maxlength="600" placeholder="${world === 'mc' ? 'ivf, embryo, egg retrieval' : 'potassium, fluid limit, dialysis diet'}"></label>
+      <button class="btn btn-primary">${I.plus}Add</button>
+    </form>
+    <div class="lgrid">${section('category', 'Categories', 'The main topic. Shown on article cards and used for the library filters.')}${section('tag', 'Labels', 'Smaller topics that link related articles together.')}</div>`;
+  $('#addL').onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target, btn = f.querySelector('button');
+    busy(btn, true);
+    try {
+      await api('POST', 'admin/labels', { world, name: f.name.value, kind: f.kind.value, keywords: f.keywords.value });
+      toast('Label added.'); viewLabels(main);
+    } catch (ex) { toast(ex.message, { bad: true }); busy(btn, false); }
+  };
+  $$('.lrow', main).forEach(row => {
+    const l = labels.find(x => x.id === Number(row.dataset.id));
+    row.querySelector('[data-edit]').onclick = () => {
+      const d = openDialog(`<h2>Edit ${l.kind === 'category' ? 'category' : 'label'}</h2>
+        <form id="ef"><label class="field"><span>Name</span><input class="input" name="name" value="${esc(l.name)}" maxlength="40" required></label>
+        <label class="field"><span>Keywords, separated by commas</span><textarea class="textarea" name="keywords" maxlength="600">${esc(l.keywords)}</textarea><small>Words and phrases that mean this label fits. Include everyday words families use, not only medical terms.</small></label>
+        <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form>`);
+      d.querySelectorAll('[data-close]').forEach(b => (b.onclick = () => d.close()));
+      d.querySelector('#ef').onsubmit = async e => {
+        e.preventDefault();
+        try { await api('PUT', `admin/labels/${l.id}`, { name: e.target.name.value, keywords: e.target.keywords.value }); d.close(); toast('Saved.'); viewLabels(main); }
+        catch (ex) { toast(ex.message, { bad: true }); }
+      };
+    };
+    row.querySelector('[data-del]').onclick = () => deleteLabel(l, labels, () => viewLabels(main));
+  });
+}
+
+function deleteLabel(l, labels, after) {
+  const others = labels.filter(x => x.kind === l.kind && x.id !== l.id);
+  const isCat = l.kind === 'category';
+  const d = openDialog(`<h2>Delete "${esc(l.name)}"?</h2>
+    <p>${l.count ? `${l.count} article${l.count === 1 ? ' uses' : 's use'} this ${isCat ? 'category' : 'label'}.` : `No articles use this ${isCat ? 'category' : 'label'}.`}</p>
+    <form id="df">${l.count ? `<label class="field"><span>${isCat ? 'Move those articles to' : 'Move those articles to (optional)'}</span>
+      <select class="select" name="to" ${isCat ? 'required' : ''}><option value="">${isCat ? 'Choose a category' : 'Just remove the label'}</option>${others.map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></label>` : ''}
+    <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-danger">Delete</button></div></form>`);
+  d.querySelectorAll('[data-close]').forEach(b => (b.onclick = () => d.close()));
+  d.querySelector('#df').onsubmit = async e => {
+    e.preventDefault();
+    const to = e.target.to?.value;
+    try {
+      await api('DELETE', `admin/labels/${l.id}${to ? `?moveTo=${to}` : ''}`);
+      d.close(); toast(to ? 'Deleted, and articles moved.' : 'Deleted.'); after();
+    } catch (ex) { toast(ex.message, { bad: true }); }
+  };
+}
+
+/* ================= images ================= */
+async function viewImages(main) {
+  const world = state.world;
+  const { media } = await api('GET', `admin/media?world=${world}`);
+  main.innerHTML = `<div class="topline"><div><h1>Images in ${W[world].long}</h1><p>Every image uploaded for ${W[world].name} articles. Photos are resized in your browser before upload so pages stay fast on mobile data.</p></div>
+    <button class="btn btn-primary" id="upBtn">${I.upload}Upload images</button></div>
+    ${media.length ? `<div class="mgrid">${media.map(m => `<button class="mitem" data-id="${m.id}"><img src="${esc(m.thumb_url || m.url)}" alt="" loading="lazy">
+      <div>${m.width ? `${m.width}×${m.height}, ` : ''}${m.bytes ? Math.round(m.bytes / 1024) + ' KB' : ''}<br>${esc(m.uploaded_by_name || '')}, ${ago(m.created_at)}</div></button>`).join('')}</div>`
+      : '<div class="list"><div class="empty-state"><h3>No images yet</h3><p>Images you add to articles appear here so you can reuse them.</p></div></div>'}`;
+  $('#upBtn').onclick = async e => {
+    const files = await pickFile('image/*', true);
+    if (!files?.length) return;
+    busy(e.currentTarget, true);
+    let n = 0;
+    for (const f of files) { try { await uploadImage(f, world, { thumb: true }); n++; } catch (ex) { toast(`${f.name}: ${ex.message}`, { bad: true }); } }
+    if (n) toast(`${n} image${n > 1 ? 's' : ''} uploaded.`);
+    viewImages(main);
+  };
+  $$('.mitem', main).forEach(b => (b.onclick = () => {
+    const m = media.find(x => x.id === Number(b.dataset.id));
+    const full = new URL(m.url, location.origin).href;
+    const d = openDialog(`<h2>Image</h2><img src="${esc(m.url)}" alt="" style="border-radius:12px;width:100%;max-height:50vh;object-fit:contain;background:var(--soft)">
+      <label class="field" style="margin-top:14px"><span>Link</span><input class="input" readonly value="${esc(full)}"></label>
+      <div class="dlg-acts"><a class="btn btn-line" href="${esc(full)}" target="_blank" rel="noopener">${I.ext}Open</a><button class="btn btn-primary" data-copy>${I.copy}Copy link</button></div>`, { wide: true });
+    d.querySelector('[data-copy]').onclick = () => navigator.clipboard?.writeText(full).then(() => toast('Link copied.'));
+  }));
+}
+
+/* ================= trash ================= */
+async function viewTrash(main) {
+  const world = state.world;
+  const { posts } = await api('GET', `admin/posts?world=${world}&state=trash`);
+  const admin = state.user.role === 'admin';
+  main.innerHTML = `<div class="topline"><div><h1>Trash</h1><p>Articles moved to the trash from ${W[world].long}. Restored articles come back as drafts. ${admin ? 'Deleting for good cannot be undone.' : 'Only an admin can delete for good.'}</p></div></div>
+    <div class="list">${posts.length ? posts.map(p => `<div class="row" data-id="${p.id}" style="cursor:default">${thumbHtml(p)}
+      <div class="ttl"><b>${esc(p.title || 'Untitled article')}</b><span>Trashed ${ago(p.deletedAt)}${p.updatedByName ? ` by ${esc(p.updatedByName)}` : ''}</span></div>
+      <div class="chips lab">${labelChips(p, 2)}</div><span class="st"><i class="state trash">In trash</i></span>
+      <span class="upd" style="display:flex;gap:6px;justify-content:flex-end"><button class="btn btn-line btn-sm" data-restore>${I.restore}Restore</button></span>
+      <span>${admin ? `<button class="icon-btn" data-kill aria-label="Delete for good" title="Delete for good" style="color:var(--bad)">${I.trash}</button>` : ''}</span></div>`).join('')
+      : '<div class="empty-state"><h3>The trash is empty</h3></div>'}</div>`;
+  $$('.row[data-id]', main).forEach(row => {
+    const p = posts.find(x => x.id === Number(row.dataset.id));
+    row.querySelector('[data-restore]').onclick = async () => {
+      await api('POST', `admin/posts/${p.id}/restore`);
+      toast('Restored as a draft.', { action: { label: 'Open', fn: () => go(`#/${world}/edit/${p.id}`) } });
+      refreshStats(); viewTrash(main);
+    };
+    row.querySelector('[data-kill]')?.addEventListener('click', async () => {
+      if (!(await confirmDialog({ title: 'Delete for good?', body: `"${esc(p.title || 'Untitled article')}" will be removed permanently. This cannot be undone.`, ok: 'Delete for good', danger: true }))) return;
+      try { await api('DELETE', `admin/posts/${p.id}?forever=1`); toast('Deleted for good.'); refreshStats(); viewTrash(main); }
+      catch (e) { toast(e.message, { bad: true }); }
+    });
+    // On phones the restore button column is hidden; tapping the row restores.
+    row.addEventListener('click', e => { if (innerWidth <= 860 && !e.target.closest('button')) row.querySelector('[data-restore]').click(); });
+  });
+}
+
+/* ================= team ================= */
+async function viewTeam(main) {
+  const { users } = await api('GET', 'admin/users');
+  const access = u => u.worlds.map(w => `<span class="chip"><i class="dot ${w}"></i>${W[w].name}</span>`).join('');
+  main.innerHTML = `<div class="topline"><div><h1>Team</h1><p>Who can sign in to the editor. Editors only see the workspaces you give them. Admins see everything and manage the team.</p></div>
+    <button class="btn btn-primary" id="addU">${I.plus}Add a person</button></div>
+    <div class="list"><div class="trow head"><span>Person</span><span class="role">Role</span><span class="acc">Access</span><span class="seen">Last sign-in</span><span></span></div>
+    ${users.map(u => `<div class="trow ${u.active ? '' : 'off'}" data-id="${u.id}">
+      <span class="person"><span class="avatar">${esc(initials(u.name))}</span><span><b>${esc(u.name)}${u.id === state.user.id ? ' (you)' : ''}</b><small>${esc(u.email)}${u.active ? '' : ', switched off'}</small></span></span>
+      <span class="role">${u.role === 'admin' ? 'Admin' : 'Editor'}</span><span class="acc chips">${access(u)}</span>
+      <span class="when seen">${u.lastLoginAt ? ago(u.lastLoginAt) : u.mustChangePassword ? 'Not signed in yet' : 'Never'}</span>
+      <div class="menu"><button class="icon-btn" data-menu aria-label="Actions for ${esc(u.name)}">${I.more}</button><div class="menu-pop">
+        <button data-act="edit">${I.edit}Edit access</button><button data-act="reset">${I.key}Reset password</button>
+        ${u.id !== state.user.id ? `<button data-act="toggle" class="${u.active ? 'bad' : ''}">${I.power}${u.active ? 'Switch off' : 'Switch on'}</button>` : ''}</div></div>
+    </div>`).join('')}</div>`;
+  $('#addU').onclick = () => userDialog(null, () => viewTeam(main));
+  $$('.trow[data-id]', main).forEach(row => {
+    const u = users.find(x => x.id === Number(row.dataset.id));
+    bindMenu(row, {
+      edit: () => userDialog(u, () => viewTeam(main)),
+      reset: async () => {
+        if (!(await confirmDialog({ title: `Reset ${esc(u.name)}'s password?`, body: 'They are signed out everywhere and get a temporary password to sign in with once.', ok: 'Reset password' }))) return;
+        const r = await api('PUT', `admin/users/${u.id}`, { resetPassword: true });
+        showTempPassword(r.user, r.tempPassword);
+      },
+      toggle: async () => {
+        if (u.active && !(await confirmDialog({ title: `Switch off ${esc(u.name)}?`, body: 'They are signed out at once and cannot sign in until you switch them back on. Their articles stay.', ok: 'Switch off', danger: true }))) return;
+        await api('PUT', `admin/users/${u.id}`, { active: !u.active });
+        toast(u.active ? 'Switched off.' : 'Switched back on.'); viewTeam(main);
+      },
+    });
+  });
+}
+
+function userDialog(u, after) {
+  const d = openDialog(`<h2>${u ? `Edit ${esc(u.name)}` : 'Add a person'}</h2>${u ? '' : '<p>They get a temporary password to sign in with once, then choose their own.</p>'}
+    <form id="uf"><label class="field"><span>Name</span><input class="input" name="name" value="${esc(u?.name || '')}" required maxlength="120"></label>
+    ${u ? '' : '<label class="field"><span>Work email</span><input class="input" type="email" name="email" required></label>'}
+    <label class="field"><span>Role</span><select class="select" name="role"><option value="editor" ${u?.role !== 'admin' ? 'selected' : ''}>Editor: writes and publishes articles</option><option value="admin" ${u?.role === 'admin' ? 'selected' : ''}>Admin: everything, plus the team</option></select></label>
+    <fieldset class="field" id="accF" style="border:0"><span>Workspaces they can use</span>
+      <label class="check"><input type="checkbox" name="w" value="mc" ${!u || u.worlds.includes('mc') ? 'checked' : ''}><span><b>Ob/Gyn</b>, mother and child articles</span></label>
+      <label class="check"><input type="checkbox" name="w" value="care" ${u?.worlds.includes('care') ? 'checked' : ''}><span><b>Blue</b>, advanced care articles</span></label></fieldset>
+    <div class="notice bad" id="uErr" hidden></div>
+    <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">${u ? 'Save' : 'Add and create password'}</button></div></form>`);
+  const f = d.querySelector('#uf');
+  d.querySelectorAll('[data-close]').forEach(b => (b.onclick = () => d.close()));
+  const syncRole = () => { d.querySelector('#accF').style.display = f.role.value === 'admin' ? 'none' : ''; };
+  f.role.onchange = syncRole; syncRole();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const data = { name: f.name.value, role: f.role.value, worlds: $$('input[name=w]:checked', f).map(i => i.value) };
+    try {
+      if (u) { await api('PUT', `admin/users/${u.id}`, data); d.close(); toast('Saved.'); after(); }
+      else { const r = await api('POST', 'admin/users', { ...data, email: f.email.value }); after(); showTempPassword(r.user, r.tempPassword); }
+    } catch (ex) { const el = d.querySelector('#uErr'); el.textContent = ex.message; el.hidden = false; }
+  };
+}
+
+function showTempPassword(u, pw) {
+  const msg = `Hi ${u.name.split(' ')[0]}, here is your login for the Florem health library editor.\n\nAddress: ${location.origin}/admin\nEmail: ${u.email}\nTemporary password: ${pw}\n\nYou'll be asked to choose your own password when you first sign in.`;
+  const d = openDialog(`<h2>Temporary password for ${esc(u.name)}</h2><p>Share this with them privately. It is shown only once.</p>
+    <div class="secret"><code>${esc(pw)}</code><button class="btn btn-line btn-sm" data-cp>${I.copy}Copy</button></div>
+    <div class="dlg-acts"><a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Send on WhatsApp</a><button class="btn btn-line" data-msg>${I.copy}Copy message</button><button class="btn btn-primary" data-close>Done</button></div>`);
+  d.querySelector('[data-cp]').onclick = () => navigator.clipboard?.writeText(pw).then(() => toast('Password copied.'));
+  d.querySelector('[data-msg]').onclick = () => navigator.clipboard?.writeText(msg).then(() => toast('Message copied.'));
+  d.querySelectorAll('[data-close]').forEach(b => (b.onclick = () => d.close()));
+}
+
+/* ================= account ================= */
+function accountDialog() {
+  const u = state.user;
+  const d = openDialog(`<h2>${esc(u.name)}</h2><p>${esc(u.email)}. ${u.role === 'admin' ? 'Admin' : 'Editor'} with access to ${u.worlds.map(w => W[w].long).join(' and ')}.</p>
+    <form id="af"><h3 style="font-size:15px;margin:4px 0 12px">Change password</h3>${passwordFields(true)}
+    <div class="notice bad" id="aErr" hidden></div>
+    <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Close</button><button class="btn btn-primary" type="submit">Change password</button></div></form>`);
+  d.querySelectorAll('[data-close]').forEach(b => (b.onclick = () => d.close()));
+  const f = d.querySelector('#af');
+  bindShowPassword(f);
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const nu = await submitPassword(f, d.querySelector('#aErr'));
+    if (nu) { state.user = nu; d.close(); toast('Password changed. Other devices have been signed out.'); }
+  };
+}
+
+boot();
