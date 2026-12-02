@@ -56,6 +56,7 @@ const I = {
   up: svg('<path d="m6 15 6-6 6 6"/>'),
   down: svg('<path d="m6 9 6 6 6-6"/>'),
   download: svg('<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>'),
+  chart: svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
 };
 
 const state = { user: null, world: 'mc', stats: {}, activity: [], labels: {}, aiLabels: false, dirty: false, lastHash: '' };
@@ -66,16 +67,16 @@ const store = {
 };
 
 /* ================= API ================= */
-async function api(method, path, body, { quiet = false } = {}) {
+async function api(method, path, body, { quiet = false, timeout = 0 } = {}) {
   const headers = { 'x-florem': '1' };
   let payload;
   if (body instanceof Blob) { payload = body; headers['content-type'] = body.type || 'application/octet-stream'; }
   else if (body !== undefined) { payload = JSON.stringify(body); headers['content-type'] = 'application/json'; }
   let res;
   try {
-    res = await fetch(`/api/${path}`, { method, headers, body: payload, credentials: 'same-origin' });
-  } catch {
-    const e = new Error('No connection. Check the internet and try again; your changes are kept on this device.');
+    res = await fetch(`/api/${path}`, { method, headers, body: payload, credentials: 'same-origin', ...(timeout ? { signal: AbortSignal.timeout(timeout) } : {}) });
+  } catch (err) {
+    const e = new Error(err?.name === 'TimeoutError' ? 'The upload is taking too long. Check the internet and try again.' : 'No connection. Check the internet and try again; your changes are kept on this device.');
     e.status = 0; throw e;
   }
   let data = {};
@@ -164,11 +165,11 @@ async function uploadImage(file, world, { thumb = false } = {}) {
   if (file.size > 25 * 1024 * 1024) throw new Error('That image is larger than 25 MB. Choose a smaller one.');
   const full = await compress(file, 1800);
   const name = encodeURIComponent(file.name || 'image');
-  const up = await api('POST', `admin/upload?world=${world}&name=${name}&w=${full.w}&h=${full.h}`, full.blob);
+  const up = await api('POST', `admin/upload?world=${world}&name=${name}&w=${full.w}&h=${full.h}`, full.blob, { timeout: 90000 });
   let thumbUrl = up.url;
   if (thumb) {
     const small = await compress(file, 760, 0.78);
-    thumbUrl = (await api('POST', `admin/upload?world=${world}&name=${name}-thumb&thumbFor=${up.mediaId}`, small.blob)).url;
+    thumbUrl = (await api('POST', `admin/upload?world=${world}&name=${name}-thumb&thumbFor=${up.mediaId}`, small.blob, { timeout: 90000 })).url;
   }
   return { url: up.url, thumbUrl, w: full.w, h: full.h };
 }
@@ -325,9 +326,10 @@ function renderShell() {
         <a href="#" data-view="labels">${I.tag}Labels</a>
         <a href="#" data-view="images">${I.image}Images</a>
         <a href="#" data-view="trash">${I.trash}Trash<em data-trash></em></a>
-        ${can('queries') || can('doctors') ? '<hr>' : ''}
+        ${can('queries') || can('doctors') || can('insights') ? '<hr>' : ''}
         ${can('queries') ? `<a href="#" data-view="queries">${I.inbox}Call-back requests<em data-qnew></em></a>` : ''}
         ${can('doctors') ? `<a href="#" data-view="doctors">${I.doctor}Doctors</a>` : ''}
+        ${can('insights') ? `<a href="#" data-view="insights">${I.chart}Insights</a>` : ''}
         ${u.role === 'admin' ? `<hr><a href="#" data-view="team">${I.users}Team</a>` : ''}
         <hr><a href="/#/blog" target="_blank" rel="noopener">${I.globe}View health library</a>
       </nav>
@@ -405,6 +407,7 @@ async function route() {
     else if (view === 'team' && state.user.role === 'admin') await viewTeam(main);
     else if (view === 'queries' && can('queries')) await viewQueries(main);
     else if (view === 'doctors' && can('doctors')) await viewDoctors(main);
+    else if (view === 'insights' && can('insights')) await viewInsights(main);
     else go(`#/${w}/articles`, true);
   } catch (e) {
     if (e.status !== 401) { main.innerHTML = `<div class="notice bad">${esc(e.message)}</div><button class="btn btn-line" id="reload">Reload</button>`; $('#reload').onclick = () => location.reload(); }
@@ -569,11 +572,14 @@ function blankPost(world) {
 async function viewEditor(main, id) {
   const world = state.world;
   const labels = await ensureLabels(world);
-  let post = id ? (await api('GET', `admin/posts/${id}`)).post : blankPost(world);
+  const loaded = id ? await api('GET', `admin/posts/${id}`) : null;
+  let post = loaded?.post || blankPost(world);
+  const { doctors } = await api('GET', 'admin/doctor-options');
   if (post.deletedAt) { toast('That article is in the trash. Restore it first.', { bad: true }); return go(`#/${world}/trash`, true); }
   if (post.world !== world) return go(`#/${post.world}/edit/${post.id}`, true);
 
-  const ed = { post, labelIds: new Set(post.labelIds), htmlMode: false, savedRange: null };
+  const ed = { post, labelIds: new Set(post.labelIds), htmlMode: false, savedRange: null,
+    lang: 'en', trs: loaded?.translations || {}, buf: {}, dirty: new Set() };
   const backupKey = () => `fl_backup_${ed.post.id || 'new-' + world}`;
   const cats = labels.filter(l => l.kind === 'category'), tags = labels.filter(l => l.kind === 'tag');
   const bothWorlds = state.user.worlds.length > 1;
@@ -582,6 +588,7 @@ async function viewEditor(main, id) {
   <div class="ed-top">
     <a class="icon-btn" href="#/${world}/articles" aria-label="Back to articles">${I.back}</a>
     <div class="savestate" id="saveState"></div>
+    <button class="btn btn-quiet btn-sm" id="histBtn" hidden>${I.restore}<span>History</span></button>
     <button class="btn btn-quiet btn-sm" id="previewBtn">${I.eye}<span>Preview</span></button>
     <a class="btn btn-quiet btn-sm" id="liveBtn" target="_blank" rel="noopener" hidden>${I.ext}<span>View live</span></a>
     <button class="btn btn-line" id="saveBtn">Save draft</button>
@@ -590,8 +597,11 @@ async function viewEditor(main, id) {
   <div class="notice" id="backupNote" hidden></div>
   <div class="ed-grid">
     <div class="canvas">
+      <div class="langtabs" role="tablist" aria-label="Language" id="langTabs">
+        <button role="tab" data-l="en" aria-selected="true">English</button><button role="tab" data-l="hi" aria-selected="false" lang="hi">हिन्दी</button><button role="tab" data-l="pa" aria-selected="false" lang="pa">ਪੰਜਾਬੀ</button>
+      </div>
       <div class="cover" id="cover" tabindex="0" role="button" aria-label="Cover image"></div>
-      <div class="alt-row"><input class="input" id="coverAlt" maxlength="300" placeholder="Describe the cover photo (for screen readers), e.g. Mother holding her newborn in the ward" value="${esc(post.coverAlt)}"></div>
+      <div class="alt-row en-only"><input class="input" id="coverAlt" maxlength="300" placeholder="Describe the cover photo (for screen readers), e.g. Mother holding her newborn in the ward" value="${esc(post.coverAlt)}"></div>
       <textarea class="t-title" id="title" rows="1" maxlength="200" placeholder="Article title">${esc(post.title)}</textarea>
       <textarea class="t-ex" id="excerpt" rows="1" maxlength="300" placeholder="One-line summary. Shows on cards and when the link is shared.">${esc(post.excerpt)}</textarea>
       <div class="counter" id="exCount"></div>
@@ -621,12 +631,19 @@ async function viewEditor(main, id) {
 
     <aside class="side">
       <div class="box problems" id="problems" hidden><h3>Before this can go live</h3><ul></ul></div>
-      <div class="box"><h3>Publishing</h3>
+      <div class="box tr-only" id="trBox"><h3 id="trHead">Hindi version</h3>
+        <p class="hint">Uses the same cover, category, labels and author as the English article. People reading the site in this language see this version once it is live. Until then they see the English article.</p>
+        <div class="danger-zone"><button class="btn btn-line btn-sm" id="copyEn" type="button">${I.copy}Start from the English text</button>
+          ${state.aiLabels ? `<button class="btn btn-line btn-sm" id="aiTr" type="button">${I.sparkle}Draft with Claude</button>` : ''}
+          <button class="btn btn-line btn-sm" id="trUnpub" type="button" hidden>${I.eyeoff}Unpublish</button></div>
+        <small class="hint" style="display:block;margin-top:10px">A doctor or staff member fluent in the language should read every translation before it goes live.</small>
+      </div>
+      <div class="box en-only"><h3>Publishing</h3>
         <label class="field"><span>Publish date and time</span><input class="input" type="datetime-local" id="pubAt" value="${toLocalInput(post.publishedAt)}">
           <small>Leave empty to publish now. Pick a future time to schedule it.</small></label>
         <label class="toggle"><span>Pin to the top of the library</span><input type="checkbox" id="featured" ${post.featured ? 'checked' : ''}></label>
       </div>
-      <div class="box"><h3>Labels <button class="btn btn-quiet btn-sm" id="suggestBtn" type="button">${I.sparkle}Suggest</button></h3>
+      <div class="box en-only"><h3>Labels <button class="btn btn-quiet btn-sm" id="suggestBtn" type="button">${I.sparkle}Suggest</button></h3>
         <label class="field"><span>Category</span><select class="select" id="category"><option value="">Choose a category</option>
           ${cats.map(c => `<option value="${c.id}" ${c.id === post.categoryId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
         <div class="field tagbox"><span>Labels</span><div class="chips" id="tagChips"></div>
@@ -635,13 +652,15 @@ async function viewEditor(main, id) {
           <small>Labels help families find related articles. Pick up to 5.</small></div>
         <div class="sugg" id="sugg"></div>
       </div>
-      <div class="box"><h3>Details</h3>
+      <div class="box en-only"><h3>Details</h3>
         <label class="field"><span>Web address</span><div class="slug"><span>/blog/</span><input class="input" id="slug" value="${esc(post.slug)}" placeholder="made-from-the-title" spellcheck="false"></div>
           <small id="slugHint">Made from the title if left empty.</small></label>
-        <label class="field"><span>Written by</span><input class="input" id="author" value="${esc(post.author)}" maxlength="120"></label>
+        <label class="field"><span>Written by</span><select class="select" id="authorSel"><option value="">Choose the doctor</option>
+          ${doctors.map(d => `<option value="${d.id}" ${d.id === post.authorDoctorId ? 'selected' : ''}>${esc(d.name)}${d.role ? `, ${esc(d.role)}` : ''}${d.visible ? '' : ' (hidden on site)'}</option>`).join('')}</select>
+          <small>Only doctors on the Doctors list can be authors.${can('doctors') ? ` <a href="#/${world}/doctors">Manage doctors</a>` : ''}</small></label>
         <label class="field"><span>Medically reviewed by</span><input class="input" id="reviewer" value="${esc(post.reviewer)}" maxlength="160" placeholder="e.g. Dr. Gurpreet Singh Josan, MD"></label>
       </div>
-      <div class="box"><h3>More</h3><div class="danger-zone">
+      <div class="box en-only"><h3>More</h3><div class="danger-zone">
         ${bothWorlds ? `<button class="btn btn-line btn-sm" id="moveBtn" type="button">${I.move}Move to ${W[world === 'mc' ? 'care' : 'mc'].name}</button>` : ''}
         <button class="btn btn-line btn-sm" id="dupBtn" type="button">${I.copy}Duplicate</button>
         <button class="btn btn-line btn-sm" id="unpubBtn" type="button" hidden>${I.eyeoff}Unpublish</button>
@@ -659,7 +678,13 @@ async function viewEditor(main, id) {
   if (!post.id) title.focus();
 
   /* ----- dirty tracking, backup and counters ----- */
-  const bodyHtml = () => (ed.htmlMode ? htmlSrc.value : body.innerHTML);
+  const bodyHtml = () => {
+    if (ed.htmlMode) return htmlSrc.value;
+    if (!body.querySelector('.uploading')) return body.innerHTML;
+    const c = body.cloneNode(true);
+    c.querySelectorAll('.uploading').forEach(x => x.remove());
+    return c.innerHTML;
+  };
   const words = () => (bodyHtml().replace(/<[^>]+>/g, ' ').match(/[^\s&;]+/g) || []).length;
   const paintCounts = () => {
     const n = excerpt.value.length;
@@ -668,12 +693,47 @@ async function viewEditor(main, id) {
     const w = words();
     $('#wc').innerHTML = `<span>${w} words</span><span>About ${Math.max(1, Math.round(w / 200))} min read</span>`;
   };
-  const backup = debounce(() => store.set(backupKey(), { at: Date.now(), data: collect() }), 1200);
-  const markDirty = () => { state.dirty = true; paintState(); paintCounts(); backup(); };
+  const backup = debounce(() => { if (ed.lang === 'en') store.set(backupKey(), { at: Date.now(), data: collect() }); }, 1200);
+  const markDirty = () => { ed.dirty.add(ed.lang); state.dirty = true; paintState(); paintCounts(); paintTabs(); backup(); };
+  const LNAME = { en: 'English', hi: 'Hindi', pa: 'Punjabi' };
+  const PH = {
+    en: ['Article title', 'One-line summary. Shows on cards and when the link is shared.', 'Start writing. Use Heading for each section so readers can jump around.'],
+    hi: ['लेख का शीर्षक (Hindi title)', 'एक पंक्ति का सार (Hindi summary)', 'यहाँ हिन्दी में लेख लिखें या चिपकाएँ। (Write or paste the Hindi article here.)'],
+    pa: ['ਲੇਖ ਦਾ ਸਿਰਲੇਖ (Punjabi title)', 'ਇੱਕ ਲਾਈਨ ਦਾ ਸਾਰ (Punjabi summary)', 'ਇੱਥੇ ਪੰਜਾਬੀ ਵਿੱਚ ਲੇਖ ਲਿਖੋ ਜਾਂ ਪੇਸਟ ਕਰੋ। (Write or paste the Punjabi article here.)'],
+  };
+  const fields = () => ({ title: title.value, excerpt: excerpt.value, body: bodyHtml() });
+  function paintTabs() {
+    $$('#langTabs button').forEach(b => {
+      const l = b.dataset.l, t = ed.trs[l];
+      const st = l === 'en' ? (ed.post.id ? ed.post.state : 'draft') : t ? (t.status === 'published' ? 'published' : 'draft') : 'none';
+      b.setAttribute('aria-selected', l === ed.lang);
+      b.disabled = l !== 'en' && !ed.post.id;
+      b.title = l !== 'en' && !ed.post.id ? 'Save the English version first' : '';
+      b.dataset.st = st;
+      b.classList.toggle('dirty', ed.dirty.has(l));
+    });
+  }
+  function switchLang(l) {
+    if (l === ed.lang) return;
+    if (ed.htmlMode) toggleHtml(false);
+    ed.buf[ed.lang] = fields();
+    const src = ed.buf[l] || (l === 'en' ? { title: ed.post.title, excerpt: ed.post.excerpt, body: ed.post.body } : ed.trs[l] || { title: '', excerpt: '', body: '' });
+    ed.buf[l] = null;
+    title.value = src.title || ''; excerpt.value = src.excerpt || ''; body.innerHTML = src.body || '';
+    ed.lang = l;
+    main.dataset.lang = l;
+    [title.placeholder, excerpt.placeholder] = PH[l]; body.dataset.ph = PH[l][2];
+    [title, excerpt, body].forEach(el => (el.lang = l === 'en' ? 'en' : l));
+    $('#trHead').textContent = `${LNAME[l]} version`;
+    [title, excerpt].forEach(autoGrow);
+    showProblems([]); paintTabs(); paintState(); paintCounts();
+  }
+  $$('#langTabs button').forEach(b => (b.onclick = () => switchLang(b.dataset.l)));
   main.addEventListener('input', e => { if (!e.target.closest('#tagInput')) markDirty(); });
   main.addEventListener('change', e => { if (e.target.matches('select,input[type=checkbox],input[type=datetime-local]')) markDirty(); });
 
   function paintState() {
+    if (ed.lang !== 'en') return paintTrState();
     const p = ed.post, el = $('#saveState');
     const st = p.id ? p.state : 'draft';
     const when = p.updatedAt ? `saved ${ago(p.updatedAt)}${p.updatedByName ? ` by ${esc(p.updatedByName)}` : ''}` : 'not saved yet';
@@ -690,6 +750,19 @@ async function viewEditor(main, id) {
     $('#dupBtn').hidden = !p.id; $('#trashBtn').hidden = !p.id;
     if ($('#moveBtn')) $('#moveBtn').hidden = !p.id;
     $('#slugHint').textContent = p.state === 'published' ? 'Changing this breaks links people have already shared.' : 'Made from the title if left empty.';
+    $('#histBtn').hidden = !p.id;
+  }
+  function paintTrState() {
+    const l = ed.lang, t = ed.trs[l], live = t?.status === 'published';
+    const when = t?.updatedAt ? `saved ${ago(t.updatedAt)}${t.updatedByName ? ` by ${esc(t.updatedByName)}` : ''}` : '';
+    $('#saveState').innerHTML = `<i class="state ${live ? 'published' : 'draft'}">${LNAME[l]}: ${live ? 'Live' : t ? 'Draft' : 'Not started'}</i><span>${ed.dirty.has(l) ? '<b>Unsaved changes</b>' : when}</span>`;
+    $('#saveBtn').hidden = live; $('#saveBtn').textContent = 'Save draft';
+    $('#pubBtn').textContent = live ? `Update ${LNAME[l]}` : `Publish ${LNAME[l]}`;
+    $('#trUnpub').hidden = !live;
+    const lb = $('#liveBtn');
+    lb.hidden = !(live && ed.post.state === 'published');
+    lb.href = `/${l}/blog/${ed.post.slug}`;
+    $('#histBtn').hidden = !ed.post.id;
   }
 
   const saved = store.get(backupKey());
@@ -705,24 +778,25 @@ async function viewEditor(main, id) {
     title.value = d.title || ''; excerpt.value = d.excerpt || ''; body.innerHTML = d.body || '';
     $('#coverAlt').value = d.coverAlt || ''; ed.post.coverUrl = d.coverUrl; ed.post.thumbUrl = d.thumbUrl;
     $('#category').value = d.categoryId || ''; ed.labelIds = new Set(d.labelIds || []);
-    $('#slug').value = d.slug || ''; $('#author').value = d.author || ''; $('#reviewer').value = d.reviewer || '';
+    $('#slug').value = d.slug || ''; $('#authorSel').value = d.authorDoctorId || ''; $('#reviewer').value = d.reviewer || '';
     $('#featured').checked = !!d.featured; $('#pubAt').value = toLocalInput(d.publishedAt);
     [title, excerpt].forEach(autoGrow); paintCover(); paintTags(); paintCounts();
   }
 
   function collect(status) {
     const at = $('#pubAt').value;
+    const f = ed.lang === 'en' ? fields() : ed.buf.en || { title: ed.post.title, excerpt: ed.post.excerpt, body: ed.post.body };
     return {
-      world: ed.post.world, title: title.value, excerpt: excerpt.value, body: bodyHtml(), slug: $('#slug').value.trim(),
+      world: ed.post.world, title: f.title, excerpt: f.excerpt, body: f.body, slug: $('#slug').value.trim(),
       coverUrl: ed.post.coverUrl || '', thumbUrl: ed.post.thumbUrl || '', coverAlt: $('#coverAlt').value,
       categoryId: Number($('#category').value) || null, labelIds: [...ed.labelIds],
-      author: $('#author').value, reviewer: $('#reviewer').value, featured: $('#featured').checked,
+      authorDoctorId: Number($('#authorSel').value) || null, reviewer: $('#reviewer').value, featured: $('#featured').checked,
       publishedAt: at ? new Date(at).toISOString() : null, status: status ?? ed.post.status, expectedUpdatedAt: ed.post.updatedAt || undefined,
     };
   }
 
   /* ----- saving ----- */
-  const FIELD_EL = { title: '#title', excerpt: '#excerpt', cover: '#cover', coverAlt: '#coverAlt', category: '#category', body: '#body', slug: '#slug' };
+  const FIELD_EL = { title: '#title', excerpt: '#excerpt', cover: '#cover', coverAlt: '#coverAlt', category: '#category', body: '#body', slug: '#slug', author: '#authorSel' };
   function showProblems(list) {
     $$('.invalid', main).forEach(x => x.classList.remove('invalid'));
     const box = $('#problems');
@@ -735,6 +809,7 @@ async function viewEditor(main, id) {
 
   async function save(status, btn) {
     if (ed.htmlMode) toggleHtml(false);
+    if (ed.lang !== 'en') return saveTr(status, btn);
     busy(btn, true);
     try {
       const data = collect(status);
@@ -742,7 +817,9 @@ async function viewEditor(main, id) {
       const wasNew = !ed.post.id, wasLive = ed.post.status === 'published';
       store.del(backupKey());
       ed.post = r.post;
-      state.dirty = false;
+      ed.dirty.delete('en'); ed.buf.en = null;
+      state.dirty = ed.dirty.size > 0;
+      paintTabs();
       $('#slug').value = r.post.slug;
       body.innerHTML = r.post.body;
       showProblems([]);
@@ -762,6 +839,96 @@ async function viewEditor(main, id) {
       } else toast(e.message, { bad: true });
       return false;
     } finally { busy(btn, false); }
+  }
+
+  async function saveTr(status, btn) {
+    const l = ed.lang, cur = ed.trs[l];
+    busy(btn, true);
+    try {
+      const r = await api('PUT', `admin/posts/${ed.post.id}/translations/${l}`, { ...fields(), status: status ?? cur?.status ?? 'draft', expectedUpdatedAt: cur?.updatedAt });
+      const wasLive = cur?.status === 'published';
+      ed.trs[l] = r.translation;
+      ed.dirty.delete(l); state.dirty = ed.dirty.size > 0;
+      body.innerHTML = r.translation.body;
+      showProblems([]); paintTabs(); paintState();
+      const live = r.translation.status === 'published';
+      toast(live ? `${LNAME[l]} version ${wasLive ? 'updated' : 'published'}.${ed.post.state === 'published' ? '' : ' It shows once the English article is live.'}` : wasLive ? `${LNAME[l]} version unpublished. Readers see the English article.` : `${LNAME[l]} draft saved.`,
+        live && ed.post.state === 'published' ? { action: { label: 'View', fn: () => open(`/${l}/blog/${ed.post.slug}`, '_blank') } } : {});
+      return true;
+    } catch (e) {
+      if (e.data?.problems) { showProblems(e.data.problems); toast(e.message, { bad: true }); }
+      else if (e.data?.code === 'conflict') {
+        if (await confirmDialog({ title: 'Someone else changed this translation', body: esc(e.message), ok: 'Load their version', cancel: 'Keep my changes on screen' })) { state.dirty = false; route(); }
+      } else toast(e.message, { bad: true });
+      return false;
+    } finally { busy(btn, false); }
+  }
+  $('#trUnpub').onclick = async e => {
+    if (await confirmDialog({ title: `Unpublish the ${LNAME[ed.lang]} version?`, body: 'Readers of this language will see the English article instead.', ok: 'Unpublish', danger: true })) saveTr('draft', e.currentTarget);
+  };
+  $('#copyEn').onclick = async () => {
+    const en = ed.buf.en || { title: ed.post.title, excerpt: ed.post.excerpt, body: ed.post.body };
+    if ((title.value || excerpt.value || body.textContent.trim()) && !(await confirmDialog({ title: 'Replace what is here?', body: 'The English text will replace the text in this tab, so you can translate it paragraph by paragraph.', ok: 'Replace' }))) return;
+    title.value = en.title; excerpt.value = en.excerpt; body.innerHTML = en.body;
+    [title, excerpt].forEach(autoGrow); markDirty();
+  };
+  $('#aiTr')?.addEventListener('click', async e => {
+    const en = ed.buf.en || { title: ed.post.title, excerpt: ed.post.excerpt, body: ed.post.body };
+    if ((title.value || body.textContent.trim()) && !(await confirmDialog({ title: 'Replace what is here?', body: `Claude's draft will replace the text in this tab.`, ok: 'Replace' }))) return;
+    busy(e.currentTarget, true);
+    try {
+      const r = await api('POST', 'admin/translate', { lang: ed.lang, ...en });
+      title.value = r.title; excerpt.value = r.excerpt; body.innerHTML = r.body;
+      [title, excerpt].forEach(autoGrow); markDirty();
+      toast('Draft ready. Read it carefully, fix anything that sounds wrong, then publish.');
+    } catch (ex) { toast(ex.message, { bad: true }); }
+    finally { busy(e.currentTarget, false); }
+  });
+  $('#histBtn').onclick = () => openHistory();
+
+  /* ----- version history ----- */
+  const ACTION = { created: 'Created', published: 'Published', updated: 'Saved', unpublished: 'Unpublished', moved: 'Moved workspace', original: 'Original version', saved: 'Saved' };
+  async function openHistory() {
+    const l = ed.lang;
+    const { revisions } = await api('GET', `admin/posts/${ed.post.id}/revisions?lang=${l}`);
+    const d = openDialog(`<h2>Version history${l !== 'en' ? `, ${LNAME[l]}` : ''}</h2>
+      <p>Every save is kept (the latest 80). Open a version to read it or compare it with what is in the editor now, then restore it if you need it back.</p>
+      <div class="hist"><ol class="hlist">${revisions.length ? revisions.map((r, i) => `<li><button type="button" data-id="${r.id}"><b>${fmtDateTime(r.saved_at)}</b>
+        <span>${esc(ACTION[r.action] || r.action)}${r.saved_by_name ? ` by ${esc(r.saved_by_name)}` : ''}</span>${i === 0 ? '<em>Latest save</em>' : ''}</button></li>`).join('')
+        : '<li class="empty">No saved versions yet. Versions appear here each time you save.</li>'}</ol>
+      <div class="hview" id="hview"><p class="muted">Choose a version on the left.</p></div></div>`, { wide: true });
+    $$('.hlist button', d).forEach(b => (b.onclick = async () => {
+      $$('.hlist button', d).forEach(x => x.classList.toggle('on', x === b));
+      const { revision: rv } = await api('GET', `admin/posts/${ed.post.id}/revisions/${b.dataset.id}`);
+      let compare = false;
+      const paint = () => {
+        const now = fields();
+        $('#hview', d).innerHTML = `<div class="hbar"><label class="toggle"><span>Compare with the editor now</span><input type="checkbox" id="hcmp" ${compare ? 'checked' : ''}></label>
+          <button class="btn btn-primary btn-sm" id="hrestore" type="button">${I.restore}Restore this version</button></div>
+          ${compare ? '<p class="hkey"><span class="k-del">In this version, not in the editor</span><span class="k-ins">In the editor, not in this version</span></p>' : ''}
+          <div class="prose hprose" lang="${l}">
+            ${compare && rv.title !== now.title ? `<h2 class="t"><del>${esc(rv.title)}</del><br><ins>${esc(now.title)}</ins></h2>` : `<h2 class="t">${esc(rv.title || 'Untitled')}</h2>`}
+            ${compare && rv.excerpt !== now.excerpt ? `<p class="ex"><del>${esc(rv.excerpt)}</del> <ins>${esc(now.excerpt)}</ins></p>` : `<p class="ex">${esc(rv.excerpt)}</p>`}
+            ${compare ? diffHtml(rv.body, now.body) : rv.body}
+          </div>`;
+        $('#hcmp', d).onchange = e => { compare = e.target.checked; paint(); };
+        $('#hrestore', d).onclick = () => {
+          title.value = rv.title; excerpt.value = rv.excerpt; body.innerHTML = rv.body;
+          if (l === 'en') {
+            if (rv.coverUrl) { ed.post.coverUrl = rv.coverUrl; ed.post.thumbUrl = rv.coverUrl; }
+            $('#coverAlt').value = rv.coverAlt || '';
+            $('#category').value = rv.categoryId || '';
+            ed.labelIds = new Set(rv.labelIds || []);
+            $('#authorSel').value = rv.authorDoctorId || '';
+            paintCover(); paintTags();
+          }
+          [title, excerpt].forEach(autoGrow); markDirty(); d.close();
+          toast('That version is back in the editor. Save or publish to keep it.');
+        };
+      };
+      paint();
+    }));
+    $('.hlist button', d)?.click();
   }
 
   $('#saveBtn').onclick = e => save('draft', e.currentTarget);
@@ -799,15 +966,15 @@ async function viewEditor(main, id) {
   };
 
   $('#previewBtn').onclick = () => {
-    const d = collect();
+    const d = { ...collect(), ...(ed.lang !== 'en' ? fields() : {}) };
     const cat = cats.find(c => c.id === d.categoryId);
     store.set('fl_preview', {
       slug: '__preview', world, title: d.title || 'Untitled article', excerpt: d.excerpt, body: d.body,
       cover: d.coverUrl, thumb: d.thumbUrl, coverAlt: d.coverAlt, category: cat ? { name: cat.name, slug: cat.slug } : null,
       labels: tags.filter(t => ed.labelIds.has(t.id)).map(t => ({ name: t.name, slug: t.slug })),
-      author: d.author, reviewer: d.reviewer, readMinutes: Math.max(1, Math.round(words() / 200)), publishedAt: d.publishedAt || new Date().toISOString(),
+      author: doctors.find(x => x.id === d.authorDoctorId)?.name || 'Florem care team', authorRole: doctors.find(x => x.id === d.authorDoctorId)?.role || '', reviewer: d.reviewer, readMinutes: Math.max(1, Math.round(words() / 200)), publishedAt: d.publishedAt || new Date().toISOString(),
     });
-    open('/?preview=local#/blog/__preview', '_blank');
+    open(`${ed.lang !== 'en' ? `/${ed.lang}/` : '/'}?preview=local#/blog/__preview`, '_blank');
   };
 
   /* ----- cover ----- */
@@ -918,23 +1085,39 @@ async function viewEditor(main, id) {
     markDirty(); paintToolbar();
   }
 
+  // Inline images. The placeholder is a real element we keep a reference to,
+  // so it can always be replaced or removed, whatever the browser does to the
+  // surrounding text.
   async function insertImageFiles(files) {
-    for (const file of files) {
-      if (!file?.type?.startsWith('image/')) continue;
-      const tid = 'up' + Math.random().toString(36).slice(2, 8);
-      restoreRange();
-      document.execCommand('insertHTML', false, `<p id="${tid}" style="opacity:.6">Uploading ${esc(file.name)}…</p>`);
+    const imgs = [...(files || [])].filter(f => f?.type?.startsWith('image/'));
+    if (!imgs.length) return;
+    let anchor = null;
+    if (ed.savedRange && body.contains(ed.savedRange.startContainer)) {
+      let n = ed.savedRange.startContainer;
+      while (n && n.parentNode !== body) n = n.parentNode;
+      anchor = n && n.parentNode === body ? n : null;
+    }
+    for (const file of imgs) {
+      const ph = document.createElement('figure');
+      ph.className = 'uploading';
+      ph.contentEditable = 'false';
+      ph.innerHTML = `<div class="upbox"><span class="upspin"></span>Uploading ${esc(file.name || 'image')}…</div>`;
+      if (anchor) anchor.after(ph); else body.appendChild(ph);
+      anchor = ph;
       try {
         const up = await uploadImage(file, world);
         const meta = await imageMetaDialog({ alt: '', caption: '' }, up.url);
-        const ph = $('#' + tid);
-        if (!ph) continue;
+        if (!ph.isConnected) continue; // removed while uploading
         const fig = document.createElement('figure');
-        fig.innerHTML = `<img src="${esc(up.url)}" alt="${esc(meta.alt)}" width="${up.w}" height="${up.h}">${meta.caption ? `<figcaption>${esc(meta.caption)}</figcaption>` : ''}`;
+        fig.innerHTML = `<img src="${esc(up.url)}" alt="${esc(meta.alt || '')}" width="${up.w}" height="${up.h}">${meta.caption ? `<figcaption>${esc(meta.caption)}</figcaption>` : ''}`;
         ph.replaceWith(fig);
+        anchor = fig;
         if (!fig.nextElementSibling) fig.insertAdjacentHTML('afterend', '<p><br></p>');
         markDirty();
-      } catch (e) { $('#' + tid)?.remove(); toast(e.message, { bad: true }); }
+      } catch (e) {
+        ph.remove();
+        toast(`${file.name || 'Image'}: ${e.message}`, { bad: true });
+      }
     }
   }
 
@@ -1106,7 +1289,27 @@ async function viewEditor(main, id) {
   };
 
   $('#pubAt').addEventListener('input', paintState);
-  paintState(); paintCounts(); paintToolbar();
+  main.dataset.lang = 'en';
+  paintState(); paintCounts(); paintToolbar(); paintTabs();
+}
+
+// Paragraph-level comparison of two article bodies.
+function diffHtml(oldHtml, newHtml) {
+  const blocks = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return [...d.childNodes].map(n => n.nodeType === 1 ? n.outerHTML : n.textContent.trim() ? `<p>${esc(n.textContent)}</p>` : '').filter(Boolean); };
+  const norm = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const A = blocks(oldHtml), B = blocks(newHtml), a = A.map(norm), b = B.map(norm);
+  const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = [];
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { out.push(A[i]); i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) out.push(`<div class="d-del">${A[i++]}</div>`);
+    else out.push(`<div class="d-ins">${B[j++]}</div>`);
+  }
+  while (i < n) out.push(`<div class="d-del">${A[i++]}</div>`);
+  while (j < m) out.push(`<div class="d-ins">${B[j++]}</div>`);
+  return out.join('') || '<p class="muted">Both are empty.</p>';
 }
 
 // Strip pasted Word / Google Docs styling down to the tags the site supports.
@@ -1277,7 +1480,7 @@ async function viewTrash(main) {
 async function viewTeam(main) {
   const { users } = await api('GET', 'admin/users');
   const access = u => u.worlds.map(w => `<span class="chip"><i class="dot ${w}"></i>${W[w].name}</span>`).join('') +
-    (u.role !== 'admin' ? (u.perms || []).map(p => `<span class="chip">${p === 'queries' ? 'Requests' : 'Doctors'}</span>`).join('') : '');
+    (u.role !== 'admin' ? (u.perms || []).map(p => `<span class="chip">${({ queries: 'Requests', doctors: 'Doctors', insights: 'Insights' })[p]}</span>`).join('') : '');
   main.innerHTML = `<div class="topline"><div><h1>Team</h1><p>Who can sign in to the editor. Editors only see the workspaces you give them. Admins see everything and manage the team.</p></div>
     <button class="btn btn-primary" id="addU">${I.plus}Add a person</button></div>
     <div class="list"><div class="trow head"><span>Person</span><span class="role">Role</span><span class="acc">Access</span><span class="seen">Last sign-in</span><span></span></div>
@@ -1318,7 +1521,8 @@ function userDialog(u, after) {
       <label class="check"><input type="checkbox" name="w" value="care" ${u?.worlds.includes('care') ? 'checked' : ''}><span><b>Blue</b>, advanced care articles</span></label>
       <span style="margin-top:10px">Front desk</span>
       <label class="check"><input type="checkbox" name="p" value="queries" ${u?.perms?.includes('queries') ? 'checked' : ''}><span><b>Call-back requests</b>. They will see patients' names and phone numbers</span></label>
-      <label class="check"><input type="checkbox" name="p" value="doctors" ${u?.perms?.includes('doctors') ? 'checked' : ''}><span><b>Doctors list</b>, add and edit doctors on the website</span></label></fieldset>
+      <label class="check"><input type="checkbox" name="p" value="doctors" ${u?.perms?.includes('doctors') ? 'checked' : ''}><span><b>Doctors list</b>, add and edit doctors on the website</span></label>
+      <label class="check"><input type="checkbox" name="p" value="insights" ${u?.perms?.includes('insights') ? 'checked' : ''}><span><b>Insights</b>, website visits and how people contact the hospital</span></label></fieldset>
     <div class="notice bad" id="uErr" hidden></div>
     <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">${u ? 'Save' : 'Add and create password'}</button></div></form>`);
   const f = d.querySelector('#uf');
@@ -1454,7 +1658,13 @@ async function viewDoctors(main) {
     row.querySelector('[data-edit]').onclick = () => doctorDialog(d, () => viewDoctors(main));
     row.querySelector('[data-del]').onclick = async () => {
       if (!(await confirmDialog({ title: `Remove ${esc(d.name)}?`, body: 'They come off the website and the call-back form. To take them off the site only for a while, edit them and untick "Show on the website" instead.', ok: 'Remove', danger: true }))) return;
-      await api('DELETE', `admin/doctors/${d.id}`); toast('Removed.'); viewDoctors(main);
+      try { await api('DELETE', `admin/doctors/${d.id}`); }
+      catch (e) {
+        if (e.data?.code !== 'doctor_has_articles') { toast(e.message, { bad: true }); return; }
+        if (!(await confirmDialog({ title: `${esc(d.name)} has written ${e.data.count} article${e.data.count > 1 ? 's' : ''}`, body: 'If you remove them, those articles keep their name as text but need a new author from the list before they can be updated. Hiding them instead keeps everything linked.', ok: 'Remove anyway', danger: true }))) return;
+        await api('DELETE', `admin/doctors/${d.id}?force=1`);
+      }
+      toast('Removed.'); viewDoctors(main);
     };
   });
 }
@@ -1498,6 +1708,89 @@ function doctorDialog(doc, after) {
       d.close(); toast(doc ? 'Saved. The website updates within a minute.' : 'Doctor added. The website updates within a minute.'); after();
     } catch (ex) { const el = $('#dErr', d); el.textContent = ex.message; el.hidden = false; }
   };
+}
+
+
+/* ================= insights ================= */
+const nf = n => new Intl.NumberFormat('en-IN').format(n || 0);
+function delta(now, before) {
+  if (!before) return now ? '<small class="dl">new</small>' : '';
+  const pct = Math.round(((now - before) / before) * 100);
+  return `<small class="dl ${pct >= 0 ? 'up' : 'down'}">${pct >= 0 ? '+' : ''}${pct}% vs previous</small>`;
+}
+function barChart(series, key, label) {
+  const W = 760, H = 150, pad = 26, max = Math.max(1, ...series.map(d => d[key]));
+  const step = (W - pad) / Math.max(series.length, 1), bw = Math.max(2, Math.min(24, step - 2));
+  const ticks = [0, Math.ceil(max / 2), max];
+  const y = v => H - 18 - (v / max) * (H - 30);
+  const bars = series.map((d, i) => {
+    const x = pad + i * step + (step - bw) / 2, h = Math.max(d[key] ? 2 : 0, H - 18 - y(d[key]));
+    const r = Math.min(4, bw / 2, h);
+    const path = h ? `M${x},${H - 18} v${-(h - r)} q0,${-r} ${r},${-r} h${bw - 2 * r} q${r},0 ${r},${r} v${h - r} z` : '';
+    return `<g class="bar" tabindex="0" data-tip="${new Date(d.day).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}: ${nf(d[key])} ${label}">
+      <rect x="${pad + i * step}" y="0" width="${step}" height="${H}" fill="transparent"></rect>${path ? `<path d="${path}"></path>` : ''}</g>`;
+  }).join('');
+  const every = Math.ceil(series.length / 7);
+  const xl = series.map((d, i) => i % every === 0 ? `<text x="${pad + i * step + step / 2}" y="${H - 2}" text-anchor="middle">${new Date(d.day).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</text>` : '').join('');
+  const grid = ticks.map(t => `<line x1="${pad}" x2="${W}" y1="${y(t)}" y2="${y(t)}"></line><text x="${pad - 6}" y="${y(t) + 4}" text-anchor="end">${nf(t)}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${label} per day">${grid}${bars}${xl}</svg>`;
+}
+function hbars(rows, labelKey, valueKey) {
+  const max = Math.max(1, ...rows.map(r => r[valueKey]));
+  return rows.length ? `<ul class="hbars">${rows.map(r => `<li><span class="hl">${esc(r[labelKey])}</span><span class="track"><i style="width:${(r[valueKey] / max) * 100}%"></i></span><b>${nf(r[valueKey])}</b></li>`).join('')}</ul>` : '<p class="muted">No data yet.</p>';
+}
+function fillDays(daily, days) {
+  const map = Object.fromEntries(daily.map(d => [d.day, d]));
+  const out = [];
+  const today = new Date(Date.now() + 5.5 * 36e5);
+  for (let i = Math.min(days, 90) - 1; i >= 0; i--) {
+    const d = new Date(today - i * 864e5).toISOString().slice(0, 10);
+    out.push(map[d] || { day: d, views: 0, visits: 0, requests: 0 });
+  }
+  return out;
+}
+
+async function viewInsights(main) {
+  let days = Number(new URLSearchParams(location.hash.split('?')[1] || '').get('days')) || 30;
+  main.innerHTML = `<div class="topline"><div><h1>Insights</h1><p>How many people visit the website, where they come from, what they read, and how many go on to call, WhatsApp or ask for a call back. No cookies are used and nobody is tracked across days.</p></div>
+    <div class="seg" id="iseg">${[7, 30, 90, 365].map(d => `<button data-d="${d}" aria-pressed="${d === days}">${d === 365 ? '1 year' : `${d} days`}</button>`).join('')}</div></div>
+    <div id="ibody"><div class="empty-state">Loading…</div></div>`;
+  const load = async () => {
+    const r = await api('GET', `admin/insights?days=${days}`);
+    const t = r.totals, p = r.previous;
+    const rate = t.visits ? Math.min(100, (t.form_submits / t.visits) * 100).toFixed(1) : '0.0';
+    const series = fillDays(r.daily.length ? r.daily : r.dailyRequestsOnly.map(x => ({ day: x.day, views: 0, visits: 0, requests: x.n })), days);
+    const langName = { en: 'English', hi: 'Hindi', pa: 'Punjabi' };
+    const devName = { mobile: 'Phone', tablet: 'Tablet', desktop: 'Computer' };
+    $('#ibody').innerHTML = `
+      <div class="kpis">
+        <div><span>Visits</span><b>${nf(t.visits)}</b>${delta(t.visits, p.visits)}</div>
+        <div><span>Pages viewed</span><b>${nf(t.views)}</b>${delta(t.views, p.views)}</div>
+        <div><span>Call-back requests</span><b>${nf(t.requests)}</b>${delta(t.requests, p.requests)}</div>
+        <div><span>Visits that asked for a call back</span><b>${rate}%</b><small class="dl">${nf(t.form_starts)} started the form</small></div>
+        <div><span>Taps on call or WhatsApp</span><b>${nf(t.calls + t.whatsapp)}</b><small class="dl">${nf(t.calls)} ${t.calls === 1 ? 'call' : 'calls'}, ${nf(t.whatsapp)} WhatsApp</small></div>
+      </div>
+      <section class="ibox"><h3>Visits per day${days > 90 ? ' (last 90 days)' : ''}</h3>${barChart(series, 'visits', 'visits')}</section>
+      <section class="ibox"><h3>Call-back requests per day${days > 90 ? ' (last 90 days)' : ''}</h3>${barChart(series, 'requests', 'requests')}</section>
+      <div class="igrid">
+        <section class="ibox"><h3>Most viewed pages</h3>${r.pages.length ? `<table class="itable"><thead><tr><th>Page</th><th>Views</th><th>Visitors</th></tr></thead><tbody>${r.pages.map(x => `<tr><td>${esc(x.label)}</td><td>${nf(x.views)}</td><td>${nf(x.visitors)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No visits recorded yet.</p>'}</section>
+        <section class="ibox"><h3>Where visitors come from</h3>${hbars(r.sources, 'name', 'visitors')}</section>
+        <section class="ibox"><h3>Device</h3>${hbars(r.devices.map(x => ({ ...x, key: devName[x.key] || x.key })), 'key', 'visitors')}</section>
+        <section class="ibox"><h3>Language</h3>${hbars(r.langs.map(x => ({ ...x, key: langName[x.key] || x.key })), 'key', 'visitors')}</section>
+        <section class="ibox"><h3>Other actions</h3>${hbars([
+          { k: 'Directions opened', v: t.directions }, { k: 'Articles read to the end', v: t.reads }, { k: 'Articles shared', v: t.shares }, { k: 'Form started', v: t.form_starts }, { k: 'Form sent', v: t.form_submits },
+        ], 'k', 'v')}</section>
+      </div>
+      <div class="tip" id="itip" hidden></div>`;
+    const tip = $('#itip');
+    $$('.chart .bar', main).forEach(g => {
+      const show = e => { tip.hidden = false; tip.textContent = g.dataset.tip; const b = g.getBoundingClientRect(); tip.style.left = `${b.left + b.width / 2}px`; tip.style.top = `${b.top - 8}px`; };
+      g.addEventListener('mouseenter', show); g.addEventListener('focus', show);
+      g.addEventListener('mouseleave', () => (tip.hidden = true)); g.addEventListener('blur', () => (tip.hidden = true));
+    });
+  };
+  $$('#iseg button').forEach(b => (b.onclick = () => { days = Number(b.dataset.d); $$('#iseg button').forEach(x => x.setAttribute('aria-pressed', x === b)); history.replaceState(null, '', `#/${state.world}/insights?days=${days}`); state.lastHash = location.hash; load(); }));
+  await load();
 }
 
 /* ================= account ================= */

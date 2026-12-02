@@ -56,13 +56,46 @@ r = await admin('POST', '/api/admin/suggest', { world: 'care', title: draft.titl
 ok(r.status === 200 && r.data.category?.name === 'Kidney care' && r.data.tags.some(t => t.name === 'Dialysis'), 'label suggestions pick Kidney care and Dialysis', JSON.stringify(r.data));
 const catId = r.data.category.id, tagIds = r.data.tags.map(t => t.id);
 
+const firstDoctor = (await anon('GET', '/api/doctors')).data.doctors[0];
 r = await admin('PUT', `/api/admin/posts/${draft.id}`, {
-  ...draft, excerpt: 'What happens in a dialysis session, how long it takes, and how families can help.', body,
+  ...draft, authorDoctorId: firstDoctor.id, excerpt: 'What happens in a dialysis session, how long it takes, and how families can help.', body,
   coverUrl: cover, thumbUrl: cover, coverAlt: 'Dialysis machine beside a hospital bed', categoryId: catId, labelIds: tagIds, status: 'published', reviewer: 'Dr. Test',
 });
 ok(r.status === 200 && r.data.post.state === 'published', 'publish complete article', JSON.stringify(r.data).slice(0, 300));
 const live = r.data.post;
 ok(!live.body.includes('<script') && !live.body.includes('onclick'), 'article HTML is sanitised');
+ok(live.authorDoctorName === firstDoctor.name, 'author is a doctor from the list');
+r = await admin('PUT', `/api/admin/posts/${live.id}`, { ...live, authorDoctorId: 999999 });
+ok(r.status === 422, 'an author who is not on the doctors list is refused');
+r = await anon('GET', `/api/posts/${live.slug}`);
+ok(r.data.post.author === firstDoctor.name && r.data.post.authorRole, 'public article shows the doctor as author');
+
+/* ----- version history ----- */
+r = await admin('PUT', `/api/admin/posts/${live.id}`, { ...live, title: 'Understanding dialysis: your first week', expectedUpdatedAt: live.updatedAt });
+const v2 = r.data.post;
+r = await admin('GET', `/api/admin/posts/${live.id}/revisions`);
+ok(r.status === 200 && r.data.revisions.length >= 3 && r.data.revisions[0].title === 'Understanding dialysis: your first week', 'every save is kept in version history', JSON.stringify(r.data).slice(0, 200));
+const oldRev = r.data.revisions.find(x => x.title === live.title);
+r = await admin('GET', `/api/admin/posts/${live.id}/revisions/${oldRev.id}`);
+ok(r.status === 200 && r.data.revision.body.includes('What dialysis does'), 'an older version can be opened in full');
+r = await admin('GET', `/api/admin/posts/1/revisions`);
+ok(r.status === 200 && r.data.revisions[0].action === 'original', 'older articles start with their original version');
+
+/* ----- Hindi and Punjabi versions ----- */
+const hiBody = '<h2>डायलिसिस क्या करता है</h2>' + '<p>जब गुर्दे काम नहीं कर पाते, तब डायलिसिस खून को साफ़ करता है। '.repeat(20) + '</p>';
+r = await admin('PUT', `/api/admin/posts/${live.id}/translations/hi`, { title: 'डायलिसिस को समझें', excerpt: 'डायलिसिस के पहले हफ़्ते में क्या होता है, आसान शब्दों में।', body: hiBody, status: 'published' });
+ok(r.status === 200 && r.data.translation.status === 'published', 'publish a Hindi version');
+r = await admin('PUT', `/api/admin/posts/${live.id}/translations/pa`, { title: 'ਡਾਇਲਸਿਸ', excerpt: 'ਛੋਟਾ', body: '<p>ਥੋੜਾ</p>', status: 'published' });
+ok(r.status === 422, 'an incomplete Punjabi version cannot go live');
+r = await anon('GET', `/api/posts/${v2.slug}?lang=hi`);
+ok(r.data.post?.translated === true && r.data.post.title === 'डायलिसिस को समझें', 'Hindi readers get the Hindi version');
+r = await anon('GET', `/api/posts/${v2.slug}?lang=pa`);
+ok(r.data.post?.translated === false && r.data.post.title === v2.title, 'Punjabi readers get English when there is no Punjabi version');
+r = await anon('GET', `/hi/blog/${v2.slug}`);
+ok(r.status === 200 && r.data.includes('og:title" content="डायलिसिस को समझें'), 'Hindi share link shows the Hindi title');
+r = await admin('GET', `/api/admin/posts/${live.id}/revisions?lang=hi`);
+ok(r.data.revisions.length === 1, 'translations have their own version history');
+Object.assign(live, v2);
 
 r = await anon('GET', `/api/posts/${live.slug}`);
 ok(r.status === 200 && r.data.post.title === live.title, 'published article is public');
@@ -206,6 +239,19 @@ r = await admin('POST', '/api/admin/upload?scope=doctors&name=doc.webp', webp, {
 ok(r.status === 201, 'doctor photo upload');
 r = await admin('DELETE', `/api/admin/doctors/${nd.id}`);
 ok(r.status === 200, 'remove a doctor');
+
+/* ----- analytics ----- */
+const ua = { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604.1', 'content-type': 'text/plain' };
+for (const body of [{ k: 'v', p: '/', r: 'https://www.google.com/', w: 390, l: 'en' }, { k: 'v', p: '#/blog/fever-in-children', w: 390, l: 'hi', s: 'whatsapp' },
+  { k: 'e', n: 'call_click', p: '/', w: 390 }, { k: 'e', n: 'form_start', p: '/', w: 390 }, { k: 'e', n: 'not_allowed', p: '/' }]) {
+  await fetch(BASE + '/api/t', { method: 'POST', headers: ua, body: JSON.stringify(body) });
+}
+await fetch(BASE + '/api/t', { method: 'POST', headers: { 'user-agent': 'Googlebot/2.1', 'content-type': 'text/plain' }, body: JSON.stringify({ k: 'v', p: '/' }) });
+r = await admin('GET', '/api/admin/insights?days=30');
+ok(r.status === 200 && r.data.totals.views === 2 && r.data.totals.calls === 1 && r.data.totals.form_starts === 1, 'analytics counts views and actions, ignores bots and unknown events', JSON.stringify(r.data.totals));
+ok(r.data.sources.some(x => x.name === 'Google') && r.data.sources.some(x => x.name === 'WhatsApp') && r.data.pages.some(p => p.label.startsWith('Article: Fever')), 'insights show sources and article titles');
+r = await desk('GET', '/api/admin/insights');
+ok(r.status === 403, 'insights need permission');
 
 r = await admin('GET', '/api/admin/stats');
 ok(r.data.stats.care && r.data.activity.length > 3 && r.data.queriesNew === 0, 'dashboard stats, activity and new-request count');

@@ -37,6 +37,8 @@ const { handle } = await import('../api/router.js');
 // Apply the same response headers as vercel.json (security headers, admin CSP).
 const VJSON = JSON.parse(await readFile(join(ROOT, 'vercel.json'), 'utf8'));
 const HEADER_RULES = (VJSON.headers || []).map(h => ({ re: new RegExp('^' + h.source.replace(/\(\.\*\)/g, '.*') + '$'), headers: h.headers }));
+const RULES = kind => (VJSON[kind] || []).map(r => ({ ...compile(r.source), ...r }));
+const REWRITES = RULES('rewrites'), REDIRECTS = RULES('redirects');
 const extraHeaders = path => Object.fromEntries(HEADER_RULES.filter(r => r.re.test(path)).flatMap(r => r.headers.map(h => [h.key.toLowerCase(), h.value])));
 
 const TYPES = {
@@ -56,12 +58,15 @@ async function tryFile(base, rel) {
   } catch { return null; }
 }
 
-function rewrite(pathname) {
-  let m;
-  if ((m = pathname.match(/^\/api\/(.*)$/))) return `api:${m[1]}`;
-  if ((m = pathname.match(/^\/blog\/([^/]+)$/))) return `api:share/${m[1]}`;
-  if (pathname === '/sitemap.xml') return 'api:sitemap';
-  if (pathname === '/admin') return '/admin/index.html';
+// Rewrites and redirects are read from vercel.json, so local routing matches production.
+function compile(source) {
+  const keys = [];
+  const re = source.replace(/[.]/g, '\\.').replace(/:(\w+)\*/g, (_, k) => { keys.push(k); return '(.*)'; }).replace(/:(\w+)/g, (_, k) => { keys.push(k); return '([^/]+)'; });
+  return { re: new RegExp(`^${re}$`), keys };
+}
+const fill = (dest, keys, m) => keys.reduce((d, k, i) => d.replaceAll(`:${k}*`, m[i + 1]).replaceAll(`:${k}`, m[i + 1]), dest);
+function matchRule(rules, pathname) {
+  for (const r of rules) { const m = pathname.match(r.re); if (m) return { ...r, target: fill(r.destination, r.keys, m) }; }
   return null;
 }
 
@@ -76,13 +81,17 @@ http.createServer(async (req, res) => {
     // Filesystem first, like Vercel.
     const f = pathname.startsWith('/api/') ? null : await tryFile(PUBLIC, pathname);
     if (f) { res.writeHead(200, { ...extraHeaders(pathname), 'content-type': f.type }); return res.end(f.body); }
-    const r = rewrite(pathname);
-    if (r && r.startsWith('/')) {
+    const red = matchRule(REDIRECTS, pathname);
+    if (red) { res.writeHead(red.permanent ? 308 : 307, { location: red.target }); return res.end(); }
+    const rw = matchRule(REWRITES, pathname);
+    const r = rw?.target;
+    if (r && !r.startsWith('/api/')) {
       const g = await tryFile(PUBLIC, r);
       if (g) { res.writeHead(200, { ...extraHeaders(pathname), 'content-type': g.type }); return res.end(g.body); }
     }
-    if (r && r.startsWith('api:')) {
-      url.searchParams.set('__path', r.slice(4));
+    if (r && r.startsWith('/api/router')) {
+      const dest = new URL(r, url.origin);
+      dest.searchParams.forEach((v, k) => url.searchParams.set(k, v));
       const chunks = [];
       for await (const c of req) chunks.push(c);
       const body = chunks.length ? Buffer.concat(chunks) : undefined;

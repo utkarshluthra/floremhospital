@@ -6,10 +6,22 @@
   ],
   "functions": {
     "api/router.js": {
-      "maxDuration": 20,
-      "includeFiles": "public/index.html"
+      "maxDuration": 60,
+      "includeFiles": "public/{index.html,hi/index.html,pa/index.html}"
     }
   },
+  "redirects": [
+    {
+      "source": "/post/:slug",
+      "destination": "/blog/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/#/blog",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",
@@ -20,12 +32,32 @@
       "destination": "/api/router?__path=share/:slug"
     },
     {
+      "source": "/hi/blog/:slug",
+      "destination": "/api/router?__path=share/:slug&lang=hi"
+    },
+    {
+      "source": "/pa/blog/:slug",
+      "destination": "/api/router?__path=share/:slug&lang=pa"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/router?__path=sitemap"
     },
     {
       "source": "/admin",
       "destination": "/admin/index.html"
+    },
+    {
+      "source": "/hi",
+      "destination": "/hi/index.html"
+    },
+    {
+      "source": "/pa",
+      "destination": "/pa/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/index.html"
     }
   ],
   "headers": [

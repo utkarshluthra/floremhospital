@@ -1,14 +1,21 @@
 (() => {
 /* /blog/<slug> is the shareable address; inside the page we use hash routes. */
-const pathPost = location.pathname.match(/^\/blog\/([a-z0-9-]+)\/?$/);
-if (pathPost) history.replaceState(null, '', '/' + location.search + '#/blog/' + pathPost[1]);
+const pathPost = location.pathname.match(/^(\/(?:hi|pa))?\/blog\/([a-z0-9-]+)\/?$/);
+if (pathPost) history.replaceState(null, '', (pathPost[1] || '') + '/' + location.search + '#/blog/' + pathPost[2]);
+if (/^\/privacy\/?$/.test(location.pathname)) history.replaceState(null, '', '/#/privacy');
 const API = /^https?:$/.test(location.protocol) ? '/api' : null;
+/* Language: the /hi/ and /pa/ builds set <html lang> and inline an I18N dictionary. */
+const LANG = ['hi', 'pa'].includes(document.documentElement.lang) ? document.documentElement.lang : 'en';
+const LP = LANG === 'en' ? '' : `/${LANG}`;
+const T = s => (typeof I18N !== 'undefined' && I18N[s]) || s;
+const F = (s, v) => T(s).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+const LOCALE = {en: 'en-GB', hi: 'hi-IN', pa: 'pa-IN'}[LANG];
 const PREVIEW = new URLSearchParams(location.search).get('preview');
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CATL = {Gynecology:"Gynaecology", Pediatrics:"Paediatrics"};
-const fmtDate = d => new Date(d + "T00:00:00").toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
+const fmtDate = d => new Date(d + "T00:00:00").toLocaleDateString(LOCALE, {day:'numeric', month:'short', year:'numeric'});
 const ICON = {
   arrow:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   phone:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'
@@ -53,13 +60,14 @@ function show(id) {
   nav.classList.toggle('light-page', id !== 'home');
   prog.style.width = 0;
   $('#crail').classList.toggle('hide', id !== 'home');
-  if (id !== 'home') { $('#dock').classList.add('show'); $('#dockName').textContent = 'Health library'; $('#dockNum').textContent = 'HL'; setWorld(id === 'post' ? (curPost?.world === 'care' ? 'care' : 'lib') : 'lib'); }
+  if (id !== 'home') { $('#dock').classList.add('show'); $('#dockName').textContent = T(id === 'privacy' ? 'Privacy policy' : 'Health library'); $('#dockNum').textContent = id === 'privacy' ? 'PP' : 'HL'; setWorld(id === 'post' ? (curPost?.world === 'care' ? 'care' : 'lib') : 'lib'); }
   else curCh = -1;
 }
 function route() {
   closeMenu();
   const [a, b] = location.hash.replace(/^#\/?/, '').split('/');
   if (a === 'blog' && b) { renderPost(decodeURIComponent(b)); show('post'); scrollTo(0, 0); }
+  else if (a === 'privacy') { show('privacy'); scrollTo(0, 0); privacyToc(); }
   else if (a === 'blog' || a === 'topic') { blogState.label = a === 'topic' && b ? b : null; if (a === 'topic') blogState.w = 'all', blogState.cat = 'All'; renderAll(); show('blog'); scrollTo(0, 0); }
   else {
     const wasHome = page === 'home';
@@ -89,20 +97,20 @@ const frac = v => ((v % 1) + 1) % 1;
 const env = p => g(p, .03, .035) + .55 * g(p, .2, .045);
 // the people Florem is watching over right now
 const LIVES = [
-  {who: 'A newborn', where: 'Level 2B NICU', bpm: 142, s: .40, rgb: '255,205,230', ox: .32, oy: -.18, link: '#/ch-first', baby: true},
-  {who: 'A mother in labour', where: 'Labour room', bpm: 84, s: .62, rgb: '238,40,140', ox: -.42, oy: -.42, link: '#/ch-day'},
-  {who: 'An adult in intensive care', where: 'Critical care unit', bpm: 96, s: .66, rgb: '120,165,255', ox: 1.02, oy: -.62, link: '#/ch-critical'},
-  {who: 'Someone with back pain', where: 'Pain medicine', bpm: 72, s: .5, rgb: '245,170,70', ox: 1.08, oy: .62, link: '#/ch-pain'},
-  {who: 'A child with a fever', where: 'Paediatrics', bpm: 118, s: .44, rgb: '70,215,180', ox: -.78, oy: .66, link: '#/ch-anyhour'},
-  {who: 'A grandfather after surgery', where: 'Keyhole surgery recovery', bpm: 64, s: .54, rgb: '196,184,255', ox: .2, oy: 1.02, link: '#/ch-surgery'},
-  {who: 'Someone with a kidney stone', where: 'Kidney care', bpm: 102, s: .42, rgb: '110,220,255', ox: -1.12, oy: .0, link: '#/ch-kidney'}
+  {who: T('A newborn'), where: T('Level 2B NICU'), bpm: 142, s: .40, rgb: '255,205,230', ox: .32, oy: -.18, link: '#/ch-first', baby: true},
+  {who: T('A mother in labour'), where: T('Labour room'), bpm: 84, s: .62, rgb: '238,40,140', ox: -.42, oy: -.42, link: '#/ch-day'},
+  {who: T('An adult in intensive care'), where: T('Critical care unit'), bpm: 96, s: .66, rgb: '120,165,255', ox: 1.02, oy: -.62, link: '#/ch-critical'},
+  {who: T('Someone with back pain'), where: T('Pain medicine'), bpm: 72, s: .5, rgb: '245,170,70', ox: 1.08, oy: .62, link: '#/ch-pain'},
+  {who: T('A child with a fever'), where: T('Paediatrics'), bpm: 118, s: .44, rgb: '70,215,180', ox: -.78, oy: .66, link: '#/ch-anyhour'},
+  {who: T('A grandfather after surgery'), where: T('Keyhole surgery recovery'), bpm: 64, s: .54, rgb: '196,184,255', ox: .2, oy: 1.02, link: '#/ch-surgery'},
+  {who: T('Someone with a kidney stone'), where: T('Kidney care'), bpm: 102, s: .42, rgb: '110,220,255', ox: -1.12, oy: .0, link: '#/ch-kidney'}
 ];
 LIVES.forEach((l, i) => { l.f = l.bpm / 60; l.k = -1; l.beatT = -9; l.focus = 0; l.x = 0; l.y = 0; l.r = 0; l.ph = i * 1.7; l.cur = l.bpm; });
 let ptr = null, holding = false, holdK = 0, hLastT = 0, focusI = 0, hoverI = -1, tourT = 0, ripples = [], spread = 0;
 const team = Array.from({length: 14}, (_, i) => ({a: i / 14 * TAU, sp: (.18 + Math.random() * .2) * (i % 2 ? 1 : -1), rr: .7 + Math.random() * .5, x: null, y: null, s: 1.6 + Math.random() * 1.2}));
 const hbI = $('#hbI'), hbWho = $('#hbWho'), hbWhere = $('#hbWhere'), hbBpm = $('#hbBpm'), hbLink = $('#hbLink'), hbHint = $('#hbHint');
 $('#hbList').innerHTML = LIVES.map(l => `<li><a href="${l.link}">${l.who}, ${l.where}</a></li>`).join('');
-if (matchMedia('(pointer:coarse)').matches) hbHint.textContent = 'Tap a heartbeat to see whose it is. Touch and hold to call the team.';
+if (matchMedia('(pointer:coarse)').matches) hbHint.textContent = T('Tap a heartbeat to see whose it is. Touch and hold to call the team.');
 function setFocus(i) {
   if (i === focusI) return; focusI = i; const l = LIVES[i];
   hbWho.textContent = l.who; hbWhere.textContent = l.where; hbBpm.textContent = l.cur; hbLink.href = l.link;
@@ -269,7 +277,7 @@ $('#hbSound').addEventListener('click', e => {
     actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = .8; master.connect(actx.destination);
     noiseBuf = actx.createBuffer(1, actx.sampleRate * .5, actx.sampleRate); const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
   }
-  sndOn = !sndOn; b.setAttribute('aria-pressed', sndOn); $('span', b).textContent = sndOn ? 'Sound on' : 'Hear it';
+  sndOn = !sndOn; b.setAttribute('aria-pressed', sndOn); $('span', b).textContent = sndOn ? T('Sound on') : T('Hear it');
   if (sndOn) { actx.resume(); restartSound(); } else clearInterval(schedT);
 });
 new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; if (!heroOn && sndOn) $('#hbSound').click(); }).observe(heroEl);
@@ -285,14 +293,14 @@ function opd() {
   const wk = d >= 1 && d <= 5, open = wk && h >= 9 && h < 17;
   let txt = 'Clinics open till 5 pm';
   if (!open) txt = (wk && h < 9) ? 'Clinics open at 9 am' : (d === 5 || d === 6) ? 'Clinics open 9 am Monday' : 'Clinics open 9 am tomorrow';
-  $('#opdText').textContent = txt;
+  $('#opdText').textContent = T(txt);
   $('#opdLed').classList.toggle('amber', !open);
   $('#clock').textContent = n.toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit', hour12: false}) + ' IST';
 }
 opd(); setInterval(opd, 30000);
 
 /* ---------- Navigator ---------- */
-const LV = {now: ['Come now', '#E5484D', 'urgent'], today: ['See us today', '#F0A23B', 'today'], book: ['Book a visit', '#3CCBA8', 'calm']};
+const LV = {now: [T('Come now'), '#E5484D', 'urgent'], today: [T('See us today'), '#F0A23B', 'today'], book: [T('Book a visit'), '#3CCBA8', 'calm']};
 const who = $('#whoPills'), what = $('#whatPills'), ans = $('#answer');
 Object.keys(NAV).forEach(k => {
   const b = document.createElement('button'); b.className = 'pill'; b.textContent = k; b.setAttribute('aria-pressed', 'false');
@@ -320,16 +328,16 @@ function answer(o) {
   const [lab, col, cls] = LV[o.l], D = DOCS[o.k];
   ans.className = 'answer ' + cls;
   const acts = o.l === 'now'
-    ? `<a class="btn btn-rose" href="tel:+917710306161">${ICON.phone}Call 77103 06161</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Florem+Hospital+Amritsar">Get directions</a>`
-    : `<a class="btn btn-rose" href="#/book" data-need="${D.dept.includes('Obst') ? 'Pregnancy care' : D.dept.includes('Neo') ? 'Newborn intensive care' : D.dept.includes('Paed') ? 'Baby or child' : D.dept.includes('Pain') ? 'Pain medicine' : 'General medicine'}">Book this visit</a><a class="btn btn-ghost" href="tel:+917710306161">Call us</a>`;
+    ? `<a class="btn btn-rose" href="tel:+917710306161">${ICON.phone}${T('Call')} 77103 06161</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Florem+Hospital+Amritsar">${T('Get directions')}</a>`
+    : `<a class="btn btn-rose" href="#/book" data-need="${({obs: 'Pregnancy care', neo: 'Newborn intensive care', paed: 'Baby or child', pain: 'Pain medicine'})[o.k] || 'General medicine'}">${T('Book this visit')}</a><a class="btn btn-ghost" href="tel:+917710306161">${T('Call us')}</a>`;
   ans.innerHTML = `<svg class="wave" viewBox="0 0 400 56" preserveAspectRatio="none"><path d="${wavePath(o.l)}" stroke="${col}" stroke-width="2" fill="none" stroke-dasharray="1400" stroke-dashoffset="1400" style="transition:stroke-dashoffset 1.2s cubic-bezier(.2,.7,.1,1)"/></svg>
     <span class="level"><i style="background:${col};box-shadow:0 0 10px ${col}"></i>${lab}</span>
     <h4><span class="ty"></span><span class="caret"></span></h4>
     <div class="rest" style="opacity:0;transform:translateY(10px);transition:.6s cubic-bezier(.2,.7,.1,1)">
       <p>${o.p}</p>
-      <div class="meta"><div><small>Team</small><b>${D.dept}</b></div><div><small>Who you'll see</small><b>${D.doc}</b></div><div style="grid-column:1/-1"><small>Bring</small><b>${o.b}</b></div></div>
+      <div class="meta"><div><small>${T('Team')}</small><b>${D.dept}</b></div><div><small>${T("Who you'll see")}</small><b>${D.doc}</b></div><div style="grid-column:1/-1"><small>${T('Bring')}</small><b>${o.b}</b></div></div>
       <div class="acts">${acts}</div>
-      <p class="fine">This guide helps you reach the right team quickly. It doesn't replace a doctor's assessment. If you're worried, call us.</p>
+      <p class="fine">${T("This guide helps you reach the right team quickly. It doesn't replace a doctor's assessment. If you're worried, call us.")}</p>
     </div>`;
   requestAnimationFrame(() => requestAnimationFrame(() => $('path', ans).style.strokeDashoffset = 0));
   clearInterval(typer);
@@ -383,7 +391,7 @@ function renderSpecs(gname) {
   SPECS[gname].forEach((s, i) => {
     const r = document.createElement('div'); r.className = 'srow'; r.dataset.cursor = 'Open'; r.tabIndex = 0; r.setAttribute('role', 'button'); r.setAttribute('aria-expanded', 'false');
     r.innerHTML = `<h3>${s.n}</h3><p>${s.d}</p><span class="go">${ICON.arrow}</span>
-      <div class="more"><div><div class="in"><img src="${WIX(s.img, 520, 390)}" alt="${s.n} at Florem" loading="lazy"><ul>${s.t.map(x => `<li>${x}</li>`).join('')}</ul></div></div></div>`;
+      <div class="more"><div><div class="in"><img src="${WIX(s.img, 520, 390)}" alt="${s.n}" loading="lazy"><ul>${s.t.map(x => `<li>${x}</li>`).join('')}</ul></div></div></div>`;
     r.style.opacity = 0; r.style.transform = 'translateY(14px)';
     setTimeout(() => { r.style.transition = 'opacity .5s, transform .5s cubic-bezier(.2,.7,.1,1), padding .35s'; r.style.opacity = 1; r.style.transform = 'none'; }, 60 * i);
     const tog = () => { const o = r.classList.toggle('open'); r.setAttribute('aria-expanded', o); fl.classList.remove('on'); };
@@ -409,9 +417,9 @@ setSurg('key');
 
 /* ---------- Kidney map ---------- */
 const KID = {
-  kidney: {h: 'Kidneys', p: 'The kidneys clean your blood and make urine. We look after kidney function, kidney infections and stones that form inside the kidney.', t: ['Kidney stones', 'Kidney infections', 'Kidney disease and nephrology', 'Swelling, high BP and kidney checks']},
-  ureter: {h: 'Ureters', p: 'Thin tubes that carry urine down to the bladder. When a stone gets stuck here, it causes the classic severe pain in the side that comes in waves.', t: ['Stones stuck in the ureter', 'Pain relief and medicines to pass stones', 'Procedures to remove stuck stones']},
-  bladder: {h: 'Bladder', p: 'Where urine is stored. We treat bladder stones, urinary infections and trouble passing urine.', t: ['Bladder stones', 'Urinary infections', 'Difficulty passing urine', 'Blood in the urine']}
+  kidney: {h: T('Kidneys'), p: T('The kidneys clean your blood and make urine. We look after kidney function, kidney infections and stones that form inside the kidney.'), t: [T('Kidney stones'), T('Kidney infections'), T('Kidney disease and nephrology'), T('Swelling, high BP and kidney checks')]},
+  ureter: {h: T('Ureters'), p: T('Thin tubes that carry urine down to the bladder. When a stone gets stuck here, it causes the classic severe pain in the side that comes in waves.'), t: [T('Stones stuck in the ureter'), T('Pain relief and medicines to pass stones'), T('Procedures to remove stuck stones')]},
+  bladder: {h: T('Bladder'), p: T('Where urine is stored. We treat bladder stones, urinary infections and trouble passing urine.'), t: [T('Bladder stones'), T('Urinary infections'), T('Difficulty passing urine'), T('Blood in the urine')]}
 };
 const kinfo = $('#kinfo');
 function setKid(k) {
@@ -430,7 +438,7 @@ $$('.spot2').forEach(b => b.addEventListener('click', () => {
   $$('.spot2').forEach(x => x.classList.toggle('on', x === b));
   const p = PAIN[b.dataset.p];
   painOut.classList.remove('show'); void painOut.offsetWidth;
-  painOut.innerHTML = `<h3>${p.h}</h3><p class="pof">${p.often}</p><h4>How we help</h4><p>${p.help}</p>${p.flag ? `<p class="pflag">${p.flag}</p>` : ''}<a class="btn btn-rose" href="#/book" data-need="${p.need || 'Pain medicine'}">${p.need ? 'Plan your delivery' : 'Book a pain consultation'}</a>`;
+  painOut.innerHTML = `<h3>${p.h}</h3><p class="pof">${p.often}</p><h4>${T('How we help')}</h4><p>${p.help}</p>${p.flag ? `<p class="pflag">${p.flag}</p>` : ''}<a class="btn btn-rose" href="#/book" data-need="${p.need || 'Pain medicine'}">${p.need ? T('Plan your delivery') : T('Book a pain consultation')}</a>`;
   painOut.classList.add('show');
 }));
 
@@ -446,8 +454,8 @@ function setWeek(w) {
   if (band === curBand) return; curBand = band;
   wkInfo.style.opacity = 0;
   setTimeout(() => {
-    wkInfo.innerHTML = `<h3>${band.h}</h3><p class="size">Weeks ${band.from}–${band.to}. About the size of a ${band.size.toLowerCase()}.</p>
-      <div class="cols"><div><h4>Your baby</h4><p>${band.grow}</p></div><div><h4>Due at Florem</h4><p>${band.tests}</p></div><div style="grid-column:1/-1"><h4>Call us if</h4><p>${band.watch}</p></div></div>`;
+    wkInfo.innerHTML = `<h3>${band.h}</h3><p class="size">${F('Weeks {from}–{to}. About the size of a {size}.', {from: band.from, to: band.to, size: LANG === 'en' ? band.size.toLowerCase() : band.size})}</p>
+      <div class="cols"><div><h4>${T('Your baby')}</h4><p>${band.grow}</p></div><div><h4>${T('Due at Florem')}</h4><p>${band.tests}</p></div><div style="grid-column:1/-1"><h4>${T('Call us if')}</h4><p>${band.watch}</p></div></div>`;
     wkInfo.style.opacity = 1;
   }, curBand && !RM ? 180 : 0);
 }
@@ -480,14 +488,14 @@ const normalize = a => ({
   slug: a.slug, world: a.world, cat: a.category?.name || '', catSlug: a.category?.slug || '', title: a.title, ex: a.excerpt,
   read: a.readMinutes || 3, date: (a.publishedAt || new Date().toISOString()).slice(0, 10), cover: a.cover, thumb: a.thumb, coverAlt: a.coverAlt || '',
   labels: a.labels || [], author: a.author || 'Florem care team', reviewer: a.reviewer || '', featured: !!a.featured,
-  isNew: Date.now() - Date.parse(a.publishedAt) < 21 * DAY, body: a.body,
+  isNew: Date.now() - Date.parse(a.publishedAt) < 21 * DAY, body: a.body, translated: a.translated, authorRole: a.authorRole || '',
 });
 const imgOf = (p, w, h) => (w <= 900 ? p.thumb || p.cover : p.cover || p.thumb) || (p.img ? WIX(p.img, w, h) : '');
-const catName = p => CATL[p.cat] || p.cat || 'Health library';
+const catName = p => T(CATL[p.cat] || p.cat || 'Health library');
 const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 const card = (p, feat) => `<a class="post tilt w-${p.world}${feat === true ? ' feat' : ''}" data-cursor="Read" href="#/blog/${p.slug}">
   <div class="im"><img src="${escH(imgOf(p, 900, 600))}" alt="" loading="lazy"></div>
-  <span class="cat">${escH(catName(p))}<em>${p.read} min read</em></span>${p.isNew ? '<span class="new">New</span>' : ''}
+  <span class="cat">${escH(catName(p))}<em>${F('{n} min read', {n: p.read})}</em></span>${p.isNew ? `<span class="new">${T('New')}</span>` : ''}
   <h3>${escH(p.title)}</h3>${feat === 'ex' ? `<p class="ex">${escH(p.ex)}</p>` : ''}</a>`;
 const byPin = list => [...list].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
 let libW = 'all';
@@ -495,7 +503,7 @@ function renderLib(w = libW) {
   libW = w;
   const list = byPin(POSTS.filter(p => w === 'all' || p.world === w)).slice(0, 3);
   const g = $('#bgrid'); g.style.opacity = 0;
-  setTimeout(() => { g.innerHTML = list.map((p, i) => card(p, i === 0)).join('') || '<p class="sub">New articles are on the way.</p>'; g.style.opacity = 1; }, RM ? 0 : 160);
+  setTimeout(() => { g.innerHTML = list.map((p, i) => card(p, i === 0)).join('') || `<p class="sub">${T('New articles are on the way.')}</p>`; g.style.opacity = 1; }, RM ? 0 : 160);
 }
 $$('#libTabs button').forEach(b => b.onclick = () => { $$('#libTabs button').forEach(x => x.setAttribute('aria-selected', x === b)); renderLib(b.dataset.w); });
 
@@ -509,12 +517,12 @@ function renderAll() {
   const cats = ['All', ...new Set(inWorld.map(p => p.cat).filter(Boolean))];
   if (!cats.includes(cat)) blogState.cat = 'All';
   const lab = label && POSTS.flatMap(p => p.labels || []).find(l => l.slug === label);
-  fBox.innerHTML = (lab ? `<button class="pill on-label" aria-pressed="true" data-clear>Label: ${escH(lab.name)} <span aria-hidden="true">×</span></button>` : '') +
-    cats.map(c => `<button class="pill" data-c="${escH(c)}" aria-pressed="${!lab && c === blogState.cat}">${escH(c === 'All' ? (w === 'mc' ? 'All mother and child' : w === 'care' ? 'All advanced care' : 'All topics') : CATL[c] || c)}</button>`).join('');
+  fBox.innerHTML = (lab ? `<button class="pill on-label" aria-pressed="true" data-clear>${T('Label')}: ${escH(T(lab.name))} <span aria-hidden="true">×</span></button>` : '') +
+    cats.map(c => `<button class="pill" data-c="${escH(c)}" aria-pressed="${!lab && c === blogState.cat}">${escH(c === 'All' ? T(w === 'mc' ? 'All mother and child' : w === 'care' ? 'All advanced care' : 'All topics') : T(CATL[c] || c))}</button>`).join('');
   $$('[data-c]', fBox).forEach(b => b.onclick = () => { blogState.cat = b.dataset.c; blogState.label = null; if (location.hash.startsWith('#/topic')) history.replaceState(null, '', '#/blog'); renderAll(); });
   $('[data-clear]', fBox)?.addEventListener('click', () => { blogState.label = null; history.replaceState(null, '', '#/blog'); renderAll(); });
   const list = inWorld.filter(p => lab ? (p.labels || []).some(l => l.slug === label) || p.catSlug === label : blogState.cat === 'All' || p.cat === blogState.cat);
-  ball.innerHTML = list.map(p => card(p, 'ex')).join('') || '<p class="sub">No articles here yet.</p>';
+  ball.innerHTML = list.map(p => card(p, 'ex')).join('') || `<p class="sub">${T('No articles here yet.')}</p>`;
 }
 $$('button', bWorlds).forEach(b => b.onclick = () => { blogState.w = b.dataset.w; blogState.cat = 'All'; renderAll(); });
 
@@ -524,7 +532,7 @@ function renderBlog() {
   $$('.readnext[data-post]').forEach(el => {
     const p = POSTS.find(x => x.slug === el.dataset.post);
     el.hidden = !p; if (!p) return;
-    el.innerHTML = `<a href="#/blog/${p.slug}" class="rn w-${p.world}" data-cursor="Read"><span class="rnimg"><img src="${escH(imgOf(p, 300, 300))}" alt=""></span><span class="rntx"><small><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>From the health library</small><b>${escH(p.title)}</b><em>${escH(catName(p))}, ${p.read} min read</em></span></a>`;
+    el.innerHTML = `<a href="#/blog/${p.slug}" class="rn w-${p.world}" data-cursor="Read"><span class="rnimg"><img src="${escH(imgOf(p, 300, 300))}" alt=""></span><span class="rntx"><small><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>${T('From the health library')}</small><b>${escH(p.title)}</b><em>${escH(catName(p))}, ${F('{n} min read', {n: p.read})}</em></span></a>`;
   });
   renderAll();
   const ix = $('#ixLib');
@@ -534,7 +542,7 @@ function renderBlog() {
 renderBlog();
 
 if (API && PREVIEW !== 'local') {
-  fetch(`${API}/posts?limit=200`).then(r => r.ok ? r.json() : null).then(d => {
+  fetch(`${API}/posts?limit=200${LANG !== 'en' ? `&lang=${LANG}` : ''}`).then(r => r.ok ? r.json() : null).then(d => {
     if (!d?.posts?.length) return;
     POSTS.splice(0, POSTS.length, ...d.posts.map(normalize));
     renderBlog();
@@ -551,9 +559,10 @@ async function renderPost(slug) {
   const req = ++postReq;
   let p = PREVIEW === 'local' && slug === '__preview' ? previewPost() : POSTS.find(x => x.slug === slug);
   if (API && slug !== '__preview' && (!p || !p.body)) {
-    $('#pTitle').textContent = p?.title || ''; $('#pBody').innerHTML = '<p style="opacity:.5">Loading…</p>';
+    $('#pTitle').textContent = p?.title || ''; $('#pBody').innerHTML = `<p style="opacity:.5">${T('Loading…')}</p>`;
     try {
-      const r = await fetch(`${API}/posts/${encodeURIComponent(slug)}${PREVIEW === '1' ? '?preview=1' : ''}`, {credentials: 'same-origin'});
+      const qs = new URLSearchParams({...(PREVIEW === '1' ? {preview: '1'} : {}), ...(LANG !== 'en' ? {lang: LANG} : {})});
+      const r = await fetch(`${API}/posts/${encodeURIComponent(slug)}${qs.toString() ? '?' + qs : ''}`, {credentials: 'same-origin'});
       if (r.ok) { const full = normalize((await r.json()).post); const i = POSTS.findIndex(x => x.slug === slug); if (i >= 0) POSTS[i] = full; p = full; }
     } catch { /* offline: fall through */ }
     if (req !== postReq) return;
@@ -563,26 +572,26 @@ async function renderPost(slug) {
   document.body.classList.toggle('is-preview', !!PREVIEW);
   document.title = p.title + ' | Florem Hospital';
   $('#pTitle').textContent = p.title;
-  $('#pBy').innerHTML = `<span>${escH(catName(p))}</span><span>${fmtDate(p.date)}</span><span>${p.read} min read</span><span>${escH(p.author || 'Florem care team')}</span>${p.reviewer ? `<span>Medically reviewed by ${escH(p.reviewer)}</span>` : ''}`;
+  $('#pBy').innerHTML = `<span>${escH(catName(p))}</span><span>${fmtDate(p.date)}</span><span>${F('{n} min read', {n: p.read})}</span><span>${p.author ? `${T('By')} ${escH(p.author)}${p.authorRole ? `, ${escH(T(p.authorRole))}` : ''}` : escH(T('Florem care team'))}</span>${p.reviewer ? `<span>${T('Medically reviewed by')} ${escH(p.reviewer)}</span>` : ''}${LANG !== 'en' && API && p.translated === false ? `<span class="notr">${T('This article is not yet available in your language.')}</span>` : ''}`;
   $('#pImg').src = imgOf(p, 1600, 686); $('#pImg').alt = p.coverAlt || '';
   const body = $('#pBody'); body.innerHTML = p.body || '';
   const hs = $$('h2', body); hs.forEach((h, i) => h.id = 's' + i);
-  $('#toc').innerHTML = hs.length ? '<b>In this article</b>' + hs.map(h => `<a href="javascript:void 0" data-t="${h.id}">${escH(h.textContent)}</a>`).join('') : '';
+  $('#toc').innerHTML = hs.length ? `<b>${T('In this article')}</b>` + hs.map(h => `<a href="javascript:void 0" data-t="${h.id}">${escH(h.textContent)}</a>`).join('') : '';
   $$('#toc a').forEach(a => a.onclick = () => document.getElementById(a.dataset.t).scrollIntoView({behavior: 'smooth'}));
   tocObs?.disconnect();
   tocObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $$('#toc a').forEach(a => a.classList.toggle('on', a.dataset.t === e.target.id)); }), {rootMargin: '-20% 0px -70% 0px'});
   hs.forEach(h => tocObs.observe(h));
-  const link = API ? `${location.origin}/blog/${p.slug}` : location.href;
-  $('#pTags').innerHTML = (p.labels || []).map(l => `<a class="tagpill" href="#/topic/${escH(l.slug)}">${escH(l.name)}</a>`).join('');
-  $('#pShare').innerHTML = PREVIEW ? '' : `<span>Share this article</span><a class="sharebtn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.title + ' ' + link)}">WhatsApp</a><button class="sharebtn" type="button" data-copy>Copy link</button>`;
-  $('[data-copy]', $('#pShare'))?.addEventListener('click', e => { navigator.clipboard?.writeText(link).then(() => { e.target.textContent = 'Link copied'; setTimeout(() => e.target.textContent = 'Copy link', 1800); }); });
+  const link = API ? `${location.origin}${p.translated ? LP : ''}/blog/${p.slug}` : location.href;
+  $('#pTags').innerHTML = (p.labels || []).map(l => `<a class="tagpill" href="#/topic/${escH(l.slug)}">${escH(T(l.name))}</a>`).join('');
+  $('#pShare').innerHTML = PREVIEW ? '' : `<span>${T('Share this article')}</span><a class="sharebtn" data-ev="share_whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.title + ' ' + link)}">WhatsApp</a><button class="sharebtn" type="button" data-copy>${T('Copy link')}</button>`;
+  $('[data-copy]', $('#pShare'))?.addEventListener('click', e => { navigator.clipboard?.writeText(link).then(() => { e.target.textContent = T('Link copied'); setTimeout(() => e.target.textContent = T('Copy link'), 1800); beacon('e', {n: 'share_copy', p: pagePath()}); }); });
   const tagSet = new Set((p.labels || []).map(l => l.slug));
   const related = POSTS.filter(x => x.slug !== p.slug).map(x => ({x, s: (x.world === p.world ? 2 : 0) + (x.cat === p.cat ? 2 : 0) + (x.labels || []).filter(l => tagSet.has(l.slug)).length}))
     .sort((a, b) => b.s - a.s).slice(0, 3).map(o => o.x);
   $('#relGrid').innerHTML = related.map(x => card(x)).join('');
   if (page === 'post') setWorld(p.world === 'care' ? 'care' : 'lib');
 }
-addEventListener('hashchange', () => { if (!location.hash.startsWith('#/blog/')) document.title = 'Florem Hospital, Amritsar | Mother, newborn and critical care'; });
+addEventListener('hashchange', () => { if (!location.hash.startsWith('#/blog/')) document.title = T('Florem Hospital, Amritsar | Mother, newborn and critical care'); });
 
 /* ---------- FAQ ---------- */
 $('#faqList').innerHTML = FAQ.map(([q, a]) => `<div class="qa"><button aria-expanded="false">${q}</button><div class="a"><div><p>${a}</p></div></div></div>`).join('');
@@ -592,15 +601,15 @@ $$('.qa button').forEach(b => b.onclick = () => { const o = b.parentElement.clas
 const docGrid = $('#docGrid'), fDoc = $('#fDoc');
 const docInitials = n => n.replace(/^Dr\.?\s*/i, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
 function fillDoctorSelect(list) {
-  fDoc.innerHTML = '<option value="">Any available doctor</option>' + list.map(d => `<option value="${d.id ?? ''}">${escH(d.name)}${d.role ? `, ${escH(d.role)}` : ''}</option>`).join('');
+  fDoc.innerHTML = `<option value="">${T('Any available doctor')}</option>` + list.map(d => `<option value="${d.id ?? ''}">${escH(d.name)}${d.role ? `, ${escH(T(d.role))}` : ''}</option>`).join('');
 }
 fillDoctorSelect($$('.doc', docGrid).map(el => ({id: '', name: $('h3', el).textContent, role: $('.role', el)?.textContent || ''})));
 if (API) {
   fetch(`${API}/doctors`).then(r => r.ok ? r.json() : null).then(d => {
     if (!d?.doctors?.length) return;
     docGrid.innerHTML = d.doctors.map(doc => `<article class="doc tilt w-${doc.world}"><div class="ph">${doc.photo ? `<img src="${escH(doc.photo)}" alt="${escH(doc.name)}" loading="lazy">` : `<span class="mono">${escH(docInitials(doc.name))}</span>`}</div>
-      <h3>${escH(doc.name)}</h3><div class="role">${escH(doc.role)}</div>${doc.qualifications ? `<div class="quals">${escH(doc.qualifications)}</div>` : ''}
-      ${doc.bio ? `<p>${escH(doc.bio)}</p>` : ''}${doc.timings ? `<p class="otime">OPD: ${escH(doc.timings)}</p>` : ''}</article>`).join('');
+      <h3>${escH(doc.name)}</h3><div class="role">${escH(T(doc.role))}</div>${doc.qualifications ? `<div class="quals">${escH(doc.qualifications)}</div>` : ''}
+      ${doc.bio ? `<p>${escH(T(doc.bio))}</p>` : ''}${doc.timings ? `<p class="otime">${T('OPD')}: ${escH(T(doc.timings))}</p>` : ''}</article>`).join('');
     docGrid.dataset.n = Math.min(d.doctors.length, 4);
     fillDoctorSelect(d.doctors);
   }).catch(() => { /* keep the built-in doctors */ });
@@ -613,12 +622,13 @@ const form = $('#form'), capBox = $('#captchaBox'), fErr = $('#fErr');
 let capType = null, capToken = null, tsWidget = null;
 function paintChallenge(ch) {
   capToken = ch.token;
-  capBox.innerHTML = `<label for="fCap">Quick check: ${escH(ch.question)}</label><div class="capline"><input id="fCap" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Answer"><button type="button" class="caprf" aria-label="Show a different question">New question</button></div><div class="err">Answer the question so we know you're not a bot.</div>`;
+  const [qa, qb] = (ch.question.match(/\d+/g) || []);
+  capBox.innerHTML = `<label for="fCap">${T('Quick check')}: ${escH(qa ? F('What is {a} + {b}?', {a: qa, b: qb}) : ch.question)}</label><div class="capline"><input id="fCap" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="${T('Answer')}"><button type="button" class="caprf" aria-label="${T('Show a different question')}">${T('New question')}</button></div><div class="err">${T("Answer the question so we know you're not a bot.")}</div>`;
   $('.caprf', capBox).onclick = () => fetch(`${API}/captcha`).then(r => r.json()).then(paintChallenge).catch(() => {});
 }
 function loadTurnstile(siteKey) {
-  capBox.innerHTML = '<div id="tsBox"></div><div class="err">Please complete the security check.</div>';
-  window.floremTs = () => { tsWidget = window.turnstile.render('#tsBox', {sitekey: siteKey, theme: 'light', callback: t => { capToken = t; capBox.classList.remove('bad'); }, 'expired-callback': () => { capToken = null; }}); };
+  capBox.innerHTML = `<div id="tsBox"></div><div class="err">${T('Please complete the security check.')}</div>`;
+  window.floremTs = () => { tsWidget = window.turnstile.render('#tsBox', {sitekey: siteKey, theme: 'light', language: LANG === 'en' ? 'auto' : LANG, callback: t => { capToken = t; capBox.classList.remove('bad'); }, 'expired-callback': () => { capToken = null; }}); };
   const sc = document.createElement('script');
   sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=floremTs'; sc.async = true;
   document.head.appendChild(sc);
@@ -649,16 +659,18 @@ form.addEventListener('submit', async e => {
   const callTime = $('input[name=callTime]:checked', form)?.value || 'any';
   const done = (dup) => {
     const need = $('#fNeed').value.toLowerCase();
-    $('#formBody').innerHTML = `<div class="sent"><svg viewBox="0 0 52 52"><path d="M14 27l8 8 16-17"/></svg><h3>${dup ? 'We already have your request' : 'Request received'}</h3>
-      <p class="perk" style="margin:10px auto 0;max-width:34ch">${dup ? `Our desk will call ${escH(name.split(' ')[0])} on ${digits.slice(0, 5)} ${digits.slice(5)} soon.` : `Our desk will call ${escH(name.split(' ')[0])} on ${digits.slice(0, 5)} ${digits.slice(5)} about ${escH(need)}${callTime !== 'any' ? `, in the ${callTime}` : ''}.`}</p>
-      <p style="font-size:13.5px;color:var(--muted);margin-top:18px">Need help sooner? Call <a href="tel:+917710306161">77103 06161</a>.</p></div>`;
+    const v = {name: escH(name.split(' ')[0]), phone: `${digits.slice(0, 5)} ${digits.slice(5)}`, need: escH(LANG === 'en' ? need : $('#fNeed').selectedOptions[0].text)};
+    $('#formBody').innerHTML = `<div class="sent"><svg viewBox="0 0 52 52"><path d="M14 27l8 8 16-17"/></svg><h3>${dup ? T('We already have your request') : T('Request received')}</h3>
+      <p class="perk" style="margin:10px auto 0;max-width:34ch">${dup ? F('Our desk will call {name} on {phone} soon.', v) : F(callTime === 'any' ? 'Our desk will call {name} on {phone} about {need}.' : `Our desk will call {name} on {phone} about {need}, in the ${callTime}.`, v)}</p>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:18px">${T('Need help sooner? Call')} <a href="tel:+917710306161">77103 06161</a>.</p></div>`;
+    if (!dup) beacon('e', {n: 'form_submit', p: pagePath()});
   };
   if (!API) { done(false); return; }
-  const btn = $('button[type=submit]', form); btn.disabled = true; btn.textContent = 'Sending…';
+  const btn = $('button[type=submit]', form); btn.disabled = true; btn.textContent = T('Sending…');
   try {
     const r = await fetch(`${API}/queries`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({
       name, phone: digits, need: $('#fNeed').value, doctorId: Number(fDoc.value) || null, callTime, message: $('#fMsg').value.trim(), consent: true,
-      website: $('#fWeb').value, source: location.hash || '/',
+      website: $('#fWeb').value, source: `${LANG}:${location.hash || '/'}`,
       ...(capType === 'turnstile' ? {turnstileToken: capToken} : {captchaToken: capToken, captchaAnswer: $('#fCap')?.value.trim()}),
     })});
     const d = await r.json().catch(() => ({}));
@@ -668,11 +680,55 @@ form.addEventListener('submit', async e => {
       capBox.classList.add('bad');
       if (capType === 'turnstile') { capToken = null; window.turnstile?.reset(tsWidget); } else fetch(`${API}/captcha`).then(x => x.json()).then(paintChallenge);
     }
-    fErr.textContent = d.error || 'Something went wrong. Please call 77103 06161.'; fErr.hidden = false;
+    fErr.textContent = LANG === 'en' ? (d.error || 'Something went wrong. Please call 77103 06161.') : T(d.code === 'captcha' ? 'The check did not pass. Please try the new question.' : r.status === 429 ? 'Too many requests. Please call 77103 06161.' : 'Please check the form and try again. For help, call 77103 06161.');
+    fErr.hidden = false;
   } catch {
-    fErr.textContent = 'No connection. Check your internet, or call 77103 06161.'; fErr.hidden = false;
-  } finally { btn.disabled = false; btn.textContent = 'Request a call back'; }
+    fErr.textContent = T('No connection. Check your internet, or call 77103 06161.'); fErr.hidden = false;
+  } finally { btn.disabled = false; btn.textContent = T('Request a call back'); }
 });
+
+/* Privacy page: the side contents list is built once from its headings. */
+function privacyToc() {
+  const box = $('#page-privacy .toc');
+  if (!box || box.childElementCount) return;
+  const hs = $$('#page-privacy .prose h2');
+  hs.forEach((h, i) => { h.id = h.id || `pp-${i + 1}`; });
+  box.innerHTML = `<b>${T('On this page')}</b>` + hs.map(h => `<a href="javascript:void 0" data-t="${h.id}">${escH(h.textContent)}</a>`).join('');
+  box.querySelectorAll('a').forEach(a => a.onclick = () => document.getElementById(a.dataset.t).scrollIntoView({behavior: 'smooth'}));
+  const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) box.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.t === e.target.id)); }), {rootMargin: '-20% 0px -70% 0px'});
+  hs.forEach(h => ob.observe(h));
+}
+
+/* ---------- Analytics: cookieless, see the editor's Insights page ---------- */
+let lastPath = null, firstView = true;
+const pagePath = () => { const h = location.hash.split('?')[0]; return /^#\/(blog|topic|privacy)/.test(h) ? h : '/'; };
+function beacon(k, extra = {}) {
+  if (!API || PREVIEW) return;
+  const body = JSON.stringify({k, w: innerWidth, l: LANG, ...extra});
+  try { if (!(navigator.sendBeacon && navigator.sendBeacon(`${API}/t`, new Blob([body], {type: 'text/plain'})))) fetch(`${API}/t`, {method: 'POST', body, keepalive: true}); } catch { /* never block the page */ }
+}
+function trackView() {
+  const p = pagePath();
+  if (p === lastPath) return; lastPath = p;
+  const utm = new URLSearchParams(location.search).get('utm_source') || '';
+  beacon('v', {p, r: firstView ? document.referrer : '', s: firstView ? utm : ''});
+  firstView = false;
+}
+addEventListener('hashchange', trackView);
+setTimeout(trackView, 0);
+document.addEventListener('click', e => {
+  const a = e.target.closest('a,button'); if (!a) return;
+  const href = a.getAttribute('href') || '';
+  const n = a.dataset.ev || (href.startsWith('tel:') ? 'call_click' : /wa\.me|whatsapp/i.test(href) ? 'whatsapp_click' : /google\.[a-z.]+\/maps|maps\.app|goo\.gl\/maps/.test(href) ? 'directions_click' : null);
+  if (n) beacon('e', {n, p: pagePath()});
+}, true);
+form.addEventListener('focusin', () => { if (!form.dataset.started) { form.dataset.started = 1; beacon('e', {n: 'form_start', p: pagePath()}); } });
+let readSent = '';
+addEventListener('scroll', () => {
+  if (page !== 'post' || !curPost || readSent === curPost.slug) return;
+  const b = $('#pBody').getBoundingClientRect();
+  if (b.height > 300 && b.bottom < innerHeight * 1.05) { readSent = curPost.slug; beacon('e', {n: 'article_read', p: pagePath()}); }
+}, {passive: true});
 
 /* ---------- Reveals, counters, magnetic ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; $$('.reveal', e.target).forEach(h => h.classList.add('in')); io.unobserve(e.target); }), {threshold: .05, rootMargin: '0px 0px -12% 0px'});
@@ -756,7 +812,7 @@ function setWorld(w) {
   const was = document.body.classList.contains('world-care');
   document.body.classList.toggle('world-care', w === 'care');
   $('#dock').dataset.w = w || 'all';
-  const msg = {mc: 'Part one. Mother and child', care: 'Part two. Advanced care'}[w];
+  const msg = {mc: T('Part one. Mother and child'), care: T('Part two. Advanced care')}[w];
   if (msg && page === 'home' && toastReady) { const tt = $('#wtoast'); tt.textContent = msg; tt.dataset.w = w; tt.classList.remove('show'); void tt.offsetWidth; tt.classList.add('show'); }
   $$('#worlds a').forEach(x => x.classList.toggle('on', x.dataset.w === w));
   placeInd();
@@ -834,7 +890,7 @@ function skewLoop() {
 /* chapter index overlay */
 const idx = $('#index'), idxbtn = $('#idxbtn'), ixlist = $('#ixlist'), ixImg = $('#ixImg'), ixLine = $('#ixLine');
 const chImg = c => c.img.startsWith('IMG:') ? (IMG[c.img.slice(4)] || '') : c.img;
-const GROUPS = {'ch-news': ['mc', 'Part one. Mother and child'], 'ch-critical': ['care', 'Part two. Advanced care'], 'ch-people': ['all', 'For every family']};
+const GROUPS = {'ch-news': ['mc', T('Part one. Mother and child')], 'ch-critical': ['care', T('Part two. Advanced care')], 'ch-people': ['all', T('For every family')]};
 CHAPTERS.forEach((c, i) => {
   if (GROUPS[c.id]) { const h = document.createElement('p'); h.className = 'ixgh g-' + GROUPS[c.id][0]; h.innerHTML = `<i></i>${GROUPS[c.id][1]}`; ixlist.appendChild(h); }
   const a = document.createElement('a'); a.href = '#/' + c.id; a.className = 'w-' + c.world;
@@ -907,6 +963,19 @@ addEventListener('load', measure);
 new ResizeObserver(() => measure()).observe($('#page-home'));
 document.fonts?.ready.then(measure);
 measure();
+
+/* Language switch: mark the current language and keep the reader on the same page. Offline copies have no /hi/ or /pa/, so the switch is hidden there. */
+document.querySelectorAll('a[data-lang]').forEach(a => {
+  if (!API) { a.parentElement.hidden = true; return; }
+  if (a.dataset.lang === LANG) a.setAttribute('aria-current', 'true');
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    if (a.dataset.lang === LANG) return;
+    const h = location.hash.split('?')[0];
+    beacon('e', {n: 'lang_switch', p: pagePath()});
+    location.href = a.getAttribute('href') + (h && h !== '#/' ? h : '');
+  });
+});
 
 route();
 })();

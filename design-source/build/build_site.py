@@ -1,9 +1,14 @@
 import re, sys, os, io, base64, json
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import i18n
+# usage: build_site.py <out/index.html> [en|hi|pa] [--site <assets root dir>]
+LANG = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] in ('en', 'hi', 'pa') else 'en'
+SITE = 'https://www.floremhospital.com'
 
-RAW='/home/claude/assets/raw'
-OUT=os.path.dirname(sys.argv[1])
-LOGOS=set(l.strip() for l in open('/home/claude/build/logos.txt'))
+RAW=os.environ.get('FLOREM_RAW','/path/to/original-images')
+OUT=os.path.dirname(sys.argv[1]) if LANG=='en' else os.path.dirname(os.path.dirname(os.path.abspath(sys.argv[1])))
+LOGOS=set(l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'logos.txt')))
 def enc(key):
     fn=[f for f in os.listdir(RAW) if f.startswith(key+'.')][0]
     im=Image.open(os.path.join(RAW,fn)); im.load()
@@ -15,7 +20,7 @@ def enc(key):
     im.thumbnail((mx,mx), Image.LANCZOS)
     if has_a and im.getextrema()[3][0]==255: im=im.convert('RGB')
     os.makedirs(OUT+'/assets/img',exist_ok=True)
-    im.save(f'{OUT}/assets/img/{key}.webp','WEBP',quality=q,method=6)
+    if not os.path.exists(f'{OUT}/assets/img/{key}.webp'): im.save(f'{OUT}/assets/img/{key}.webp','WEBP',quality=q,method=6)
     return f'assets/img/{key}.webp'
 POSTERS={'a94660_0136859077c845debf160ee05166a365','a94660_2f5712a0eb7e4aa8b11bc5bdea3a43bd','a94660_33413afa53664215b020434da31cdf1f','a94660_795ac9d9e5714c68b91b9b3467da4d28'}
 USED=set()
@@ -29,8 +34,19 @@ def embed(t):
     t=re.sub(r'\{\{W:([^:}]+):\d+:\d+\}\}',other,t)
     return t
 
-d='/home/claude/florem/'
+d=i18n.SRC
 t=open(d+'index.tpl.html').read()
+DATA=open(d+'data.js').read()
+MISSING=set()
+if LANG!='en':
+    D=i18n.load(LANG)
+    t=i18n.translate_template(t,D,MISSING)
+    def opt(m):
+        v=m.group(1)
+        if v not in D: MISSING.add(v); return m.group(0)
+        return f'<option value="{v}">{D[v]}</option>'
+    t=re.sub(r'<option value="([^"]+)">\1</option>',opt,t)
+    DATA=i18n.translate_data(DATA,D,MISSING)
 I={
 'book':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7M8 11h5"/></svg>',
 'phone':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
@@ -43,12 +59,29 @@ I={
 t=re.sub(r'\{\{I:(\w+)\}\}',lambda m:I[m.group(1)],t)
 t=embed(t)
 t=re.sub(r'\{\{W:([^:}]+):(\d+):(\d+)\}\}',lambda m:f"https://static.wixstatic.com/media/{m.group(1)}/v1/fill/w_{m.group(2)},h_{m.group(3)},al_c,q_80,enc_auto/{m.group(1)}",t)
-data=open(d+'data.js').read()
+data=DATA
 for m in re.findall(r'(?:a94660|b9d91b)_[0-9a-f]{32}(?=~mv2)',data): USED.add(m)
 IMGJS='const IMG='+json.dumps({k:enc(k) for k in sorted(USED)})+';\n'
 t=t.replace('<script>/*DATA*/</script>','<script>'+IMGJS+'document.querySelectorAll("img[data-k]").forEach(i=>{const s=IMG[i.dataset.k];if(s)i.src=s;});</script>\n<script>/*DATA*/</script>')
 print('images',len(USED))
-t=t.replace('/*CSS*/',open(d+'styles.css').read()).replace('/*DATA*/',open(d+'data.js').read()).replace('/*APP*/',open(d+'app.js').read())
+t=t.replace('/*CSS*/',open(d+'styles.css').read()).replace('/*DATA*/',DATA).replace('/*APP*/',open(d+'app.js').read())
 t=t.replace('data:image/png;base64,/*LOGO64*/','assets/img/florem-logo.png')
+LOC={'en':'en_IN','hi':'hi_IN','pa':'pa_IN'}[LANG]
+URL=SITE+('/' if LANG=='en' else f'/{LANG}/')
+t=t.replace('<html lang="en">',f'<html lang="{LANG}">',1)
+t=t.replace(f'<link rel="canonical" href="{SITE}/">',f'<link rel="canonical" href="{URL}">',1)
+t=t.replace(f'<meta property="og:url" content="{SITE}/">',f'<meta property="og:url" content="{URL}">',1)
+t=t.replace('<meta property="og:locale" content="en_IN">',f'<meta property="og:locale" content="{LOC}">',1)
+HREF=''.join(f'<link rel="alternate" hreflang="{h}" href="{SITE}{p}">' for h,p in (('en','/'),('hi','/hi/'),('pa','/pa/'),('x-default','/')))
+t=t.replace('<link rel="canonical"',HREF+'\n<link rel="canonical"',1)
+if LANG!='en':
+    fam={'hi':'Noto+Sans+Devanagari:wght@400..700&family=Noto+Serif+Devanagari:wght@400..600','pa':'Noto+Sans+Gurmukhi:wght@400..700&family=Noto+Serif+Gurmukhi:wght@400..600'}[LANG]
+    t=t.replace('&display=swap" rel="stylesheet">',f'&family={fam}&display=swap" rel="stylesheet">',1)
+    t=t.replace('<script>const IMG=','<script>const I18N='+json.dumps(i18n.runtime_dict(D),ensure_ascii=False)+';\nconst IMG=',1)
+    t=re.sub(r'(["(\'])assets/', r'\1/assets/', t)
+    junk={'en','mc','care','any','captcha'}
+    real=sorted(k for k in MISSING if k not in junk and re.search('[A-Za-z]{2,}',k))
+    print('missing translations:',len(real))
+    for k in real[:40]: print('  -',k[:90])
 assert '{{' not in t, re.findall(r'\{\{[^}]+\}\}',t)
 open(sys.argv[1],'w').write(t); print(len(t)//1024,'KB')

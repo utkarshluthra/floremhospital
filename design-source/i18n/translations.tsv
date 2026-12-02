@@ -1,0 +1,778 @@
+# English<TAB>Hindi<TAB>Punjabi. Edit here, then run: python3 build_json.py
+Florem Hospital, Amritsar | Multi-speciality, mother and child, critical care	फ्लोरम हॉस्पिटल, अमृतसर | मल्टी-स्पेशलिटी, माँ और बच्चा, क्रिटिकल केयर	ਫਲੋਰਮ ਹਸਪਤਾਲ, ਅੰਮ੍ਰਿਤਸਰ | ਮਲਟੀ-ਸਪੈਸ਼ਲਿਟੀ, ਮਾਂ ਅਤੇ ਬੱਚਾ, ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ
+<span class="wdot"></span>Mother and child	<span class="wdot"></span>माँ और बच्चा	<span class="wdot"></span>ਮਾਂ ਅਤੇ ਬੱਚਾ
+<span class="wdot"></span>Advanced care	<span class="wdot"></span>एडवांस्ड केयर	<span class="wdot"></span>ਐਡਵਾਂਸਡ ਕੇਅਰ
+{{I:book}}Health library	{{I:book}}हेल्थ लाइब्रेरी	{{I:book}}ਹੈਲਥ ਲਾਇਬ੍ਰੇਰੀ
+Prologue	शुरुआत	ਸ਼ੁਰੂਆਤ
+Book a visit	मिलने का समय लें	ਮਿਲਣ ਦਾ ਸਮਾਂ ਲਓ
+Chapters	अध्याय	ਅਧਿਆਇ
+{{I:book}} From the health library	{{I:book}} हेल्थ लाइब्रेरी से	{{I:book}} ਹੈਲਥ ਲਾਇਬ੍ਰੇਰੀ ਤੋਂ
+Browse all articles	सभी लेख देखें	ਸਾਰੇ ਲੇਖ ਵੇਖੋ
+Questions	सवाल-जवाब	ਸਵਾਲ-ਜਵਾਬ
+Emergency, 77103 06161	इमरजेंसी, 77103 06161	ਐਮਰਜੈਂਸੀ, 77103 06161
+Book	बुक करें	ਬੁੱਕ ਕਰੋ
+Every	हर	ਹਰ
+heartbeat.	धड़कन	ਧੜਕਨ
+Watched.	पर नज़र।	ਉੱਤੇ ਨਜ਼ਰ।
+Newborns in intensive care, mothers in labour, adults after surgery and anyone living with pain. Our specialists and bedside monitors catch small changes early, every hour of the day.	इंटेंसिव केयर में नवजात, प्रसव में माँएँ, सर्जरी के बाद वयस्क और दर्द से जूझ रहा हर व्यक्ति। हमारे विशेषज्ञ और बेडसाइड मॉनिटर दिन-रात हर घंटे छोटे से छोटे बदलाव को जल्दी पकड़ लेते हैं।	ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਵਿੱਚ ਨਵਜੰਮੇ, ਜਣੇਪੇ ਵਿੱਚ ਮਾਵਾਂ, ਸਰਜਰੀ ਤੋਂ ਬਾਅਦ ਵੱਡੇ ਅਤੇ ਦਰਦ ਨਾਲ ਜੂਝ ਰਿਹਾ ਹਰ ਕੋਈ। ਸਾਡੇ ਮਾਹਿਰ ਅਤੇ ਬੈੱਡਸਾਈਡ ਮੌਨੀਟਰ ਦਿਨ-ਰਾਤ ਹਰ ਘੰਟੇ ਛੋਟੀ ਤੋਂ ਛੋਟੀ ਤਬਦੀਲੀ ਨੂੰ ਛੇਤੀ ਫੜ ਲੈਂਦੇ ਹਨ।
+Tell us what's going on	बताइए क्या हो रहा है	ਦੱਸੋ ਕੀ ਹੋ ਰਿਹਾ ਹੈ
+<i class="dot"></i>Emergency, 24×7	<i class="dot"></i>इमरजेंसी, 24×7	<i class="dot"></i>ਐਮਰਜੈਂਸੀ, 24×7
+<i class="led"></i>Emergency open now	<i class="led"></i>इमरजेंसी अभी खुली है	<i class="led"></i>ਐਮਰਜੈਂਸੀ ਹੁਣ ਖੁੱਲ੍ਹੀ ਹੈ
+Clinics open till 5 pm	ओपीडी शाम 5 बजे तक खुली है	ਓਪੀਡੀ ਸ਼ਾਮ 5 ਵਜੇ ਤੱਕ ਖੁੱਲ੍ਹੀ ਹੈ
+Level 2B NICU	लेवल 2B NICU	ਲੈਵਲ 2B NICU
+A newborn	एक नवजात शिशु	ਇੱਕ ਨਵਜੰਮਿਆ ਬੱਚਾ
+bpm	धड़कन/मिनट	ਧੜਕਨ/ਮਿੰਟ
+Hear it	सुनिए	ਸੁਣੋ
+See their care	उनकी देखभाल देखें	ਉਹਨਾਂ ਦੀ ਦੇਖਭਾਲ ਵੇਖੋ
+Point at a heartbeat to see whose it is. Press and hold to call the team.	किसी धड़कन पर कर्सर ले जाएँ और देखें कि वह किसकी है। टीम को कॉल करने के लिए दबाकर रखें।	ਕਿਸੇ ਧੜਕਨ 'ਤੇ ਕਰਸਰ ਲਿਜਾਓ ਅਤੇ ਵੇਖੋ ਕਿ ਉਹ ਕਿਸਦੀ ਹੈ। ਟੀਮ ਨੂੰ ਕਾਲ ਕਰਨ ਲਈ ਦਬਾ ਕੇ ਰੱਖੋ।
+<strong>NABH accredited</strong>National hospital standards	<strong>NABH मान्यता प्राप्त</strong>राष्ट्रीय अस्पताल मानक	<strong>NABH ਮਾਨਤਾ ਪ੍ਰਾਪਤ</strong>ਰਾਸ਼ਟਰੀ ਹਸਪਤਾਲ ਮਿਆਰ
+<strong>NNF recognised</strong>Newborn care unit	<strong>NNF मान्यता प्राप्त</strong>नवजात देखभाल यूनिट	<strong>NNF ਮਾਨਤਾ ਪ੍ਰਾਪਤ</strong>ਨਵਜੰਮੇ ਬੱਚਿਆਂ ਦੀ ਦੇਖਭਾਲ ਯੂਨਿਟ
+<strong><span class="stars">★★★★★</span> 4.5 on Google</strong>From 800+ family reviews	<strong><span class="stars">★★★★★</span> Google पर 4.5</strong>800+ परिवारों की समीक्षाएँ	<strong><span class="stars">★★★★★</span> Google 'ਤੇ 4.5</strong>800+ ਪਰਿਵਾਰਾਂ ਦੀਆਂ ਸਮੀਖਿਆਵਾਂ
+<strong>CGHS, ECHS, ESIC, CAPF</strong>and 23 more for cashless care	<strong>CGHS, ECHS, ESIC, CAPF</strong>और 23 अन्य, कैशलेस इलाज के लिए	<strong>CGHS, ECHS, ESIC, CAPF</strong>ਅਤੇ 23 ਹੋਰ, ਕੈਸ਼ਲੈੱਸ ਇਲਾਜ ਲਈ
+Mothers	माँएँ	ਮਾਵਾਂ
+Newborns	नवजात	ਨਵਜੰਮੇ
+Critical care	क्रिटिकल केयर	ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ
+Pain medicine	दर्द का इलाज	ਦਰਦ ਦਾ ਇਲਾਜ
+Children	बच्चे	ਬੱਚੇ
+Neurology	न्यूरोलॉजी	ਨਿਊਰੋਲੋਜੀ
+Kidney care	किडनी केयर	ਕਿਡਨੀ ਕੇਅਰ
+Every hour	हर घंटे	ਹਰ ਘੰਟੇ
+<i></i>Part one	<i></i>पहला भाग	<i></i>ਪਹਿਲਾ ਭਾਗ
+Mother<br>and child.	माँ<br>और बच्चा।	ਮਾਂ<br>ਅਤੇ ਬੱਚਾ।
+Where Florem began, and what Amritsar still knows us best for: pregnancy care, safe births, and a Level 2B NICU for babies who need extra help.	जहाँ से फ्लोरम की शुरुआत हुई, और जिसके लिए अमृतसर आज भी हमें सबसे ज़्यादा जानता है: गर्भावस्था की देखभाल, सुरक्षित प्रसव, और उन शिशुओं के लिए लेवल 2B NICU जिन्हें थोड़ी ज़्यादा मदद चाहिए।	ਜਿੱਥੋਂ ਫਲੋਰਮ ਦੀ ਸ਼ੁਰੂਆਤ ਹੋਈ, ਅਤੇ ਜਿਸ ਲਈ ਅੰਮ੍ਰਿਤਸਰ ਅੱਜ ਵੀ ਸਾਨੂੰ ਸਭ ਤੋਂ ਵੱਧ ਜਾਣਦਾ ਹੈ: ਗਰਭ ਦੀ ਦੇਖਭਾਲ, ਸੁਰੱਖਿਅਤ ਜਣੇਪਾ, ਅਤੇ ਉਹਨਾਂ ਬੱਚਿਆਂ ਲਈ ਲੈਵਲ 2B NICU ਜਿਨ੍ਹਾਂ ਨੂੰ ਥੋੜ੍ਹੀ ਵੱਧ ਮਦਦ ਚਾਹੀਦੀ ਹੈ।
+Pregnancy	गर्भावस्था	ਗਰਭ ਅਵਸਥਾ
+Delivery	प्रसव	ਜਣੇਪਾ
+Newborn intensive care	नवजात इंटेंसिव केयर	ਨਵਜੰਮਿਆਂ ਦੀ ਇੰਟੈਂਸਿਵ ਕੇਅਰ
+Paediatrics	बाल रोग	ਬੱਚਿਆਂ ਦੇ ਰੋਗ
+Gynaecology	स्त्री रोग	ਇਸਤਰੀ ਰੋਗ
+Chapter one. The news	पहला अध्याय। खुशखबरी	ਪਹਿਲਾ ਅਧਿਆਇ। ਖੁਸ਼ਖ਼ਬਰੀ
+It starts with two pink lines, a call home, and a hundred questions. We answer them one week at a time.	शुरुआत होती है दो गुलाबी लकीरों, घर पर एक फ़ोन और सौ सवालों से। हम हर हफ़्ते, एक-एक करके उनका जवाब देते हैं।	ਸ਼ੁਰੂਆਤ ਹੁੰਦੀ ਹੈ ਦੋ ਗੁਲਾਬੀ ਲਕੀਰਾਂ, ਘਰ ਇੱਕ ਫ਼ੋਨ ਅਤੇ ਸੌ ਸਵਾਲਾਂ ਨਾਲ। ਅਸੀਂ ਹਰ ਹਫ਼ਤੇ, ਇੱਕ-ਇੱਕ ਕਰਕੇ ਉਹਨਾਂ ਦਾ ਜਵਾਬ ਦਿੰਦੇ ਹਾਂ।
+Your pregnancy, week by week.	आपकी गर्भावस्था, हफ़्ते दर हफ़्ते।	ਤੁਹਾਡੀ ਗਰਭ ਅਵਸਥਾ, ਹਫ਼ਤੇ-ਦਰ-ਹਫ਼ਤੇ।
+Slide to your week. See what's happening, which tests are due, and what to watch for. We plan your visits around the same timeline.	अपने हफ़्ते तक स्लाइड करें। देखें क्या हो रहा है, कौन-से टेस्ट होने हैं और किन बातों का ध्यान रखना है। हम आपकी विज़िट इसी समय-सारणी के हिसाब से तय करते हैं।	ਆਪਣੇ ਹਫ਼ਤੇ ਤੱਕ ਸਲਾਈਡ ਕਰੋ। ਵੇਖੋ ਕੀ ਹੋ ਰਿਹਾ ਹੈ, ਕਿਹੜੇ ਟੈਸਟ ਹੋਣੇ ਹਨ ਅਤੇ ਕਿਹੜੀਆਂ ਗੱਲਾਂ ਦਾ ਧਿਆਨ ਰੱਖਣਾ ਹੈ। ਅਸੀਂ ਤੁਹਾਡੀਆਂ ਵਿਜ਼ਿਟਾਂ ਇਸੇ ਸਮਾਂ-ਸਾਰਣੀ ਮੁਤਾਬਕ ਤੈਅ ਕਰਦੇ ਹਾਂ।
+Scans in the same building as your doctor	स्कैन उसी बिल्डिंग में, जहाँ आपके डॉक्टर हैं	ਸਕੈਨ ਉਸੇ ਬਿਲਡਿੰਗ ਵਿੱਚ, ਜਿੱਥੇ ਤੁਹਾਡੇ ਡਾਕਟਰ ਹਨ
+Consultations with time for every question	परामर्श में हर सवाल के लिए समय	ਸਲਾਹ-ਮਸ਼ਵਰੇ ਵਿੱਚ ਹਰ ਸਵਾਲ ਲਈ ਸਮਾਂ
+weeks	हफ़्ते	ਹਫ਼ਤੇ
+Pregnancy week	गर्भावस्था का हफ़्ता	ਗਰਭ ਦਾ ਹਫ਼ਤਾ
+First trimester	पहली तिमाही	ਪਹਿਲੀ ਤਿਮਾਹੀ
+Second	दूसरी	ਦੂਜੀ
+Third	तीसरी	ਤੀਜੀ
+<b>Get this on WhatsApp.</b> Florem's pregnancy companion sends a short note each week, reminds you before every scan, and connects you to our team in Hindi, Punjabi or English.	<b>यह WhatsApp पर पाएँ।</b> फ्लोरम का प्रेगनेंसी साथी हर हफ़्ते एक छोटा संदेश भेजता है, हर स्कैन से पहले याद दिलाता है, और आपको हिन्दी, पंजाबी या अंग्रेज़ी में हमारी टीम से जोड़ता है।	<b>ਇਹ WhatsApp 'ਤੇ ਪਾਓ।</b> ਫਲੋਰਮ ਦਾ ਪ੍ਰੈਗਨੈਂਸੀ ਸਾਥੀ ਹਰ ਹਫ਼ਤੇ ਇੱਕ ਛੋਟਾ ਸੁਨੇਹਾ ਭੇਜਦਾ ਹੈ, ਹਰ ਸਕੈਨ ਤੋਂ ਪਹਿਲਾਂ ਯਾਦ ਕਰਵਾਉਂਦਾ ਹੈ, ਅਤੇ ਤੁਹਾਨੂੰ ਹਿੰਦੀ, ਪੰਜਾਬੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਸਾਡੀ ਟੀਮ ਨਾਲ ਜੋੜਦਾ ਹੈ।
+Join the companion	साथी से जुड़ें	ਸਾਥੀ ਨਾਲ ਜੁੜੋ
+Chapter two. The day	दूसरा अध्याय। वह दिन	ਦੂਜਾ ਅਧਿਆਇ। ਉਹ ਦਿਨ
+Then one night, it begins. Everything you need is already in the building.	फिर एक रात, शुरुआत होती है। जो कुछ भी चाहिए, वह पहले से इसी बिल्डिंग में है।	ਫਿਰ ਇੱਕ ਰਾਤ, ਸ਼ੁਰੂਆਤ ਹੁੰਦੀ ਹੈ। ਜੋ ਕੁਝ ਵੀ ਚਾਹੀਦਾ ਹੈ, ਉਹ ਪਹਿਲਾਂ ਤੋਂ ਇਸੇ ਬਿਲਡਿੰਗ ਵਿੱਚ ਹੈ।
+The night it begins.	वह रात जब शुरुआत होती है।	ਉਹ ਰਾਤ ਜਦੋਂ ਸ਼ੁਰੂਆਤ ਹੁੰਦੀ ਹੈ।
+From the first call to the first cry, here is how a Florem birth unfolds. Keep scrolling.	पहली कॉल से पहली किलकारी तक, फ्लोरम में जन्म ऐसे होता है। नीचे स्क्रॉल करते रहें।	ਪਹਿਲੀ ਕਾਲ ਤੋਂ ਪਹਿਲੀ ਕਿਲਕਾਰੀ ਤੱਕ, ਫਲੋਰਮ ਵਿੱਚ ਜਨਮ ਇੰਝ ਹੁੰਦਾ ਹੈ। ਹੇਠਾਂ ਸਕ੍ਰੋਲ ਕਰਦੇ ਰਹੋ।
+First	सबसे पहले	ਸਭ ਤੋਂ ਪਹਿਲਾਂ
+Call when it starts.	शुरू होते ही कॉल करें।	ਸ਼ੁਰੂ ਹੁੰਦੇ ਹੀ ਕਾਲ ਕਰੋ।
+One call to 77103 06161 and the labour room knows you're coming. Your file, scans and blood group are already on screen when you walk in.	77103 06161 पर एक कॉल, और लेबर रूम को पता चल जाता है कि आप आ रही हैं। आपके पहुँचते ही आपकी फ़ाइल, स्कैन और ब्लड ग्रुप स्क्रीन पर होते हैं।	77103 06161 'ਤੇ ਇੱਕ ਕਾਲ, ਅਤੇ ਲੇਬਰ ਰੂਮ ਨੂੰ ਪਤਾ ਲੱਗ ਜਾਂਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਆ ਰਹੇ ਹੋ। ਤੁਹਾਡੇ ਪਹੁੰਚਦੇ ਹੀ ਤੁਹਾਡੀ ਫ਼ਾਈਲ, ਸਕੈਨ ਅਤੇ ਬਲੱਡ ਗਰੁੱਪ ਸਕ੍ਰੀਨ 'ਤੇ ਹੁੰਦੇ ਹਨ।
+Then	फिर	ਫਿਰ
+Your birth, your way.	आपका प्रसव, आपकी पसंद से।	ਤੁਹਾਡਾ ਜਣੇਪਾ, ਤੁਹਾਡੀ ਮਰਜ਼ੀ ਨਾਲ।
+Normal, painless or caesarean. Our own anaesthesia and critical care specialists are on site, so pain relief and safety never wait for someone to arrive.	नॉर्मल, दर्द-रहित या सिज़ेरियन। हमारे अपने एनेस्थीसिया और क्रिटिकल केयर विशेषज्ञ यहीं मौजूद रहते हैं, इसलिए दर्द से राहत और सुरक्षा के लिए किसी के आने का इंतज़ार नहीं करना पड़ता।	ਨਾਰਮਲ, ਦਰਦ-ਰਹਿਤ ਜਾਂ ਸਿਜ਼ੇਰੀਅਨ। ਸਾਡੇ ਆਪਣੇ ਅਨੈਸਥੀਸੀਆ ਅਤੇ ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ ਮਾਹਿਰ ਇੱਥੇ ਹੀ ਮੌਜੂਦ ਰਹਿੰਦੇ ਹਨ, ਇਸ ਲਈ ਦਰਦ ਤੋਂ ਰਾਹਤ ਅਤੇ ਸੁਰੱਖਿਆ ਲਈ ਕਿਸੇ ਦੇ ਆਉਣ ਦੀ ਉਡੀਕ ਨਹੀਂ ਕਰਨੀ ਪੈਂਦੀ।
+The moment	वह पल	ਉਹ ਪਲ
+A specialist at the first cry.	पहली किलकारी पर विशेषज्ञ साथ।	ਪਹਿਲੀ ਕਿਲਕਾਰੀ 'ਤੇ ਮਾਹਿਰ ਨਾਲ।
+For early or high-risk births, our neonatal team is in the room before your baby arrives, ready from the very first breath.	समय से पहले या हाई-रिस्क जन्म में, हमारी नवजात टीम आपके शिशु के आने से पहले ही कमरे में होती है, पहली साँस से तैयार।	ਸਮੇਂ ਤੋਂ ਪਹਿਲਾਂ ਜਾਂ ਹਾਈ-ਰਿਸਕ ਜਨਮ ਵਿੱਚ, ਸਾਡੀ ਨਵਜੰਮਿਆਂ ਦੀ ਟੀਮ ਤੁਹਾਡੇ ਬੱਚੇ ਦੇ ਆਉਣ ਤੋਂ ਪਹਿਲਾਂ ਹੀ ਕਮਰੇ ਵਿੱਚ ਹੁੰਦੀ ਹੈ, ਪਹਿਲੇ ਸਾਹ ਤੋਂ ਤਿਆਰ।
+If needed	अगर ज़रूरत हो	ਜੇ ਲੋੜ ਪਵੇ
+More help is next door.	और मदद बगल वाले कमरे में।	ਹੋਰ ਮਦਦ ਨਾਲ ਵਾਲੇ ਕਮਰੇ ਵਿੱਚ।
+Our Level 2B newborn intensive care unit is on the same floor. No ambulance, no transfer, no separation across the city.	हमारा लेवल 2B नवजात इंटेंसिव केयर यूनिट उसी मंज़िल पर है। न एम्बुलेंस, न ट्रांसफ़र, न शहर के दूसरे छोर पर माँ-बच्चे की जुदाई।	ਸਾਡਾ ਲੈਵਲ 2B ਨਵਜੰਮਿਆਂ ਦਾ ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਯੂਨਿਟ ਉਸੇ ਮੰਜ਼ਿਲ 'ਤੇ ਹੈ। ਨਾ ਐਂਬੂਲੈਂਸ, ਨਾ ਟ੍ਰਾਂਸਫ਼ਰ, ਨਾ ਸ਼ਹਿਰ ਦੇ ਦੂਜੇ ਸਿਰੇ 'ਤੇ ਮਾਂ-ਬੱਚੇ ਦਾ ਵਿਛੋੜਾ।
+See the NICU	NICU देखें	NICU ਵੇਖੋ
+Chapter three. The first hours	तीसरा अध्याय। पहले कुछ घंटे	ਤੀਜਾ ਅਧਿਆਇ। ਪਹਿਲੇ ਕੁਝ ਘੰਟੇ
+Some babies arrive early, small, or in a hurry. Not one of them is ever out of sight.	कुछ शिशु जल्दी, छोटे या जल्दबाज़ी में आते हैं। उनमें से कोई भी कभी नज़र से ओझल नहीं होता।	ਕੁਝ ਬੱਚੇ ਛੇਤੀ, ਛੋਟੇ ਜਾਂ ਕਾਹਲੀ ਵਿੱਚ ਆਉਂਦੇ ਹਨ। ਉਹਨਾਂ ਵਿੱਚੋਂ ਕੋਈ ਵੀ ਕਦੇ ਨਜ਼ਰ ਤੋਂ ਓਹਲੇ ਨਹੀਂ ਹੁੰਦਾ।
+Every small heartbeat, watched.	हर नन्ही धड़कन पर नज़र।	ਹਰ ਨਿੱਕੀ ਧੜਕਨ 'ਤੇ ਨਜ਼ਰ।
+Our Level 2B newborn intensive care unit is built for babies who arrive early, small or unwell. Breathing, oxygen, heart rate and temperature are tracked continuously, and our neonatologist sees the trend, not just the moment.	हमारा लेवल 2B नवजात इंटेंसिव केयर यूनिट उन शिशुओं के लिए बना है जो जल्दी, छोटे या बीमार पैदा होते हैं। साँस, ऑक्सीजन, धड़कन और तापमान लगातार देखे जाते हैं, और हमारे नियोनेटोलॉजिस्ट सिर्फ़ एक पल नहीं, पूरा रुझान देखते हैं।	ਸਾਡਾ ਲੈਵਲ 2B ਨਵਜੰਮਿਆਂ ਦਾ ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਯੂਨਿਟ ਉਹਨਾਂ ਬੱਚਿਆਂ ਲਈ ਬਣਿਆ ਹੈ ਜੋ ਛੇਤੀ, ਛੋਟੇ ਜਾਂ ਬਿਮਾਰ ਪੈਦਾ ਹੁੰਦੇ ਹਨ। ਸਾਹ, ਆਕਸੀਜਨ, ਧੜਕਨ ਅਤੇ ਤਾਪਮਾਨ ਲਗਾਤਾਰ ਵੇਖੇ ਜਾਂਦੇ ਹਨ, ਅਤੇ ਸਾਡੇ ਨਿਓਨੇਟੋਲੋਜਿਸਟ ਸਿਰਫ਼ ਇੱਕ ਪਲ ਨਹੀਂ, ਪੂਰਾ ਰੁਝਾਨ ਵੇਖਦੇ ਹਨ।
+Bedside echocardiography	बेडसाइड इकोकार्डियोग्राफ़ी	ਬੈੱਡਸਾਈਡ ਈਕੋਕਾਰਡੀਓਗ੍ਰਾਫ਼ੀ
+Cranial Doppler	क्रेनियल डॉप्लर	ਕ੍ਰੇਨੀਅਲ ਡੌਪਲਰ
+Chest ultrasound	छाती का अल्ट्रासाउंड	ਛਾਤੀ ਦਾ ਅਲਟ੍ਰਾਸਾਊਂਡ
+Therapeutic cooling for birth asphyxia	जन्म के समय ऑक्सीजन की कमी के लिए थेराप्यूटिक कूलिंग	ਜਨਮ ਸਮੇਂ ਆਕਸੀਜਨ ਦੀ ਕਮੀ ਲਈ ਥੈਰਾਪਿਊਟਿਕ ਕੂਲਿੰਗ
+EEG	EEG	EEG
+BERA hearing test	BERA सुनने की जाँच	BERA ਸੁਣਨ ਦੀ ਜਾਂਚ
+OAE newborn hearing screen	OAE नवजात सुनने की स्क्रीनिंग	OAE ਨਵਜੰਮਿਆਂ ਦੀ ਸੁਣਨ ਦੀ ਸਕ੍ਰੀਨਿੰਗ
+NICU level, with neonatal<br>care on the same floor	NICU लेवल, नवजात<br>देखभाल उसी मंज़िल पर	NICU ਲੈਵਲ, ਨਵਜੰਮਿਆਂ ਦੀ<br>ਦੇਖਭਾਲ ਉਸੇ ਮੰਜ਼ਿਲ 'ਤੇ
+Neonatal and paediatric<br>cover, on site	नवजात और बाल रोग<br>विशेषज्ञ, यहीं मौजूद	ਨਵਜੰਮੇ ਅਤੇ ਬੱਚਿਆਂ ਦੇ<br>ਮਾਹਿਰ, ਇੱਥੇ ਹੀ ਮੌਜੂਦ
+Bed 3, NICU	बेड 3, NICU	ਬੈੱਡ 3, NICU
+Heart rate	धड़कन	ਧੜਕਨ
+Oxygen, SpO₂	ऑक्सीजन, SpO₂	ਆਕਸੀਜਨ, SpO₂
+Breaths / min	साँसें / मिनट	ਸਾਹ / ਮਿੰਟ
+Temperature	तापमान	ਤਾਪਮਾਨ
+Illustration for this page. Real monitors alert the nursing station the moment any reading drifts.	यह इस पेज के लिए एक चित्र है। असली मॉनिटर कोई भी रीडिंग बदलते ही नर्सिंग स्टेशन को अलर्ट कर देते हैं।	ਇਹ ਇਸ ਪੰਨੇ ਲਈ ਇੱਕ ਚਿੱਤਰ ਹੈ। ਅਸਲੀ ਮੌਨੀਟਰ ਕੋਈ ਵੀ ਰੀਡਿੰਗ ਬਦਲਦੇ ਹੀ ਨਰਸਿੰਗ ਸਟੇਸ਼ਨ ਨੂੰ ਅਲਰਟ ਕਰ ਦਿੰਦੇ ਹਨ।
+Incubator care, Level 2B NICU	इनक्यूबेटर देखभाल, लेवल 2B NICU	ਇਨਕਿਊਬੇਟਰ ਦੇਖਭਾਲ, ਲੈਵਲ 2B NICU
+Every cot in view of the nursing station	हर पालना नर्सिंग स्टेशन की नज़र में	ਹਰ ਪੰਘੂੜਾ ਨਰਸਿੰਗ ਸਟੇਸ਼ਨ ਦੀ ਨਜ਼ਰ ਵਿੱਚ
+Ventilation and monitoring, round the clock	वेंटिलेशन और मॉनिटरिंग, चौबीसों घंटे	ਵੈਂਟੀਲੇਸ਼ਨ ਅਤੇ ਮੌਨੀਟਰਿੰਗ, ਚੌਵੀ ਘੰਟੇ
+<i></i>Part two	<i></i>दूसरा भाग	<i></i>ਦੂਜਾ ਭਾਗ
+Advanced<br>care.	एडवांस्ड<br>केयर।	ਐਡਵਾਂਸਡ<br>ਕੇਅਰ।
+Families begin at Florem, and they come back when things get serious. Intensive care, keyhole surgery, kidney care and pain medicine, all under the same roof.	परिवार फ्लोरम से जुड़ते हैं, और जब बात गंभीर हो तो लौटकर यहीं आते हैं। इंटेंसिव केयर, की-होल सर्जरी, किडनी केयर और दर्द का इलाज, सब एक ही छत के नीचे।	ਪਰਿਵਾਰ ਫਲੋਰਮ ਨਾਲ ਜੁੜਦੇ ਹਨ, ਅਤੇ ਜਦੋਂ ਗੱਲ ਗੰਭੀਰ ਹੋਵੇ ਤਾਂ ਮੁੜ ਇੱਥੇ ਹੀ ਆਉਂਦੇ ਹਨ। ਇੰਟੈਂਸਿਵ ਕੇਅਰ, ਕੀ-ਹੋਲ ਸਰਜਰੀ, ਕਿਡਨੀ ਕੇਅਰ ਅਤੇ ਦਰਦ ਦਾ ਇਲਾਜ, ਸਭ ਇੱਕੋ ਛੱਤ ਹੇਠ।
+Keyhole surgery	की-होल सर्जरी	ਕੀ-ਹੋਲ ਸਰਜਰੀ
+Kidney care and urology	किडनी केयर और यूरोलॉजी	ਕਿਡਨੀ ਕੇਅਰ ਅਤੇ ਯੂਰੋਲੋਜੀ
+Chapter four. The long nights	चौथा अध्याय। लंबी रातें	ਚੌਥਾ ਅਧਿਆਇ। ਲੰਮੀਆਂ ਰਾਤਾਂ
+A fall on the stairs. A fever that won't break. A surgery that runs late. Our intensive care team is awake for every one of them.	सीढ़ियों से गिरना। बुखार जो उतर ही नहीं रहा। देर तक चलती सर्जरी। हमारी इंटेंसिव केयर टीम हर बार जागती है।	ਪੌੜੀਆਂ ਤੋਂ ਡਿੱਗਣਾ। ਬੁਖ਼ਾਰ ਜੋ ਉਤਰ ਹੀ ਨਹੀਂ ਰਿਹਾ। ਦੇਰ ਤੱਕ ਚੱਲਦੀ ਸਰਜਰੀ। ਸਾਡੀ ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਟੀਮ ਹਰ ਵਾਰ ਜਾਗਦੀ ਹੈ।
+Intensive care, without the transfer.	इंटेंसिव केयर, बिना ट्रांसफ़र के।	ਇੰਟੈਂਸਿਵ ਕੇਅਰ, ਬਿਨਾਂ ਟ੍ਰਾਂਸਫ਼ਰ ਦੇ।
+When things turn serious, families shouldn't have to race across the city. Florem's critical care unit, operating theatres and anaesthesia team are in the same building as the emergency room.	जब हालत गंभीर हो, तो परिवारों को शहर भर में भागना नहीं चाहिए। फ्लोरम का क्रिटिकल केयर यूनिट, ऑपरेशन थिएटर और एनेस्थीसिया टीम इमरजेंसी रूम वाली बिल्डिंग में ही हैं।	ਜਦੋਂ ਹਾਲਤ ਗੰਭੀਰ ਹੋਵੇ, ਤਾਂ ਪਰਿਵਾਰਾਂ ਨੂੰ ਸ਼ਹਿਰ ਭਰ ਵਿੱਚ ਭੱਜਣਾ ਨਹੀਂ ਚਾਹੀਦਾ। ਫਲੋਰਮ ਦਾ ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ ਯੂਨਿਟ, ਓਪਰੇਸ਼ਨ ਥੀਏਟਰ ਅਤੇ ਅਨੈਸਥੀਸੀਆ ਟੀਮ ਐਮਰਜੈਂਸੀ ਰੂਮ ਵਾਲੀ ਬਿਲਡਿੰਗ ਵਿੱਚ ਹੀ ਹਨ।
+Intensive care unit	इंटेंसिव केयर यूनिट	ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਯੂਨਿਟ
+Heart, breathing and oxygen watched continuously, with nurses at every bedside.	धड़कन, साँस और ऑक्सीजन पर लगातार नज़र, हर बिस्तर के पास नर्स।	ਧੜਕਨ, ਸਾਹ ਅਤੇ ਆਕਸੀਜਨ 'ਤੇ ਲਗਾਤਾਰ ਨਜ਼ਰ, ਹਰ ਬਿਸਤਰੇ ਕੋਲ ਨਰਸ।
+Ventilator support	वेंटिलेटर सपोर्ट	ਵੈਂਟੀਲੇਟਰ ਸਪੋਰਟ
+For adults, children and newborns who need help to breathe.	उन वयस्कों, बच्चों और नवजातों के लिए जिन्हें साँस लेने में मदद चाहिए।	ਉਹਨਾਂ ਵੱਡਿਆਂ, ਬੱਚਿਆਂ ਅਤੇ ਨਵਜੰਮਿਆਂ ਲਈ ਜਿਨ੍ਹਾਂ ਨੂੰ ਸਾਹ ਲੈਣ ਵਿੱਚ ਮਦਦ ਚਾਹੀਦੀ ਹੈ।
+Emergency and trauma	इमरजेंसी और ट्रॉमा	ਐਮਰਜੈਂਸੀ ਅਤੇ ਟ੍ਰੌਮਾ
+Open 24×7, with the ICU a few steps away.	24×7 खुला, ICU बस कुछ कदम दूर।	24×7 ਖੁੱਲ੍ਹਾ, ICU ਬਸ ਕੁਝ ਕਦਮ ਦੂਰ।
+Surgery and recovery	सर्जरी और रिकवरी	ਸਰਜਰੀ ਅਤੇ ਰਿਕਵਰੀ
+Our own anaesthesia specialists in every operation, and close watching afterwards.	हर ऑपरेशन में हमारे अपने एनेस्थीसिया विशेषज्ञ, और बाद में पूरी निगरानी।	ਹਰ ਓਪਰੇਸ਼ਨ ਵਿੱਚ ਸਾਡੇ ਆਪਣੇ ਅਨੈਸਥੀਸੀਆ ਮਾਹਿਰ, ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਪੂਰੀ ਨਿਗਰਾਨੀ।
+Brain, kidney and gut	दिमाग़, किडनी और पेट	ਦਿਮਾਗ਼, ਕਿਡਨੀ ਅਤੇ ਪੇਟ
+Neurology, nephrology and gastroenterology working alongside the ICU team.	न्यूरोलॉजी, नेफ़्रोलॉजी और गैस्ट्रोएंटेरोलॉजी, ICU टीम के साथ मिलकर।	ਨਿਊਰੋਲੋਜੀ, ਨੈਫ਼ਰੋਲੋਜੀ ਅਤੇ ਗੈਸਟ੍ਰੋਐਂਟਰੋਲੋਜੀ, ICU ਟੀਮ ਨਾਲ ਮਿਲ ਕੇ।
+Emergency and<br>critical care	इमरजेंसी और<br>क्रिटिकल केयर	ਐਮਰਜੈਂਸੀ ਅਤੇ<br>ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ
+ICU	ICU	ICU
+With ventilator<br>support	वेंटिलेटर<br>सपोर्ट के साथ	ਵੈਂਟੀਲੇਟਰ<br>ਸਪੋਰਟ ਨਾਲ
+MD	MD	MD
+Anaesthesiologist<br>led critical care	एनेस्थीसियोलॉजिस्ट के<br>नेतृत्व में क्रिटिकल केयर	ਅਨੈਸਥੀਸੀਓਲੋਜਿਸਟ ਦੀ<br>ਅਗਵਾਈ ਵਿੱਚ ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ
+Operating theatre	ऑपरेशन थिएटर	ਓਪਰੇਸ਼ਨ ਥੀਏਟਰ
+Intensive care	इंटेंसिव केयर	ਇੰਟੈਂਸਿਵ ਕੇਅਰ
+Every bed monitored	हर बिस्तर पर मॉनिटर	ਹਰ ਬਿਸਤਰੇ 'ਤੇ ਮੌਨੀਟਰ
+Chapter five. Smaller cuts	पाँचवाँ अध्याय। छोटे चीरे	ਪੰਜਵਾਂ ਅਧਿਆਇ। ਛੋਟੇ ਚੀਰੇ
+The best scar is the one you can barely find. Wherever it's safe, our surgeons operate through openings smaller than a fingertip.	सबसे अच्छा निशान वही है जो मुश्किल से दिखे। जहाँ भी सुरक्षित हो, हमारे सर्जन उँगली के सिरे से भी छोटे छेदों से ऑपरेशन करते हैं।	ਸਭ ਤੋਂ ਵਧੀਆ ਨਿਸ਼ਾਨ ਉਹੀ ਹੈ ਜੋ ਮੁਸ਼ਕਲ ਨਾਲ ਦਿਸੇ। ਜਿੱਥੇ ਵੀ ਸੁਰੱਖਿਅਤ ਹੋਵੇ, ਸਾਡੇ ਸਰਜਨ ਉਂਗਲ ਦੇ ਸਿਰੇ ਤੋਂ ਵੀ ਛੋਟੇ ਛੇਕਾਂ ਰਾਹੀਂ ਓਪਰੇਸ਼ਨ ਕਰਦੇ ਹਨ।
+Keyhole surgery, explained.	की-होल सर्जरी, आसान शब्दों में।	ਕੀ-ਹੋਲ ਸਰਜਰੀ, ਸੌਖੇ ਸ਼ਬਦਾਂ ਵਿੱਚ।
+In laparoscopic surgery, the surgeon works through a few small openings with a thin camera and fine instruments, instead of one long cut.	लेप्रोस्कोपिक सर्जरी में सर्जन एक लंबे चीरे की जगह कुछ छोटे छेदों से, एक पतले कैमरे और बारीक औज़ारों से काम करते हैं।	ਲੈਪਰੋਸਕੋਪਿਕ ਸਰਜਰੀ ਵਿੱਚ ਸਰਜਨ ਇੱਕ ਲੰਮੇ ਚੀਰੇ ਦੀ ਥਾਂ ਕੁਝ ਛੋਟੇ ਛੇਕਾਂ ਰਾਹੀਂ, ਇੱਕ ਪਤਲੇ ਕੈਮਰੇ ਅਤੇ ਬਾਰੀਕ ਔਜ਼ਾਰਾਂ ਨਾਲ ਕੰਮ ਕਰਦੇ ਹਨ।
+Open surgery	ओपन सर्जरी	ਓਪਨ ਸਰਜਰੀ
+The cut	चीरा	ਚੀਰਾ
+Two to four cuts, each about 1 cm	दो से चार चीरे, हर एक लगभग 1 सेमी	ਦੋ ਤੋਂ ਚਾਰ ਚੀਰੇ, ਹਰ ਇੱਕ ਲਗਭਗ 1 ਸੈਂਟੀਮੀਟਰ
+Pain afterwards	बाद में दर्द	ਬਾਅਦ ਵਿੱਚ ਦਰਦ
+Usually less	आम तौर पर कम	ਆਮ ਤੌਰ 'ਤੇ ਘੱਟ
+Time in hospital	अस्पताल में समय	ਹਸਪਤਾਲ ਵਿੱਚ ਸਮਾਂ
+Often shorter	अक्सर कम	ਅਕਸਰ ਘੱਟ
+Back to daily life	रोज़मर्रा की ज़िंदगी में वापसी	ਰੋਜ਼ਾਨਾ ਜ਼ਿੰਦਗੀ ਵਿੱਚ ਵਾਪਸੀ
+Usually sooner	आम तौर पर जल्दी	ਆਮ ਤੌਰ 'ਤੇ ਛੇਤੀ
+The scar	निशान	ਨਿਸ਼ਾਨ
+Small marks that fade	छोटे निशान जो धीरे-धीरे मिट जाते हैं	ਛੋਟੇ ਨਿਸ਼ਾਨ ਜੋ ਹੌਲੀ-ਹੌਲੀ ਮਿਟ ਜਾਂਦੇ ਹਨ
+Not every operation can be done this way. Your surgeon will tell you what's safest for you.	हर ऑपरेशन इस तरह नहीं हो सकता। आपके सर्जन बताएँगे कि आपके लिए क्या सबसे सुरक्षित है।	ਹਰ ਓਪਰੇਸ਼ਨ ਇਸ ਤਰ੍ਹਾਂ ਨਹੀਂ ਹੋ ਸਕਦਾ। ਤੁਹਾਡੇ ਸਰਜਨ ਦੱਸਣਗੇ ਕਿ ਤੁਹਾਡੇ ਲਈ ਕੀ ਸਭ ਤੋਂ ਸੁਰੱਖਿਅਤ ਹੈ।
+Gynaecological laparoscopy	स्त्री रोग लेप्रोस्कोपी	ਇਸਤਰੀ ਰੋਗ ਲੈਪਰੋਸਕੋਪੀ
+Kidney and bladder stones	किडनी और मूत्राशय की पथरी	ਕਿਡਨੀ ਅਤੇ ਮਸਾਨੇ ਦੀ ਪੱਥਰੀ
+Other abdominal procedures, where suitable	पेट की अन्य प्रक्रियाएँ, जहाँ उपयुक्त हो	ਪੇਟ ਦੀਆਂ ਹੋਰ ਪ੍ਰਕਿਰਿਆਵਾਂ, ਜਿੱਥੇ ਢੁਕਵਾਂ ਹੋਵੇ
+Florem operating theatre, with our own anaesthesia team	फ्लोरम ऑपरेशन थिएटर, हमारी अपनी एनेस्थीसिया टीम के साथ	ਫਲੋਰਮ ਓਪਰੇਸ਼ਨ ਥੀਏਟਰ, ਸਾਡੀ ਆਪਣੀ ਅਨੈਸਥੀਸੀਆ ਟੀਮ ਨਾਲ
+Chapter six. Kidney care	छठा अध्याय। किडनी केयर	ਛੇਵਾਂ ਅਧਿਆਇ। ਕਿਡਨੀ ਕੇਅਰ
+People who have had a kidney stone often call it the worst pain of their life. It shouldn't have to wait until morning.	जिन्हें किडनी की पथरी हुई है, वे अक्सर इसे ज़िंदगी का सबसे बुरा दर्द बताते हैं। इसके लिए सुबह तक इंतज़ार नहीं करना चाहिए।	ਜਿਨ੍ਹਾਂ ਨੂੰ ਕਿਡਨੀ ਦੀ ਪੱਥਰੀ ਹੋਈ ਹੈ, ਉਹ ਅਕਸਰ ਇਸ ਨੂੰ ਜ਼ਿੰਦਗੀ ਦਾ ਸਭ ਤੋਂ ਬੁਰਾ ਦਰਦ ਦੱਸਦੇ ਹਨ। ਇਸ ਲਈ ਸਵੇਰ ਤੱਕ ਉਡੀਕ ਨਹੀਂ ਕਰਨੀ ਚਾਹੀਦੀ।
+Tap the kidneys, ureters or bladder.	किडनी, यूरेटर या मूत्राशय पर टैप करें।	ਕਿਡਨੀ, ਯੂਰੇਟਰ ਜਾਂ ਮਸਾਨੇ 'ਤੇ ਟੈਪ ਕਰੋ।
+Kidneys, stones and the urinary tract.	किडनी, पथरी और पेशाब की नली।	ਕਿਡਨੀ, ਪੱਥਰੀ ਅਤੇ ਪਿਸ਼ਾਬ ਦੀ ਨਾਲੀ।
+Our nephrology and urology team looks after the whole system, from kidney function and infections to stones in the kidney or bladder.	हमारी नेफ़्रोलॉजी और यूरोलॉजी टीम पूरे सिस्टम की देखभाल करती है, किडनी के काम और इन्फ़ेक्शन से लेकर किडनी या मूत्राशय की पथरी तक।	ਸਾਡੀ ਨੈਫ਼ਰੋਲੋਜੀ ਅਤੇ ਯੂਰੋਲੋਜੀ ਟੀਮ ਪੂਰੇ ਸਿਸਟਮ ਦੀ ਦੇਖਭਾਲ ਕਰਦੀ ਹੈ, ਕਿਡਨੀ ਦੇ ਕੰਮ ਅਤੇ ਇਨਫ਼ੈਕਸ਼ਨ ਤੋਂ ਲੈ ਕੇ ਕਿਡਨੀ ਜਾਂ ਮਸਾਨੇ ਦੀ ਪੱਥਰੀ ਤੱਕ।
+Come in the same day if you have	उसी दिन आइए अगर आपको	ਉਸੇ ਦਿਨ ਆਓ ਜੇ ਤੁਹਾਨੂੰ
+Severe pain in your side or back that comes in waves	बगल या कमर में तेज़ दर्द हो जो लहरों में आए	ਵੱਖੀ ਜਾਂ ਕਮਰ ਵਿੱਚ ਤੇਜ਼ ਦਰਦ ਹੋਵੇ ਜੋ ਲਹਿਰਾਂ ਵਾਂਗ ਆਵੇ
+Pain with fever or shivering	दर्द के साथ बुखार या कँपकँपी	ਦਰਦ ਦੇ ਨਾਲ ਬੁਖ਼ਾਰ ਜਾਂ ਕੰਬਣੀ
+Blood in your urine	पेशाब में खून	ਪਿਸ਼ਾਬ ਵਿੱਚ ਖ਼ੂਨ
+Little or no urine	बहुत कम या बिल्कुल पेशाब न आना	ਬਹੁਤ ਘੱਟ ਜਾਂ ਬਿਲਕੁਲ ਪਿਸ਼ਾਬ ਨਾ ਆਉਣਾ
+Vomiting that won't stop with the pain	दर्द के साथ उल्टी जो रुक न रही हो	ਦਰਦ ਦੇ ਨਾਲ ਉਲਟੀ ਜੋ ਰੁਕ ਨਾ ਰਹੀ ਹੋਵੇ
+Book a kidney consultation	किडनी परामर्श बुक करें	ਕਿਡਨੀ ਸਲਾਹ ਬੁੱਕ ਕਰੋ
+Chapter seven. Living without pain	सातवाँ अध्याय। दर्द के बिना जीना	ਸੱਤਵਾਂ ਅਧਿਆਇ। ਦਰਦ ਤੋਂ ਬਿਨਾਂ ਜੀਣਾ
+Pain that lasts for weeks wears down everything else: sleep, work, patience. We look for the cause, not just the next tablet.	हफ़्तों तक रहने वाला दर्द सब कुछ थका देता है: नींद, काम, धैर्य। हम अगली गोली नहीं, उसकी असली वजह ढूँढते हैं।	ਹਫ਼ਤਿਆਂ ਤੱਕ ਰਹਿਣ ਵਾਲਾ ਦਰਦ ਸਭ ਕੁਝ ਥਕਾ ਦਿੰਦਾ ਹੈ: ਨੀਂਦ, ਕੰਮ, ਸਬਰ। ਅਸੀਂ ਅਗਲੀ ਗੋਲੀ ਨਹੀਂ, ਉਸਦੀ ਅਸਲ ਵਜ੍ਹਾ ਲੱਭਦੇ ਹਾਂ।
+Show us where it hurts.	हमें दिखाइए कहाँ दर्द है।	ਸਾਨੂੰ ਵਿਖਾਓ ਕਿੱਥੇ ਦਰਦ ਹੈ।
+Tap the part of the body that's troubling you. Our pain medicine team, led by an anaesthesiologist trained in pain management, will tell you how they can help.	शरीर के उस हिस्से पर टैप करें जो परेशान कर रहा है। दर्द प्रबंधन में प्रशिक्षित एनेस्थीसियोलॉजिस्ट के नेतृत्व वाली हमारी पेन मेडिसिन टीम बताएगी कि वह कैसे मदद कर सकती है।	ਸਰੀਰ ਦੇ ਉਸ ਹਿੱਸੇ 'ਤੇ ਟੈਪ ਕਰੋ ਜੋ ਤੰਗ ਕਰ ਰਿਹਾ ਹੈ। ਦਰਦ ਪ੍ਰਬੰਧਨ ਵਿੱਚ ਸਿਖਲਾਈ ਪ੍ਰਾਪਤ ਅਨੈਸਥੀਸੀਓਲੋਜਿਸਟ ਦੀ ਅਗਵਾਈ ਵਾਲੀ ਸਾਡੀ ਪੇਨ ਮੈਡੀਸਨ ਟੀਮ ਦੱਸੇਗੀ ਕਿ ਉਹ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦੀ ਹੈ।
+Neck	गर्दन	ਗਰਦਨ
+Shoulder	कंधा	ਮੋਢਾ
+Lower back	कमर का निचला हिस्सा	ਲੱਕ ਦਾ ਹੇਠਲਾ ਹਿੱਸਾ
+Hip	कूल्हा	ਚੂਲਾ
+Knee	घुटना	ਗੋਡਾ
+Tingling or burning	झनझनाहट या जलन	ਝਰਨਾਹਟ ਜਾਂ ਜਲਨ
+After surgery	सर्जरी के बाद	ਸਰਜਰੀ ਤੋਂ ਬਾਅਦ
+Labour pain	प्रसव का दर्द	ਜਣੇਪੇ ਦਾ ਦਰਦ
+Choose a spot on the body to see how our pain team can help.	शरीर पर कोई जगह चुनें और देखें कि हमारी पेन टीम कैसे मदद कर सकती है।	ਸਰੀਰ 'ਤੇ ਕੋਈ ਥਾਂ ਚੁਣੋ ਅਤੇ ਵੇਖੋ ਕਿ ਸਾਡੀ ਪੇਨ ਟੀਮ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦੀ ਹੈ।
+<b>Led by Dr. Gurpreet Singh Josan</b>, MD Anaesthesiology, Florem's co-founder, with over a decade in intensive care and pain management.	<b>नेतृत्व: Dr. Gurpreet Singh Josan</b>, MD एनेस्थीसियोलॉजी, फ्लोरम के सह-संस्थापक, इंटेंसिव केयर और दर्द प्रबंधन में दस साल से ज़्यादा का अनुभव।	<b>ਅਗਵਾਈ: Dr. Gurpreet Singh Josan</b>, MD ਅਨੈਸਥੀਸੀਓਲੋਜੀ, ਫਲੋਰਮ ਦੇ ਸਹਿ-ਸੰਸਥਾਪਕ, ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਅਤੇ ਦਰਦ ਪ੍ਰਬੰਧਨ ਵਿੱਚ ਦਸ ਸਾਲ ਤੋਂ ਵੱਧ ਦਾ ਤਜਰਬਾ।
+Book a pain consultation	दर्द का परामर्श बुक करें	ਦਰਦ ਲਈ ਸਲਾਹ ਬੁੱਕ ਕਰੋ
+Chapter eight. The people	आठवाँ अध्याय। लोग	ਅੱਠਵਾਂ ਅਧਿਆਇ। ਲੋਕ
+Behind every monitor is a person who already knows your name, your history, and your baby.	हर मॉनिटर के पीछे एक इंसान है जो आपका नाम, आपकी हिस्ट्री और आपके शिशु को पहले से जानता है।	ਹਰ ਮੌਨੀਟਰ ਪਿੱਛੇ ਇੱਕ ਇਨਸਾਨ ਹੈ ਜੋ ਤੁਹਾਡਾ ਨਾਂ, ਤੁਹਾਡੀ ਹਿਸਟਰੀ ਅਤੇ ਤੁਹਾਡੇ ਬੱਚੇ ਨੂੰ ਪਹਿਲਾਂ ਤੋਂ ਜਾਣਦਾ ਹੈ।
+The people who will know your name.	वे लोग जो आपका नाम याद रखेंगे।	ਉਹ ਲੋਕ ਜੋ ਤੁਹਾਡਾ ਨਾਂ ਯਾਦ ਰੱਖਣਗੇ।
+Florem was founded by two doctors, an anaesthesia and critical care specialist and a neonatologist, who wanted mothers and babies in Amritsar to have intensive care close at hand.	फ्लोरम की स्थापना दो डॉक्टरों ने की, एक एनेस्थीसिया और क्रिटिकल केयर विशेषज्ञ और एक नियोनेटोलॉजिस्ट, जो चाहते थे कि अमृतसर की माँओं और शिशुओं को इंटेंसिव केयर पास ही मिले।	ਫਲੋਰਮ ਦੀ ਸਥਾਪਨਾ ਦੋ ਡਾਕਟਰਾਂ ਨੇ ਕੀਤੀ, ਇੱਕ ਅਨੈਸਥੀਸੀਆ ਅਤੇ ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ ਮਾਹਿਰ ਅਤੇ ਇੱਕ ਨਿਓਨੇਟੋਲੋਜਿਸਟ, ਜੋ ਚਾਹੁੰਦੇ ਸਨ ਕਿ ਅੰਮ੍ਰਿਤਸਰ ਦੀਆਂ ਮਾਵਾਂ ਅਤੇ ਬੱਚਿਆਂ ਨੂੰ ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਨੇੜੇ ਹੀ ਮਿਲੇ।
+Dr. Ritu Singh Josan	Dr. Ritu Singh Josan	Dr. Ritu Singh Josan
+Paediatrician and Neonatologist	शिशु रोग और नवजात विशेषज्ञ	ਬੱਚਿਆਂ ਦੇ ਰੋਗਾਂ ਅਤੇ ਨਵਜੰਮਿਆਂ ਦੇ ਮਾਹਿਰ
+Co-founder. Over a decade caring for newborns, including premature and very low birth weight babies.	सह-संस्थापक। दस साल से ज़्यादा से नवजातों की देखभाल, जिनमें समय से पहले जन्मे और बहुत कम वज़न वाले शिशु भी शामिल हैं।	ਸਹਿ-ਸੰਸਥਾਪਕ। ਦਸ ਸਾਲ ਤੋਂ ਵੱਧ ਤੋਂ ਨਵਜੰਮਿਆਂ ਦੀ ਦੇਖਭਾਲ, ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਸਮੇਂ ਤੋਂ ਪਹਿਲਾਂ ਜੰਮੇ ਅਤੇ ਬਹੁਤ ਘੱਟ ਭਾਰ ਵਾਲੇ ਬੱਚੇ ਵੀ ਸ਼ਾਮਲ ਹਨ।
+Dr. Gurpreet Singh Josan	Dr. Gurpreet Singh Josan	Dr. Gurpreet Singh Josan
+Critical Care and Pain Medicine	क्रिटिकल केयर और पेन मेडिसिन	ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ ਅਤੇ ਪੇਨ ਮੈਡੀਸਨ
+Co-founder and Managing Director. MD Anaesthesiology, with over a decade in intensive care and pain management.	सह-संस्थापक और मैनेजिंग डायरेक्टर। MD एनेस्थीसियोलॉजी, इंटेंसिव केयर और दर्द प्रबंधन में दस साल से ज़्यादा का अनुभव।	ਸਹਿ-ਸੰਸਥਾਪਕ ਅਤੇ ਮੈਨੇਜਿੰਗ ਡਾਇਰੈਕਟਰ। MD ਅਨੈਸਥੀਸੀਓਲੋਜੀ, ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਅਤੇ ਦਰਦ ਪ੍ਰਬੰਧਨ ਵਿੱਚ ਦਸ ਸਾਲ ਤੋਂ ਵੱਧ ਦਾ ਤਜਰਬਾ।
+SS	SS	SS
+Dr. Swarnima Singh	Dr. Swarnima Singh	Dr. Swarnima Singh
+Obstetrics and Gynaecology	प्रसूति और स्त्री रोग	ਪ੍ਰਸੂਤੀ ਅਤੇ ਇਸਤਰੀ ਰੋਗ
+Pregnancy care, high-risk pregnancies, deliveries and women's health.	गर्भावस्था की देखभाल, हाई-रिस्क प्रेगनेंसी, प्रसव और महिलाओं का स्वास्थ्य।	ਗਰਭ ਦੀ ਦੇਖਭਾਲ, ਹਾਈ-ਰਿਸਕ ਪ੍ਰੈਗਨੈਂਸੀ, ਜਣੇਪਾ ਅਤੇ ਔਰਤਾਂ ਦੀ ਸਿਹਤ।
+RS	RS	RS
+Dr. Roopsi Saluja	Dr. Roopsi Saluja	Dr. Roopsi Saluja
+Antenatal care, laparoscopic gynaecology and fertility consultations.	प्रसव-पूर्व देखभाल, लेप्रोस्कोपिक स्त्री रोग सर्जरी और फ़र्टिलिटी परामर्श।	ਜਣੇਪੇ ਤੋਂ ਪਹਿਲਾਂ ਦੀ ਦੇਖਭਾਲ, ਲੈਪਰੋਸਕੋਪਿਕ ਇਸਤਰੀ ਰੋਗ ਸਰਜਰੀ ਅਤੇ ਫ਼ਰਟਿਲਿਟੀ ਸਲਾਹ।
+Built for the hours that matter most.	उन घंटों के लिए बना, जो सबसे ज़्यादा मायने रखते हैं।	ਉਹਨਾਂ ਘੰਟਿਆਂ ਲਈ ਬਣਿਆ, ਜੋ ਸਭ ਤੋਂ ਵੱਧ ਮਾਇਨੇ ਰੱਖਦੇ ਹਨ।
+Births, fevers at 3 am, a baby who arrived too soon. Florem on Majitha Road is a multi-speciality hospital designed around those moments, with comfortable rooms, a modern pharmacy and lab on site, and a team that treats you like family.	जन्म, रात 3 बजे का बुखार, समय से पहले आया शिशु। मजीठा रोड पर फ्लोरम एक मल्टी-स्पेशलिटी अस्पताल है जो इन्हीं पलों को ध्यान में रखकर बना है, आरामदायक कमरों, अपनी आधुनिक फ़ार्मेसी और लैब, और एक ऐसी टीम के साथ जो आपको परिवार जैसा मानती है।	ਜਨਮ, ਰਾਤ 3 ਵਜੇ ਦਾ ਬੁਖ਼ਾਰ, ਸਮੇਂ ਤੋਂ ਪਹਿਲਾਂ ਆਇਆ ਬੱਚਾ। ਮਜੀਠਾ ਰੋਡ 'ਤੇ ਫਲੋਰਮ ਇੱਕ ਮਲਟੀ-ਸਪੈਸ਼ਲਿਟੀ ਹਸਪਤਾਲ ਹੈ ਜੋ ਇਹਨਾਂ ਪਲਾਂ ਨੂੰ ਧਿਆਨ ਵਿੱਚ ਰੱਖ ਕੇ ਬਣਿਆ ਹੈ, ਆਰਾਮਦਾਇਕ ਕਮਰਿਆਂ, ਆਪਣੀ ਆਧੁਨਿਕ ਫ਼ਾਰਮੇਸੀ ਅਤੇ ਲੈਬ, ਅਤੇ ਇੱਕ ਅਜਿਹੀ ਟੀਮ ਨਾਲ ਜੋ ਤੁਹਾਨੂੰ ਪਰਿਵਾਰ ਵਾਂਗ ਸਮਝਦੀ ਹੈ।
+Compassion	करुणा	ਹਮਦਰਦੀ
+Excellence	उत्कृष्टता	ਉੱਤਮਤਾ
+Teamwork	टीमवर्क	ਟੀਮਵਰਕ
+Innovation	नवाचार	ਨਵੀਨਤਾ
+Integrity	ईमानदारी	ਇਮਾਨਦਾਰੀ
+Reception, open around the clock	रिसेप्शन, चौबीसों घंटे खुला	ਰਿਸੈਪਸ਼ਨ, ਚੌਵੀ ਘੰਟੇ ਖੁੱਲ੍ਹਾ
+Waiting area	प्रतीक्षा क्षेत्र	ਉਡੀਕ ਖੇਤਰ
+Ultrasound on site	अल्ट्रासाउंड यहीं पर	ਅਲਟ੍ਰਾਸਾਊਂਡ ਇੱਥੇ ਹੀ
+Unhurried consultations	बिना जल्दबाज़ी के परामर्श	ਬਿਨਾਂ ਕਾਹਲੀ ਦੇ ਸਲਾਹ-ਮਸ਼ਵਰਾ
+In-house pharmacy	अपनी फ़ार्मेसी	ਆਪਣੀ ਫ਼ਾਰਮੇਸੀ
+Patient ward	मरीज़ वार्ड	ਮਰੀਜ਼ ਵਾਰਡ
+Ventilator and monitoring	वेंटिलेटर और मॉनिटरिंग	ਵੈਂਟੀਲੇਟਰ ਅਤੇ ਮੌਨੀਟਰਿੰਗ
+Front desk	फ़्रंट डेस्क	ਫ਼੍ਰੰਟ ਡੈਸਕ
+Majitha Road, Amritsar	मजीठा रोड, अमृतसर	ਮਜੀਠਾ ਰੋਡ, ਅੰਮ੍ਰਿਤਸਰ
+Chapter nine. Any hour	नौवाँ अध्याय। किसी भी घड़ी	ਨੌਵਾਂ ਅਧਿਆਇ। ਕਿਸੇ ਵੀ ਵੇਲੇ
+A fever at 3 am. A fall on the stairs. Worry keeps no office hours, so neither do we.	रात 3 बजे बुखार। सीढ़ियों से गिरना। चिंता का कोई तय समय नहीं होता, इसलिए हमारा भी नहीं।	ਰਾਤ 3 ਵਜੇ ਬੁਖ਼ਾਰ। ਪੌੜੀਆਂ ਤੋਂ ਡਿੱਗਣਾ। ਫ਼ਿਕਰ ਦਾ ਕੋਈ ਤੈਅ ਸਮਾਂ ਨਹੀਂ ਹੁੰਦਾ, ਇਸ ਲਈ ਸਾਡਾ ਵੀ ਨਹੀਂ।
+Not sure where to go? Start here.	समझ नहीं आ रहा कहाँ जाएँ? यहाँ से शुरू करें।	ਸਮਝ ਨਹੀਂ ਆ ਰਿਹਾ ਕਿੱਥੇ ਜਾਈਏ? ਇੱਥੋਂ ਸ਼ੁਰੂ ਕਰੋ।
+Tap who needs care and what's happening. We'll point you to the right team, tell you how soon to come, and what to bring.	चुनिए किसे देखभाल चाहिए और क्या हो रहा है। हम सही टीम, कितनी जल्दी आना है और क्या साथ लाना है, यह सब बताएँगे।	ਚੁਣੋ ਕਿਸ ਨੂੰ ਦੇਖਭਾਲ ਚਾਹੀਦੀ ਹੈ ਅਤੇ ਕੀ ਹੋ ਰਿਹਾ ਹੈ। ਅਸੀਂ ਸਹੀ ਟੀਮ, ਕਿੰਨੀ ਛੇਤੀ ਆਉਣਾ ਹੈ ਅਤੇ ਨਾਲ ਕੀ ਲਿਆਉਣਾ ਹੈ, ਇਹ ਸਭ ਦੱਸਾਂਗੇ।
+Who needs care?	किसे देखभाल चाहिए?	ਕਿਸ ਨੂੰ ਦੇਖਭਾਲ ਚਾਹੀਦੀ ਹੈ?
+What's happening?	क्या हो रहा है?	ਕੀ ਹੋ ਰਿਹਾ ਹੈ?
+Choose who needs care first.	पहले चुनिए कि किसे देखभाल चाहिए।	ਪਹਿਲਾਂ ਚੁਣੋ ਕਿ ਕਿਸ ਨੂੰ ਦੇਖਭਾਲ ਚਾਹੀਦੀ ਹੈ।
+<span class="pill flag" style="padding:0;box-shadow:none;background:none;pointer-events:none"></span>Red dot means don't wait. Come in or call.	<span class="pill flag" style="padding:0;box-shadow:none;background:none;pointer-events:none"></span>लाल बिंदु का मतलब है इंतज़ार न करें। अभी आएँ या कॉल करें।	<span class="pill flag" style="padding:0;box-shadow:none;background:none;pointer-events:none"></span>ਲਾਲ ਬਿੰਦੂ ਦਾ ਮਤਲਬ ਹੈ ਉਡੀਕ ਨਾ ਕਰੋ। ਹੁਣੇ ਆਓ ਜਾਂ ਕਾਲ ਕਰੋ।
+Your answer appears here. It takes about ten seconds.	आपका जवाब यहाँ दिखेगा। इसमें लगभग दस सेकंड लगते हैं।	ਤੁਹਾਡਾ ਜਵਾਬ ਇੱਥੇ ਦਿਸੇਗਾ। ਇਸ ਵਿੱਚ ਲਗਭਗ ਦਸ ਸਕਿੰਟ ਲੱਗਦੇ ਹਨ।
+Chapter ten. The whole family	दसवाँ अध्याय। पूरा परिवार	ਦਸਵਾਂ ਅਧਿਆਇ। ਪੂਰਾ ਪਰਿਵਾਰ
+Mothers and babies brought us here. Their families, and their parents, keep us growing.	माँएँ और शिशु हमें यहाँ लाए। उनके परिवार और उनके माता-पिता हमें आगे बढ़ा रहे हैं।	ਮਾਵਾਂ ਅਤੇ ਬੱਚੇ ਸਾਨੂੰ ਇੱਥੇ ਲਿਆਏ। ਉਹਨਾਂ ਦੇ ਪਰਿਵਾਰ ਅਤੇ ਉਹਨਾਂ ਦੇ ਮਾਪੇ ਸਾਨੂੰ ਅੱਗੇ ਵਧਾ ਰਹੇ ਹਨ।
+Twelve specialities under one roof.	एक छत के नीचे बारह विशेषज्ञताएँ।	ਇੱਕ ਛੱਤ ਹੇਠ ਬਾਰਾਂ ਮਾਹਿਰਤਾਵਾਂ।
+Known across Amritsar for mother and child care, and growing into a full multi-speciality hospital with critical care, pain medicine and more.	पूरे अमृतसर में माँ और बच्चे की देखभाल के लिए जाना जाता है, और अब क्रिटिकल केयर, दर्द के इलाज और बहुत कुछ के साथ एक पूरा मल्टी-स्पेशलिटी अस्पताल बन रहा है।	ਪੂਰੇ ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਮਾਂ ਅਤੇ ਬੱਚੇ ਦੀ ਦੇਖਭਾਲ ਲਈ ਜਾਣਿਆ ਜਾਂਦਾ ਹੈ, ਅਤੇ ਹੁਣ ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ, ਦਰਦ ਦੇ ਇਲਾਜ ਅਤੇ ਹੋਰ ਬਹੁਤ ਕੁਝ ਨਾਲ ਇੱਕ ਪੂਰਾ ਮਲਟੀ-ਸਪੈਸ਼ਲਿਟੀ ਹਸਪਤਾਲ ਬਣ ਰਿਹਾ ਹੈ।
+Mother and child	माँ और बच्चा	ਮਾਂ ਅਤੇ ਬੱਚਾ
+Critical care and pain	क्रिटिकल केयर और दर्द	ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ ਅਤੇ ਦਰਦ
+Medicine and surgery	मेडिसिन और सर्जरी	ਮੈਡੀਸਨ ਅਤੇ ਸਰਜਰੀ
+Chapter eleven. Health library	ग्यारहवाँ अध्याय। हेल्थ लाइब्रेरी	ਗਿਆਰ੍ਹਵਾਂ ਅਧਿਆਇ। ਹੈਲਥ ਲਾਇਬ੍ਰੇਰੀ
+Good care doesn't stop at the door. Our doctors write down what they explain to families every day, so you can read it again at home.	अच्छी देखभाल दरवाज़े पर ख़त्म नहीं होती। हमारे डॉक्टर रोज़ परिवारों को जो समझाते हैं, उसे लिख देते हैं, ताकि आप घर पर फिर से पढ़ सकें।	ਚੰਗੀ ਦੇਖਭਾਲ ਦਰਵਾਜ਼ੇ 'ਤੇ ਖ਼ਤਮ ਨਹੀਂ ਹੁੰਦੀ। ਸਾਡੇ ਡਾਕਟਰ ਰੋਜ਼ ਪਰਿਵਾਰਾਂ ਨੂੰ ਜੋ ਸਮਝਾਉਂਦੇ ਹਨ, ਉਸਨੂੰ ਲਿਖ ਦਿੰਦੇ ਹਨ, ਤਾਂ ਜੋ ਤੁਸੀਂ ਘਰ ਜਾ ਕੇ ਮੁੜ ਪੜ੍ਹ ਸਕੋ।
+Health library.	हेल्थ लाइब्रेरी।	ਹੈਲਥ ਲਾਇਬ੍ਰੇਰੀ।
+Plain-language guides from Florem's doctors, from pregnancy and newborns to intensive care, surgery, kidneys and pain.	फ्लोरम के डॉक्टरों की आसान भाषा में गाइड, गर्भावस्था और नवजात से लेकर इंटेंसिव केयर, सर्जरी, किडनी और दर्द तक।	ਫਲੋਰਮ ਦੇ ਡਾਕਟਰਾਂ ਦੀਆਂ ਸੌਖੀ ਭਾਸ਼ਾ ਵਿੱਚ ਗਾਈਡਾਂ, ਗਰਭ ਅਤੇ ਨਵਜੰਮਿਆਂ ਤੋਂ ਲੈ ਕੇ ਇੰਟੈਂਸਿਵ ਕੇਅਰ, ਸਰਜਰੀ, ਕਿਡਨੀ ਅਤੇ ਦਰਦ ਤੱਕ।
+Browse all <span id="libCount">13</span> articles	सभी <span id="libCount">13</span> लेख देखें	ਸਾਰੇ <span id="libCount">13</span> ਲੇਖ ਵੇਖੋ
+All topics	सभी विषय	ਸਾਰੇ ਵਿਸ਼ੇ
+<i class="wdot mc"></i>Mother and child	<i class="wdot mc"></i>माँ और बच्चा	<i class="wdot mc"></i>ਮਾਂ ਅਤੇ ਬੱਚਾ
+<i class="wdot care"></i>Advanced care	<i class="wdot care"></i>एडवांस्ड केयर	<i class="wdot care"></i>ਐਡਵਾਂਸਡ ਕੇਅਰ
+Chapter twelve. Home	बारहवाँ अध्याय। घर	ਬਾਰ੍ਹਵਾਂ ਅਧਿਆਇ। ਘਰ
+Going home isn't the end of the story. Every visit, scan and bill stays joined up.	घर जाना कहानी का अंत नहीं है। हर विज़िट, स्कैन और बिल आपस में जुड़े रहते हैं।	ਘਰ ਜਾਣਾ ਕਹਾਣੀ ਦਾ ਅੰਤ ਨਹੀਂ ਹੈ। ਹਰ ਵਿਜ਼ਿਟ, ਸਕੈਨ ਅਤੇ ਬਿੱਲ ਆਪਸ ਵਿੱਚ ਜੁੜੇ ਰਹਿੰਦੇ ਹਨ।
+One record, from first scan to first birthday.	एक रिकॉर्ड, पहले स्कैन से पहले जन्मदिन तक।	ਇੱਕ ਰਿਕਾਰਡ, ਪਹਿਲੇ ਸਕੈਨ ਤੋਂ ਪਹਿਲੇ ਜਨਮਦਿਨ ਤੱਕ।
+Every visit, scan and report sits in one place, so whoever is caring for you sees the whole story.	हर विज़िट, स्कैन और रिपोर्ट एक ही जगह रहती है, ताकि जो भी आपकी देखभाल कर रहा हो, वह पूरी कहानी देख सके।	ਹਰ ਵਿਜ਼ਿਟ, ਸਕੈਨ ਅਤੇ ਰਿਪੋਰਟ ਇੱਕੋ ਥਾਂ ਰਹਿੰਦੀ ਹੈ, ਤਾਂ ਜੋ ਜੋ ਵੀ ਤੁਹਾਡੀ ਦੇਖਭਾਲ ਕਰ ਰਿਹਾ ਹੋਵੇ, ਉਹ ਪੂਰੀ ਕਹਾਣੀ ਵੇਖ ਸਕੇ।
+Book in under a minute	एक मिनट से कम में बुकिंग	ਇੱਕ ਮਿੰਟ ਤੋਂ ਘੱਟ ਵਿੱਚ ਬੁਕਿੰਗ
+Online, by phone or on WhatsApp. Leave your number and our desk calls you back to fix a time with the right doctor.	ऑनलाइन, फ़ोन पर या WhatsApp पर। अपना नंबर छोड़ें और हमारा डेस्क आपको वापस कॉल करके सही डॉक्टर के साथ समय तय करेगा।	ਔਨਲਾਈਨ, ਫ਼ੋਨ 'ਤੇ ਜਾਂ WhatsApp 'ਤੇ। ਆਪਣਾ ਨੰਬਰ ਛੱਡੋ ਅਤੇ ਸਾਡਾ ਡੈਸਕ ਤੁਹਾਨੂੰ ਵਾਪਸ ਕਾਲ ਕਰਕੇ ਸਹੀ ਡਾਕਟਰ ਨਾਲ ਸਮਾਂ ਤੈਅ ਕਰੇਗਾ।
+Scans, labs and reports, joined up	स्कैन, लैब और रिपोर्ट, सब जुड़े हुए	ਸਕੈਨ, ਲੈਬ ਅਤੇ ਰਿਪੋਰਟਾਂ, ਸਭ ਜੁੜੀਆਂ ਹੋਈਆਂ
+Lab, radiology and pharmacy all work from your record. No carrying files between counters, no repeating your history.	लैब, रेडियोलॉजी और फ़ार्मेसी सब आपके रिकॉर्ड से काम करते हैं। न काउंटरों के बीच फ़ाइलें ढोना, न बार-बार अपनी हिस्ट्री बताना।	ਲੈਬ, ਰੇਡੀਓਲੋਜੀ ਅਤੇ ਫ਼ਾਰਮੇਸੀ ਸਭ ਤੁਹਾਡੇ ਰਿਕਾਰਡ ਤੋਂ ਕੰਮ ਕਰਦੇ ਹਨ। ਨਾ ਕਾਊਂਟਰਾਂ ਵਿਚਕਾਰ ਫ਼ਾਈਲਾਂ ਚੁੱਕਣੀਆਂ, ਨਾ ਵਾਰ-ਵਾਰ ਆਪਣੀ ਹਿਸਟਰੀ ਦੱਸਣੀ।
+Delivery your way, with backup in the next room	आपकी पसंद का प्रसव, बगल के कमरे में पूरा बैकअप	ਤੁਹਾਡੀ ਮਰਜ਼ੀ ਦਾ ਜਣੇਪਾ, ਨਾਲ ਦੇ ਕਮਰੇ ਵਿੱਚ ਪੂਰਾ ਬੈਕਅੱਪ
+Normal, painless or caesarean birth, with the anaesthesia team and newborn intensive care on the same floor.	नॉर्मल, दर्द-रहित या सिज़ेरियन प्रसव, एनेस्थीसिया टीम और नवजात इंटेंसिव केयर उसी मंज़िल पर।	ਨਾਰਮਲ, ਦਰਦ-ਰਹਿਤ ਜਾਂ ਸਿਜ਼ੇਰੀਅਨ ਜਣੇਪਾ, ਅਨੈਸਥੀਸੀਆ ਟੀਮ ਅਤੇ ਨਵਜੰਮਿਆਂ ਦੀ ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਉਸੇ ਮੰਜ਼ਿਲ 'ਤੇ।
+If your baby needs extra help	अगर आपके शिशु को ज़्यादा मदद चाहिए	ਜੇ ਤੁਹਾਡੇ ਬੱਚੇ ਨੂੰ ਵੱਧ ਮਦਦ ਚਾਹੀਦੀ ਹੋਵੇ
+Level 2B NICU with bedside echo, cranial Doppler and therapeutic cooling, led by a neonatologist who already knows your pregnancy.	बेडसाइड इको, क्रेनियल डॉप्लर और थेराप्यूटिक कूलिंग वाला लेवल 2B NICU, ऐसे नियोनेटोलॉजिस्ट की देखरेख में जो आपकी गर्भावस्था को पहले से जानते हैं।	ਬੈੱਡਸਾਈਡ ਈਕੋ, ਕ੍ਰੇਨੀਅਲ ਡੌਪਲਰ ਅਤੇ ਥੈਰਾਪਿਊਟਿਕ ਕੂਲਿੰਗ ਵਾਲਾ ਲੈਵਲ 2B NICU, ਅਜਿਹੇ ਨਿਓਨੇਟੋਲੋਜਿਸਟ ਦੀ ਦੇਖ-ਰੇਖ ਵਿੱਚ ਜੋ ਤੁਹਾਡੀ ਗਰਭ ਅਵਸਥਾ ਨੂੰ ਪਹਿਲਾਂ ਤੋਂ ਜਾਣਦੇ ਹਨ।
+Home, with reminders that keep you on track	घर पर, ऐसे रिमाइंडर के साथ जो आपको सही रास्ते पर रखें	ਘਰ 'ਤੇ, ਅਜਿਹੇ ਰਿਮਾਈਂਡਰਾਂ ਨਾਲ ਜੋ ਤੁਹਾਨੂੰ ਸਹੀ ਰਾਹ 'ਤੇ ਰੱਖਣ
+Follow-ups, vaccinations and growth checks arrive as reminders, with a direct line back to us whenever something feels off.	फ़ॉलो-अप, टीके और ग्रोथ चेक के रिमाइंडर आते रहते हैं, और कुछ भी ठीक न लगे तो हमसे सीधी बात।	ਫ਼ੌਲੋ-ਅੱਪ, ਟੀਕੇ ਅਤੇ ਗ੍ਰੋਥ ਚੈੱਕ ਦੇ ਰਿਮਾਈਂਡਰ ਆਉਂਦੇ ਰਹਿੰਦੇ ਹਨ, ਅਤੇ ਕੁਝ ਵੀ ਠੀਕ ਨਾ ਲੱਗੇ ਤਾਂ ਸਾਡੇ ਨਾਲ ਸਿੱਧੀ ਗੱਲ।
+Cashless with the cover you already have.	आपके पास जो कवर है, उसी से कैशलेस इलाज।	ਤੁਹਾਡੇ ਕੋਲ ਜੋ ਕਵਰ ਹੈ, ਉਸੇ ਨਾਲ ਕੈਸ਼ਲੈੱਸ ਇਲਾਜ।
+Government schemes, PSU insurers and private TPAs. Our desk handles the approvals while you focus on getting better.	सरकारी योजनाएँ, सरकारी बीमा कंपनियाँ और प्राइवेट TPA। आप ठीक होने पर ध्यान दें, मंज़ूरी का काम हमारा डेस्क संभालता है।	ਸਰਕਾਰੀ ਸਕੀਮਾਂ, ਸਰਕਾਰੀ ਬੀਮਾ ਕੰਪਨੀਆਂ ਅਤੇ ਪ੍ਰਾਈਵੇਟ TPA। ਤੁਸੀਂ ਠੀਕ ਹੋਣ 'ਤੇ ਧਿਆਨ ਦਿਓ, ਮਨਜ਼ੂਰੀ ਦਾ ਕੰਮ ਸਾਡਾ ਡੈਸਕ ਸੰਭਾਲਦਾ ਹੈ।
+insurers, TPAs and schemes	बीमा कंपनियाँ, TPA और योजनाएँ	ਬੀਮਾ ਕੰਪਨੀਆਂ, TPA ਅਤੇ ਸਕੀਮਾਂ
+government and PSU schemes	सरकारी और PSU योजनाएँ	ਸਰਕਾਰੀ ਅਤੇ PSU ਸਕੀਮਾਂ
+Cashless for the families who serve.	देश की सेवा करने वाले परिवारों के लिए कैशलेस।	ਦੇਸ਼ ਦੀ ਸੇਵਾ ਕਰਨ ਵਾਲੇ ਪਰਿਵਾਰਾਂ ਲਈ ਕੈਸ਼ਲੈੱਸ।
+Epilogue	उपसंहार	ਅੰਤਿਕਾ
+Every family here started as a stranger with a question. Yours can start today.	यहाँ का हर परिवार कभी एक सवाल लेकर आया अजनबी था। आपकी कहानी आज शुरू हो सकती है।	ਇੱਥੇ ਦਾ ਹਰ ਪਰਿਵਾਰ ਕਦੇ ਇੱਕ ਸਵਾਲ ਲੈ ਕੇ ਆਇਆ ਅਜਨਬੀ ਸੀ। ਤੁਹਾਡੀ ਕਹਾਣੀ ਅੱਜ ਸ਼ੁਰੂ ਹੋ ਸਕਦੀ ਹੈ।
+Good to know before you come.	आने से पहले जानने लायक बातें।	ਆਉਣ ਤੋਂ ਪਹਿਲਾਂ ਜਾਣਨ ਵਾਲੀਆਂ ਗੱਲਾਂ।
+Can't find your question? Call us on 77103 06161. Someone picks up day and night.	आपका सवाल नहीं मिला? हमें 77103 06161 पर कॉल करें। दिन हो या रात, कोई न कोई फ़ोन उठाता है।	ਤੁਹਾਡਾ ਸਵਾਲ ਨਹੀਂ ਮਿਲਿਆ? ਸਾਨੂੰ 77103 06161 'ਤੇ ਕਾਲ ਕਰੋ। ਦਿਨ ਹੋਵੇ ਜਾਂ ਰਾਤ, ਕੋਈ ਨਾ ਕੋਈ ਫ਼ੋਨ ਚੁੱਕਦਾ ਹੈ।
+We'll call you back within minutes.	हम कुछ ही मिनटों में वापस कॉल करेंगे।	ਅਸੀਂ ਕੁਝ ਹੀ ਮਿੰਟਾਂ ਵਿੱਚ ਵਾਪਸ ਕਾਲ ਕਰਾਂਗੇ।
+Leave your name and number. Our desk calls back, books the right doctor and tells you what to bring. For emergencies, call directly.	अपना नाम और नंबर छोड़ें। हमारा डेस्क वापस कॉल करेगा, सही डॉक्टर के साथ समय तय करेगा और बताएगा कि क्या साथ लाना है। इमरजेंसी में सीधे कॉल करें।	ਆਪਣਾ ਨਾਂ ਅਤੇ ਨੰਬਰ ਛੱਡੋ। ਸਾਡਾ ਡੈਸਕ ਵਾਪਸ ਕਾਲ ਕਰੇਗਾ, ਸਹੀ ਡਾਕਟਰ ਨਾਲ ਸਮਾਂ ਤੈਅ ਕਰੇਗਾ ਅਤੇ ਦੱਸੇਗਾ ਕਿ ਨਾਲ ਕੀ ਲਿਆਉਣਾ ਹੈ। ਐਮਰਜੈਂਸੀ ਵਿੱਚ ਸਿੱਧਾ ਕਾਲ ਕਰੋ।
+Emergency and appointments, 24×7	इमरजेंसी और अपॉइंटमेंट, 24×7	ਐਮਰਜੈਂਸੀ ਅਤੇ ਅਪੌਇੰਟਮੈਂਟ, 24×7
+Enquiries	पूछताछ	ਪੁੱਛਗਿੱਛ
+<small>Email</small>floremhospital@gmail.com	<small>ईमेल</small>floremhospital@gmail.com	<small>ਈਮੇਲ</small>floremhospital@gmail.com
+<small>Address</small>Majitha Road, Bypass Chowk, Rishi Vihar, Amritsar 143001	<small>पता</small>मजीठा रोड, बाईपास चौक, ऋषि विहार, अमृतसर 143001	<small>ਪਤਾ</small>ਮਜੀਠਾ ਰੋਡ, ਬਾਈਪਾਸ ਚੌਕ, ਰਿਸ਼ੀ ਵਿਹਾਰ, ਅੰਮ੍ਰਿਤਸਰ 143001
+Look for the Florem sign at Majitha Road bypass chowk	मजीठा रोड बाईपास चौक पर फ्लोरम का बोर्ड देखें	ਮਜੀਠਾ ਰੋਡ ਬਾਈਪਾਸ ਚੌਕ 'ਤੇ ਫਲੋਰਮ ਦਾ ਬੋਰਡ ਵੇਖੋ
+Request a call back	कॉल बैक का अनुरोध करें	ਕਾਲ ਬੈਕ ਦੀ ਬੇਨਤੀ ਕਰੋ
+Tell us what you need and our desk will call you to fix a time. For an emergency, call <a href="tel:+917710306161">77103 06161</a> now.	बताइए आपको क्या चाहिए, हमारा डेस्क आपको कॉल करके समय तय करेगा। इमरजेंसी हो तो अभी <a href="tel:+917710306161">77103 06161</a> पर कॉल करें।	ਦੱਸੋ ਤੁਹਾਨੂੰ ਕੀ ਚਾਹੀਦਾ ਹੈ, ਸਾਡਾ ਡੈਸਕ ਤੁਹਾਨੂੰ ਕਾਲ ਕਰਕੇ ਸਮਾਂ ਤੈਅ ਕਰੇਗਾ। ਐਮਰਜੈਂਸੀ ਹੋਵੇ ਤਾਂ ਹੁਣੇ <a href="tel:+917710306161">77103 06161</a> 'ਤੇ ਕਾਲ ਕਰੋ।
+Patient's name	मरीज़ का नाम	ਮਰੀਜ਼ ਦਾ ਨਾਂ
+Add the patient's name.	मरीज़ का नाम लिखें।	ਮਰੀਜ਼ ਦਾ ਨਾਂ ਲਿਖੋ।
+Mobile number	मोबाइल नंबर	ਮੋਬਾਈਲ ਨੰਬਰ
+Enter a 10-digit mobile number.	10 अंकों का मोबाइल नंबर लिखें।	10 ਅੰਕਾਂ ਦਾ ਮੋਬਾਈਲ ਨੰਬਰ ਲਿਖੋ।
+What do you need?	आपको क्या चाहिए?	ਤੁਹਾਨੂੰ ਕੀ ਚਾਹੀਦਾ ਹੈ?
+Preferred doctor	पसंदीदा डॉक्टर	ਪਸੰਦੀਦਾ ਡਾਕਟਰ
+Best time to call	कॉल करने का सही समय	ਕਾਲ ਕਰਨ ਦਾ ਸਹੀ ਸਮਾਂ
+Morning	सुबह	ਸਵੇਰ
+Afternoon	दोपहर	ਦੁਪਹਿਰ
+Evening	शाम	ਸ਼ਾਮ
+Any time	कभी भी	ਕਦੇ ਵੀ
+Anything we should know? <small>(optional)</small>	कुछ और बताना चाहें? <small>(वैकल्पिक)</small>	ਕੁਝ ਹੋਰ ਦੱਸਣਾ ਚਾਹੋ? <small>(ਚੋਣਵਾਂ)</small>
+Leave this empty	इसे खाली छोड़ें	ਇਸ ਨੂੰ ਖ਼ਾਲੀ ਛੱਡੋ
+Florem Hospital may call or WhatsApp me on this number about this request. <a href="#/privacy" target="_blank">How we use your details</a>	फ्लोरम हॉस्पिटल इस अनुरोध के बारे में मुझे इस नंबर पर कॉल या WhatsApp कर सकता है। <a href="#/privacy" target="_blank">हम आपकी जानकारी का कैसे उपयोग करते हैं</a>	ਫਲੋਰਮ ਹਸਪਤਾਲ ਇਸ ਬੇਨਤੀ ਬਾਰੇ ਮੈਨੂੰ ਇਸ ਨੰਬਰ 'ਤੇ ਕਾਲ ਜਾਂ WhatsApp ਕਰ ਸਕਦਾ ਹੈ। <a href="#/privacy" target="_blank">ਅਸੀਂ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਕਿਵੇਂ ਵਰਤਦੇ ਹਾਂ</a>
+Tick this so our desk is allowed to call you.	इस पर टिक करें ताकि हमारा डेस्क आपको कॉल कर सके।	ਇਸ 'ਤੇ ਟਿੱਕ ਕਰੋ ਤਾਂ ਜੋ ਸਾਡਾ ਡੈਸਕ ਤੁਹਾਨੂੰ ਕਾਲ ਕਰ ਸਕੇ।
+Health library	हेल्थ लाइब्रेरी	ਹੈਲਥ ਲਾਇਬ੍ਰੇਰੀ
+Written by Florem's care team for families in Amritsar. For anything urgent, call 77103 06161.	अमृतसर के परिवारों के लिए फ्लोरम की केयर टीम ने लिखा। किसी भी ज़रूरी बात के लिए 77103 06161 पर कॉल करें।	ਅੰਮ੍ਰਿਤਸਰ ਦੇ ਪਰਿਵਾਰਾਂ ਲਈ ਫਲੋਰਮ ਦੀ ਕੇਅਰ ਟੀਮ ਨੇ ਲਿਖਿਆ। ਕਿਸੇ ਵੀ ਜ਼ਰੂਰੀ ਗੱਲ ਲਈ 77103 06161 'ਤੇ ਕਾਲ ਕਰੋ।
+Everything	सब कुछ	ਸਭ ਕੁਝ
+{{I:back}} Home	{{I:back}} होम	{{I:back}} ਹੋਮ
+Privacy policy	प्राइवेसी पॉलिसी	ਪ੍ਰਾਈਵੇਸੀ ਪਾਲਿਸੀ
+Last updated 3 December 2026	आख़िरी बार अपडेट: 3 दिसंबर 2026	ਆਖ਼ਰੀ ਵਾਰ ਅੱਪਡੇਟ: 3 ਦਸੰਬਰ 2026
+This page explains what information Florem Hospital collects through this website, why we collect it, how long we keep it, and the choices you have. We follow India's Digital Personal Data Protection Act, 2023.	यह पेज बताता है कि फ्लोरम हॉस्पिटल इस वेबसाइट से कौन-सी जानकारी लेता है, क्यों लेता है, कितने समय तक रखता है, और आपके पास क्या विकल्प हैं। हम भारत के डिजिटल पर्सनल डेटा प्रोटेक्शन एक्ट, 2023 का पालन करते हैं।	ਇਹ ਪੰਨਾ ਦੱਸਦਾ ਹੈ ਕਿ ਫਲੋਰਮ ਹਸਪਤਾਲ ਇਸ ਵੈੱਬਸਾਈਟ ਰਾਹੀਂ ਕਿਹੜੀ ਜਾਣਕਾਰੀ ਲੈਂਦਾ ਹੈ, ਕਿਉਂ ਲੈਂਦਾ ਹੈ, ਕਿੰਨੇ ਸਮੇਂ ਤੱਕ ਰੱਖਦਾ ਹੈ, ਅਤੇ ਤੁਹਾਡੇ ਕੋਲ ਕੀ ਵਿਕਲਪ ਹਨ। ਅਸੀਂ ਭਾਰਤ ਦੇ ਡਿਜੀਟਲ ਪਰਸਨਲ ਡੇਟਾ ਪ੍ਰੋਟੈਕਸ਼ਨ ਐਕਟ, 2023 ਦੀ ਪਾਲਣਾ ਕਰਦੇ ਹਾਂ।
+Who we are	हम कौन हैं	ਅਸੀਂ ਕੌਣ ਹਾਂ
+Florem Hospital, Majitha Road, Bypass Chowk, Rishi Vihar, Amritsar 143001, Punjab, is responsible for the personal information collected through floremhospital.com.	फ्लोरम हॉस्पिटल, मजीठा रोड, बाईपास चौक, ऋषि विहार, अमृतसर 143001, पंजाब, floremhospital.com से ली गई व्यक्तिगत जानकारी के लिए ज़िम्मेदार है।	ਫਲੋਰਮ ਹਸਪਤਾਲ, ਮਜੀਠਾ ਰੋਡ, ਬਾਈਪਾਸ ਚੌਕ, ਰਿਸ਼ੀ ਵਿਹਾਰ, ਅੰਮ੍ਰਿਤਸਰ 143001, ਪੰਜਾਬ, floremhospital.com ਰਾਹੀਂ ਲਈ ਗਈ ਨਿੱਜੀ ਜਾਣਕਾਰੀ ਲਈ ਜ਼ਿੰਮੇਵਾਰ ਹੈ।
+What we collect, and why	हम क्या लेते हैं, और क्यों	ਅਸੀਂ ਕੀ ਲੈਂਦੇ ਹਾਂ, ਅਤੇ ਕਿਉਂ
+<b>When you ask us to call you back.</b> We collect the patient's name, a mobile number, what you need help with, the doctor you prefer, the best time to call and any note you add. We use these details only to call or WhatsApp you about your request and to arrange your visit. We collect them only after you tick the consent box on the form.	<b>जब आप कॉल बैक माँगते हैं।</b> हम मरीज़ का नाम, मोबाइल नंबर, आपको किस चीज़ में मदद चाहिए, आपके पसंदीदा डॉक्टर, कॉल करने का सही समय और आपका कोई भी नोट लेते हैं। हम इनका उपयोग सिर्फ़ आपके अनुरोध के बारे में आपको कॉल या WhatsApp करने और आपकी विज़िट तय करने के लिए करते हैं। हम ये जानकारी तभी लेते हैं जब आप फ़ॉर्म पर सहमति वाले बॉक्स पर टिक करते हैं।	<b>ਜਦੋਂ ਤੁਸੀਂ ਕਾਲ ਬੈਕ ਮੰਗਦੇ ਹੋ।</b> ਅਸੀਂ ਮਰੀਜ਼ ਦਾ ਨਾਂ, ਮੋਬਾਈਲ ਨੰਬਰ, ਤੁਹਾਨੂੰ ਕਿਸ ਚੀਜ਼ ਵਿੱਚ ਮਦਦ ਚਾਹੀਦੀ ਹੈ, ਤੁਹਾਡੇ ਪਸੰਦੀਦਾ ਡਾਕਟਰ, ਕਾਲ ਕਰਨ ਦਾ ਸਹੀ ਸਮਾਂ ਅਤੇ ਤੁਹਾਡਾ ਕੋਈ ਵੀ ਨੋਟ ਲੈਂਦੇ ਹਾਂ। ਅਸੀਂ ਇਹਨਾਂ ਦੀ ਵਰਤੋਂ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਬੇਨਤੀ ਬਾਰੇ ਤੁਹਾਨੂੰ ਕਾਲ ਜਾਂ WhatsApp ਕਰਨ ਅਤੇ ਤੁਹਾਡੀ ਵਿਜ਼ਿਟ ਤੈਅ ਕਰਨ ਲਈ ਕਰਦੇ ਹਾਂ। ਅਸੀਂ ਇਹ ਜਾਣਕਾਰੀ ਤਾਂ ਹੀ ਲੈਂਦੇ ਹਾਂ ਜਦੋਂ ਤੁਸੀਂ ਫ਼ਾਰਮ 'ਤੇ ਸਹਿਮਤੀ ਵਾਲੇ ਬਕਸੇ 'ਤੇ ਟਿੱਕ ਕਰਦੇ ਹੋ।
+<b>When you visit the website.</b> We count visits, the pages viewed, the website that sent you, the type of device (phone, tablet or computer), the language you chose, and taps on call, WhatsApp and directions links. This tells us which information helps families most. We do not use cookies for this, we do not store your network (IP) address, and we cannot tell who you are or follow you from one day to the next.	<b>जब आप वेबसाइट पर आते हैं।</b> हम विज़िट, देखे गए पेज, आपको भेजने वाली वेबसाइट, डिवाइस का प्रकार (फ़ोन, टैबलेट या कंप्यूटर), आपकी चुनी हुई भाषा, और कॉल, WhatsApp और रास्ता दिखाने वाले लिंक पर टैप गिनते हैं। इससे हमें पता चलता है कि कौन-सी जानकारी परिवारों के सबसे ज़्यादा काम आती है। इसके लिए हम कुकीज़ का उपयोग नहीं करते, आपका नेटवर्क (IP) पता नहीं रखते, और न यह जान सकते हैं कि आप कौन हैं, न एक दिन से दूसरे दिन तक आपको ट्रैक कर सकते हैं।	<b>ਜਦੋਂ ਤੁਸੀਂ ਵੈੱਬਸਾਈਟ 'ਤੇ ਆਉਂਦੇ ਹੋ।</b> ਅਸੀਂ ਵਿਜ਼ਿਟਾਂ, ਵੇਖੇ ਗਏ ਪੰਨੇ, ਤੁਹਾਨੂੰ ਭੇਜਣ ਵਾਲੀ ਵੈੱਬਸਾਈਟ, ਡਿਵਾਈਸ ਦੀ ਕਿਸਮ (ਫ਼ੋਨ, ਟੈਬਲੇਟ ਜਾਂ ਕੰਪਿਊਟਰ), ਤੁਹਾਡੀ ਚੁਣੀ ਹੋਈ ਭਾਸ਼ਾ, ਅਤੇ ਕਾਲ, WhatsApp ਅਤੇ ਰਸਤਾ ਦੱਸਣ ਵਾਲੇ ਲਿੰਕਾਂ 'ਤੇ ਟੈਪ ਗਿਣਦੇ ਹਾਂ। ਇਸ ਨਾਲ ਸਾਨੂੰ ਪਤਾ ਲੱਗਦਾ ਹੈ ਕਿ ਕਿਹੜੀ ਜਾਣਕਾਰੀ ਪਰਿਵਾਰਾਂ ਦੇ ਸਭ ਤੋਂ ਵੱਧ ਕੰਮ ਆਉਂਦੀ ਹੈ। ਇਸ ਲਈ ਅਸੀਂ ਕੂਕੀਜ਼ ਦੀ ਵਰਤੋਂ ਨਹੀਂ ਕਰਦੇ, ਤੁਹਾਡਾ ਨੈੱਟਵਰਕ (IP) ਪਤਾ ਨਹੀਂ ਰੱਖਦੇ, ਅਤੇ ਨਾ ਇਹ ਜਾਣ ਸਕਦੇ ਹਾਂ ਕਿ ਤੁਸੀਂ ਕੌਣ ਹੋ, ਨਾ ਇੱਕ ਦਿਨ ਤੋਂ ਦੂਜੇ ਦਿਨ ਤੱਕ ਤੁਹਾਨੂੰ ਟ੍ਰੈਕ ਕਰ ਸਕਦੇ ਹਾਂ।
+<b>To keep the form safe from misuse.</b> We may use Cloudflare Turnstile to check that a form is sent by a person and not an automated program. Cloudflare processes basic technical information for this check.	<b>फ़ॉर्म को ग़लत इस्तेमाल से बचाने के लिए।</b> हम यह जाँचने के लिए Cloudflare Turnstile का उपयोग कर सकते हैं कि फ़ॉर्म किसी इंसान ने भेजा है, किसी ऑटोमैटिक प्रोग्राम ने नहीं। इस जाँच के लिए Cloudflare कुछ बुनियादी तकनीकी जानकारी प्रोसेस करता है।	<b>ਫ਼ਾਰਮ ਨੂੰ ਗ਼ਲਤ ਵਰਤੋਂ ਤੋਂ ਬਚਾਉਣ ਲਈ।</b> ਅਸੀਂ ਇਹ ਜਾਂਚਣ ਲਈ Cloudflare Turnstile ਦੀ ਵਰਤੋਂ ਕਰ ਸਕਦੇ ਹਾਂ ਕਿ ਫ਼ਾਰਮ ਕਿਸੇ ਇਨਸਾਨ ਨੇ ਭੇਜਿਆ ਹੈ, ਕਿਸੇ ਆਟੋਮੈਟਿਕ ਪ੍ਰੋਗਰਾਮ ਨੇ ਨਹੀਂ। ਇਸ ਜਾਂਚ ਲਈ Cloudflare ਕੁਝ ਬੁਨਿਆਦੀ ਤਕਨੀਕੀ ਜਾਣਕਾਰੀ ਪ੍ਰੋਸੈਸ ਕਰਦਾ ਹੈ।
+Please don't type detailed medical history, reports or ID numbers into the form. Our team will ask for what is needed when they call you.	कृपया फ़ॉर्म में विस्तृत मेडिकल हिस्ट्री, रिपोर्ट या पहचान संख्या न लिखें। कॉल करते समय हमारी टीम ज़रूरी जानकारी ख़ुद पूछ लेगी।	ਕਿਰਪਾ ਕਰਕੇ ਫ਼ਾਰਮ ਵਿੱਚ ਵਿਸਤਾਰਤ ਮੈਡੀਕਲ ਹਿਸਟਰੀ, ਰਿਪੋਰਟਾਂ ਜਾਂ ਪਛਾਣ ਨੰਬਰ ਨਾ ਲਿਖੋ। ਕਾਲ ਕਰਨ ਵੇਲੇ ਸਾਡੀ ਟੀਮ ਲੋੜੀਂਦੀ ਜਾਣਕਾਰੀ ਆਪ ਪੁੱਛ ਲਵੇਗੀ।
+If the patient is a child, a parent or guardian should fill in the form on the child's behalf. By sending the form, the parent or guardian agrees to us using the child's details to arrange their care.	अगर मरीज़ बच्चा है, तो फ़ॉर्म बच्चे की ओर से माता-पिता या अभिभावक को भरना चाहिए। फ़ॉर्म भेजकर माता-पिता या अभिभावक बच्चे की देखभाल तय करने के लिए उसकी जानकारी के उपयोग पर सहमति देते हैं।	ਜੇ ਮਰੀਜ਼ ਬੱਚਾ ਹੈ, ਤਾਂ ਫ਼ਾਰਮ ਬੱਚੇ ਵੱਲੋਂ ਮਾਪਿਆਂ ਜਾਂ ਸਰਪ੍ਰਸਤ ਨੂੰ ਭਰਨਾ ਚਾਹੀਦਾ ਹੈ। ਫ਼ਾਰਮ ਭੇਜ ਕੇ ਮਾਪੇ ਜਾਂ ਸਰਪ੍ਰਸਤ ਬੱਚੇ ਦੀ ਦੇਖਭਾਲ ਤੈਅ ਕਰਨ ਲਈ ਉਸਦੀ ਜਾਣਕਾਰੀ ਦੀ ਵਰਤੋਂ 'ਤੇ ਸਹਿਮਤੀ ਦਿੰਦੇ ਹਨ।
+Who can see your details	आपकी जानकारी कौन देख सकता है	ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਕੌਣ ਵੇਖ ਸਕਦਾ ਹੈ
+Only Florem staff who handle appointments can see call-back requests. We do not sell or rent your information, and we do not share it for advertising. Our website runs on trusted service providers who store data for us under contract: Vercel (hosting), Neon (database) and Cloudflare (form check). We may also share information when the law requires it.	कॉल बैक अनुरोध सिर्फ़ फ्लोरम के वे कर्मचारी देख सकते हैं जो अपॉइंटमेंट संभालते हैं। हम आपकी जानकारी न बेचते हैं, न किराये पर देते हैं, और न विज्ञापन के लिए साझा करते हैं। हमारी वेबसाइट भरोसेमंद सेवा प्रदाताओं पर चलती है जो अनुबंध के तहत हमारे लिए डेटा रखते हैं: Vercel (होस्टिंग), Neon (डेटाबेस) और Cloudflare (फ़ॉर्म जाँच)। कानून की ज़रूरत होने पर हम जानकारी साझा भी कर सकते हैं।	ਕਾਲ ਬੈਕ ਬੇਨਤੀਆਂ ਸਿਰਫ਼ ਫਲੋਰਮ ਦੇ ਉਹ ਕਰਮਚਾਰੀ ਵੇਖ ਸਕਦੇ ਹਨ ਜੋ ਅਪੌਇੰਟਮੈਂਟਾਂ ਸੰਭਾਲਦੇ ਹਨ। ਅਸੀਂ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਨਾ ਵੇਚਦੇ ਹਾਂ, ਨਾ ਕਿਰਾਏ 'ਤੇ ਦਿੰਦੇ ਹਾਂ, ਅਤੇ ਨਾ ਇਸ਼ਤਿਹਾਰਾਂ ਲਈ ਸਾਂਝੀ ਕਰਦੇ ਹਾਂ। ਸਾਡੀ ਵੈੱਬਸਾਈਟ ਭਰੋਸੇਯੋਗ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ 'ਤੇ ਚੱਲਦੀ ਹੈ ਜੋ ਇਕਰਾਰਨਾਮੇ ਤਹਿਤ ਸਾਡੇ ਲਈ ਡੇਟਾ ਰੱਖਦੇ ਹਨ: Vercel (ਹੋਸਟਿੰਗ), Neon (ਡੇਟਾਬੇਸ) ਅਤੇ Cloudflare (ਫ਼ਾਰਮ ਜਾਂਚ)। ਕਾਨੂੰਨ ਦੀ ਲੋੜ ਹੋਣ 'ਤੇ ਅਸੀਂ ਜਾਣਕਾਰੀ ਸਾਂਝੀ ਵੀ ਕਰ ਸਕਦੇ ਹਾਂ।
+How long we keep it	हम इसे कितने समय तक रखते हैं	ਅਸੀਂ ਇਸਨੂੰ ਕਿੰਨੇ ਸਮੇਂ ਤੱਕ ਰੱਖਦੇ ਹਾਂ
+We keep call-back requests for up to 6 months after we have finished dealing with them, and then delete them. Visit counts are kept for up to 13 months, without any information that identifies you. Medical records created when you visit the hospital are kept separately, as the law requires.	कॉल बैक अनुरोधों का काम पूरा होने के बाद हम उन्हें ज़्यादा से ज़्यादा 6 महीने तक रखते हैं, फिर मिटा देते हैं। विज़िट की गिनती 13 महीने तक रखी जाती है, बिना किसी ऐसी जानकारी के जिससे आपकी पहचान हो। अस्पताल आने पर बनने वाले मेडिकल रिकॉर्ड कानून के अनुसार अलग से रखे जाते हैं।	ਕਾਲ ਬੈਕ ਬੇਨਤੀਆਂ ਦਾ ਕੰਮ ਪੂਰਾ ਹੋਣ ਤੋਂ ਬਾਅਦ ਅਸੀਂ ਉਹਨਾਂ ਨੂੰ ਵੱਧ ਤੋਂ ਵੱਧ 6 ਮਹੀਨੇ ਤੱਕ ਰੱਖਦੇ ਹਾਂ, ਫਿਰ ਮਿਟਾ ਦਿੰਦੇ ਹਾਂ। ਵਿਜ਼ਿਟਾਂ ਦੀ ਗਿਣਤੀ 13 ਮਹੀਨੇ ਤੱਕ ਰੱਖੀ ਜਾਂਦੀ ਹੈ, ਬਿਨਾਂ ਕਿਸੇ ਅਜਿਹੀ ਜਾਣਕਾਰੀ ਦੇ ਜਿਸ ਨਾਲ ਤੁਹਾਡੀ ਪਛਾਣ ਹੋਵੇ। ਹਸਪਤਾਲ ਆਉਣ 'ਤੇ ਬਣਨ ਵਾਲੇ ਮੈਡੀਕਲ ਰਿਕਾਰਡ ਕਾਨੂੰਨ ਮੁਤਾਬਕ ਵੱਖਰੇ ਰੱਖੇ ਜਾਂਦੇ ਹਨ।
+Your rights	आपके अधिकार	ਤੁਹਾਡੇ ਅਧਿਕਾਰ
+Ask what information we hold about you and how we use it	पूछें कि हमारे पास आपकी कौन-सी जानकारी है और हम उसका कैसे उपयोग करते हैं	ਪੁੱਛੋ ਕਿ ਸਾਡੇ ਕੋਲ ਤੁਹਾਡੀ ਕਿਹੜੀ ਜਾਣਕਾਰੀ ਹੈ ਅਤੇ ਅਸੀਂ ਉਸਦੀ ਕਿਵੇਂ ਵਰਤੋਂ ਕਰਦੇ ਹਾਂ
+Ask us to correct or complete it	हमसे उसे सुधारने या पूरा करने को कहें	ਸਾਨੂੰ ਉਸਨੂੰ ਠੀਕ ਕਰਨ ਜਾਂ ਪੂਰਾ ਕਰਨ ਲਈ ਕਹੋ
+Ask us to delete it, or withdraw your consent at any time	हमसे उसे मिटाने को कहें, या कभी भी अपनी सहमति वापस लें	ਸਾਨੂੰ ਉਸਨੂੰ ਮਿਟਾਉਣ ਲਈ ਕਹੋ, ਜਾਂ ਕਦੇ ਵੀ ਆਪਣੀ ਸਹਿਮਤੀ ਵਾਪਸ ਲਓ
+Nominate someone to act for you if you are unable to	अगर आप ख़ुद न कर सकें, तो अपनी ओर से किसी और को नामित करें	ਜੇ ਤੁਸੀਂ ਆਪ ਨਾ ਕਰ ਸਕੋ, ਤਾਂ ਆਪਣੇ ਵੱਲੋਂ ਕਿਸੇ ਹੋਰ ਨੂੰ ਨਾਮਜ਼ਦ ਕਰੋ
+Raise a complaint with us, and if you are not satisfied, with the Data Protection Board of India	हमसे शिकायत करें, और अगर संतुष्ट न हों, तो डेटा प्रोटेक्शन बोर्ड ऑफ़ इंडिया से	ਸਾਡੇ ਕੋਲ ਸ਼ਿਕਾਇਤ ਕਰੋ, ਅਤੇ ਜੇ ਸੰਤੁਸ਼ਟ ਨਾ ਹੋਵੋ, ਤਾਂ ਡੇਟਾ ਪ੍ਰੋਟੈਕਸ਼ਨ ਬੋਰਡ ਆਫ਼ ਇੰਡੀਆ ਕੋਲ
+Withdrawing consent does not affect anything we did before you withdrew it.	सहमति वापस लेने से उससे पहले किए गए किसी भी काम पर असर नहीं पड़ता।	ਸਹਿਮਤੀ ਵਾਪਸ ਲੈਣ ਨਾਲ ਉਸ ਤੋਂ ਪਹਿਲਾਂ ਕੀਤੇ ਕਿਸੇ ਵੀ ਕੰਮ 'ਤੇ ਅਸਰ ਨਹੀਂ ਪੈਂਦਾ।
+Contact us	हमसे संपर्क करें	ਸਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰੋ
+For any question or request about your information, write to our Grievance Officer at <a href="mailto:floremhospital@gmail.com">floremhospital@gmail.com</a>, call <a href="tel:+917710406161">+91 77104 06161</a>, or visit the hospital reception. We will reply within 30 days.	अपनी जानकारी से जुड़े किसी भी सवाल या अनुरोध के लिए हमारे शिकायत अधिकारी को <a href="mailto:floremhospital@gmail.com">floremhospital@gmail.com</a> पर लिखें, <a href="tel:+917710406161">+91 77104 06161</a> पर कॉल करें, या अस्पताल के रिसेप्शन पर आएँ। हम 30 दिनों के अंदर जवाब देंगे।	ਆਪਣੀ ਜਾਣਕਾਰੀ ਨਾਲ ਜੁੜੇ ਕਿਸੇ ਵੀ ਸਵਾਲ ਜਾਂ ਬੇਨਤੀ ਲਈ ਸਾਡੇ ਸ਼ਿਕਾਇਤ ਅਧਿਕਾਰੀ ਨੂੰ <a href="mailto:floremhospital@gmail.com">floremhospital@gmail.com</a> 'ਤੇ ਲਿਖੋ, <a href="tel:+917710406161">+91 77104 06161</a> 'ਤੇ ਕਾਲ ਕਰੋ, ਜਾਂ ਹਸਪਤਾਲ ਦੇ ਰਿਸੈਪਸ਼ਨ 'ਤੇ ਆਓ। ਅਸੀਂ 30 ਦਿਨਾਂ ਦੇ ਅੰਦਰ ਜਵਾਬ ਦੇਵਾਂਗੇ।
+Changes to this policy	इस पॉलिसी में बदलाव	ਇਸ ਪਾਲਿਸੀ ਵਿੱਚ ਤਬਦੀਲੀਆਂ
+If we change this policy, we will update the date at the top of this page.	अगर हम यह पॉलिसी बदलते हैं, तो इस पेज के ऊपर दी गई तारीख़ अपडेट कर देंगे।	ਜੇ ਅਸੀਂ ਇਹ ਪਾਲਿਸੀ ਬਦਲਦੇ ਹਾਂ, ਤਾਂ ਇਸ ਪੰਨੇ ਦੇ ਉੱਪਰ ਦਿੱਤੀ ਤਾਰੀਖ਼ ਅੱਪਡੇਟ ਕਰ ਦੇਵਾਂਗੇ।
+Preview. This is how the article will look on the site. It is not published yet.	प्रीव्यू। साइट पर लेख ऐसा दिखेगा। यह अभी प्रकाशित नहीं हुआ है।	ਪ੍ਰੀਵਿਊ। ਸਾਈਟ 'ਤੇ ਲੇਖ ਇੰਝ ਦਿਸੇਗਾ। ਇਹ ਅਜੇ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਹੋਇਆ।
+{{I:back}} Health library	{{I:back}} हेल्थ लाइब्रेरी	{{I:back}} ਹੈਲਥ ਲਾਇਬ੍ਰੇਰੀ
+Have a question about this? Talk to our team.	इस बारे में कोई सवाल है? हमारी टीम से बात करें।	ਇਸ ਬਾਰੇ ਕੋਈ ਸਵਾਲ ਹੈ? ਸਾਡੀ ਟੀਮ ਨਾਲ ਗੱਲ ਕਰੋ।
+Keep reading	आगे पढ़ें	ਅੱਗੇ ਪੜ੍ਹੋ
+A multi-speciality hospital on Majitha Road, Amritsar: mother and child care, critical care, pain medicine and more.	मजीठा रोड, अमृतसर पर एक मल्टी-स्पेशलिटी अस्पताल: माँ और बच्चे की देखभाल, क्रिटिकल केयर, दर्द का इलाज और बहुत कुछ।	ਮਜੀਠਾ ਰੋਡ, ਅੰਮ੍ਰਿਤਸਰ 'ਤੇ ਇੱਕ ਮਲਟੀ-ਸਪੈਸ਼ਲਿਟੀ ਹਸਪਤਾਲ: ਮਾਂ ਅਤੇ ਬੱਚੇ ਦੀ ਦੇਖਭਾਲ, ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ, ਦਰਦ ਦਾ ਇਲਾਜ ਅਤੇ ਹੋਰ ਬਹੁਤ ਕੁਝ।
+Care	देखभाल	ਦੇਖਭਾਲ
+Advanced care	एडवांस्ड केयर	ਐਡਵਾਂਸਡ ਕੇਅਰ
+Visit	विज़िट	ਵਿਜ਼ਿਟ
+Find the right care	सही देखभाल ढूँढें	ਸਹੀ ਦੇਖਭਾਲ ਲੱਭੋ
+Insurance and schemes	बीमा और योजनाएँ	ਬੀਮਾ ਅਤੇ ਸਕੀਮਾਂ
+Careers	नौकरियाँ	ਨੌਕਰੀਆਂ
+Reach us	हम तक पहुँचें	ਸਾਡੇ ਤੱਕ ਪਹੁੰਚੋ
+floremhospital@gmail.com	floremhospital@gmail.com	floremhospital@gmail.com
+Emergency open 24×7	इमरजेंसी 24×7 खुली	ਐਮਰਜੈਂਸੀ 24×7 ਖੁੱਲ੍ਹੀ
+Clinics Mon–Fri, 9 am–5 pm	ओपीडी सोम–शुक्र, सुबह 9 से शाम 5 बजे	ਓਪੀਡੀ ਸੋਮ–ਸ਼ੁੱਕਰ, ਸਵੇਰੇ 9 ਤੋਂ ਸ਼ਾਮ 5 ਵਜੇ
+© 2026 Florem Hospital, Amritsar. Information on this site is not a substitute for medical advice.	© 2026 फ्लोरम हॉस्पिटल, अमृतसर। इस साइट की जानकारी डॉक्टरी सलाह का विकल्प नहीं है।	© 2026 ਫਲੋਰਮ ਹਸਪਤਾਲ, ਅੰਮ੍ਰਿਤਸਰ। ਇਸ ਸਾਈਟ ਦੀ ਜਾਣਕਾਰੀ ਡਾਕਟਰੀ ਸਲਾਹ ਦਾ ਬਦਲ ਨਹੀਂ ਹੈ।
+Emergency	इमरजेंसी	ਐਮਰਜੈਂਸੀ
+Multi-speciality hospital on Majitha Road, Amritsar. Mother and child care with a Level 2B NICU, 24×7 emergency and ICU, pain medicine and more. NABH accredited, cashless with 27 insurers.	मजीठा रोड, अमृतसर पर मल्टी-स्पेशलिटी अस्पताल। लेवल 2B NICU के साथ माँ और बच्चे की देखभाल, 24×7 इमरजेंसी और ICU, दर्द का इलाज और बहुत कुछ। NABH मान्यता प्राप्त, 27 बीमा कंपनियों के साथ कैशलेस।	ਮਜੀਠਾ ਰੋਡ, ਅੰਮ੍ਰਿਤਸਰ 'ਤੇ ਮਲਟੀ-ਸਪੈਸ਼ਲਿਟੀ ਹਸਪਤਾਲ। ਲੈਵਲ 2B NICU ਨਾਲ ਮਾਂ ਅਤੇ ਬੱਚੇ ਦੀ ਦੇਖਭਾਲ, 24×7 ਐਮਰਜੈਂਸੀ ਅਤੇ ICU, ਦਰਦ ਦਾ ਇਲਾਜ ਅਤੇ ਹੋਰ ਬਹੁਤ ਕੁਝ। NABH ਮਾਨਤਾ ਪ੍ਰਾਪਤ, 27 ਬੀਮਾ ਕੰਪਨੀਆਂ ਨਾਲ ਕੈਸ਼ਲੈੱਸ।
+Florem Hospital, Amritsar | Every heartbeat. Watched.	फ्लोरम हॉस्पिटल, अमृतसर | हर धड़कन पर नज़र।	ਫਲੋਰਮ ਹਸਪਤਾਲ, ਅੰਮ੍ਰਿਤਸਰ | ਹਰ ਧੜਕਨ 'ਤੇ ਨਜ਼ਰ।
+Florem Hospital, Amritsar. Every heartbeat. Watched. Emergency 24×7 on 77103 06161.	फ्लोरम हॉस्पिटल, अमृतसर। हर धड़कन पर नज़र। इमरजेंसी 24×7, 77103 06161 पर।	ਫਲੋਰਮ ਹਸਪਤਾਲ, ਅੰਮ੍ਰਿਤਸਰ। ਹਰ ਧੜਕਨ 'ਤੇ ਨਜ਼ਰ। ਐਮਰਜੈਂਸੀ 24×7, 77103 06161 'ਤੇ।
+Florem Hospital home	फ्लोरम हॉस्पिटल होम	ਫਲੋਰਮ ਹਸਪਤਾਲ ਹੋਮ
+Sections	सेक्शन	ਸੈਕਸ਼ਨ
+Language	भाषा	ਭਾਸ਼ਾ
+Open chapters	अध्याय खोलें	ਅਧਿਆਇ ਖੋਲ੍ਹੋ
+Call emergency	इमरजेंसी को कॉल करें	ਐਮਰਜੈਂਸੀ ਨੂੰ ਕਾਲ ਕਰੋ
+Hospital status	अस्पताल की स्थिति	ਹਸਪਤਾਲ ਦੀ ਸਥਿਤੀ
+NABH logo	NABH लोगो	NABH ਲੋਗੋ
+NNF logo	NNF लोगो	NNF ਲੋਗੋ
+The news	खुशखबरी	ਖੁਸ਼ਖ਼ਬਰੀ
+Ultrasound scan at Florem Hospital	फ्लोरम हॉस्पिटल में अल्ट्रासाउंड स्कैन	ਫਲੋਰਮ ਹਸਪਤਾਲ ਵਿੱਚ ਅਲਟ੍ਰਾਸਾਊਂਡ ਸਕੈਨ
+Consultation at Florem Hospital	फ्लोरम हॉस्पिटल में परामर्श	ਫਲੋਰਮ ਹਸਪਤਾਲ ਵਿੱਚ ਸਲਾਹ-ਮਸ਼ਵਰਾ
+The day	वह दिन	ਉਹ ਦਿਨ
+Florem reception with families checking in	फ्लोरम रिसेप्शन पर चेक-इन करते परिवार	ਫਲੋਰਮ ਰਿਸੈਪਸ਼ਨ 'ਤੇ ਚੈੱਕ-ਇਨ ਕਰਦੇ ਪਰਿਵਾਰ
+Surgery at Florem with the anaesthesia team	एनेस्थीसिया टीम के साथ फ्लोरम में सर्जरी	ਅਨੈਸਥੀਸੀਆ ਟੀਮ ਨਾਲ ਫਲੋਰਮ ਵਿੱਚ ਸਰਜਰੀ
+Florem nurse caring for a newborn in the NICU	NICU में नवजात की देखभाल करती फ्लोरम की नर्स	NICU ਵਿੱਚ ਨਵਜੰਮੇ ਦੀ ਦੇਖਭਾਲ ਕਰਦੀ ਫਲੋਰਮ ਦੀ ਨਰਸ
+Florem newborn intensive care unit	फ्लोरम का नवजात इंटेंसिव केयर यूनिट	ਫਲੋਰਮ ਦਾ ਨਵਜੰਮਿਆਂ ਦਾ ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਯੂਨਿਟ
+The first hours	पहले कुछ घंटे	ਪਹਿਲੇ ਕੁਝ ਘੰਟੇ
+Illustration of a bedside monitor	बेडसाइड मॉनिटर का चित्र	ਬੈੱਡਸਾਈਡ ਮੌਨੀਟਰ ਦਾ ਚਿੱਤਰ
+Nurse caring for a baby in an incubator	इनक्यूबेटर में शिशु की देखभाल करती नर्स	ਇਨਕਿਊਬੇਟਰ ਵਿੱਚ ਬੱਚੇ ਦੀ ਦੇਖਭਾਲ ਕਰਦੀ ਨਰਸ
+Florem NICU ward	फ्लोरम NICU वार्ड	ਫਲੋਰਮ NICU ਵਾਰਡ
+Specialist with ventilator and monitors	वेंटिलेटर और मॉनिटर के साथ विशेषज्ञ	ਵੈਂਟੀਲੇਟਰ ਅਤੇ ਮੌਨੀਟਰਾਂ ਨਾਲ ਮਾਹਿਰ
+The long nights	लंबी रातें	ਲੰਮੀਆਂ ਰਾਤਾਂ
+Florem surgeons in the operating theatre	ऑपरेशन थिएटर में फ्लोरम के सर्जन	ਓਪਰੇਸ਼ਨ ਥੀਏਟਰ ਵਿੱਚ ਫਲੋਰਮ ਦੇ ਸਰਜਨ
+Intensive care beds at Florem	फ्लोरम में इंटेंसिव केयर बेड	ਫਲੋਰਮ ਵਿੱਚ ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਬੈੱਡ
+Monitored beds in Florem intensive care	फ्लोरम इंटेंसिव केयर में मॉनिटर वाले बेड	ਫਲੋਰਮ ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਵਿੱਚ ਮੌਨੀਟਰ ਵਾਲੇ ਬੈੱਡ
+Smaller cuts	छोटे चीरे	ਛੋਟੇ ਚੀਰੇ
+Compare surgery types	सर्जरी के प्रकारों की तुलना करें	ਸਰਜਰੀ ਦੀਆਂ ਕਿਸਮਾਂ ਦੀ ਤੁਲਨਾ ਕਰੋ
+One long cut, often 10 to 20 cm	एक लंबा चीरा, अक्सर 10 से 20 सेमी	ਇੱਕ ਲੰਮਾ ਚੀਰਾ, ਅਕਸਰ 10 ਤੋਂ 20 ਸੈਂਟੀਮੀਟਰ
+More, and for longer	ज़्यादा, और ज़्यादा समय तक	ਵੱਧ, ਅਤੇ ਵੱਧ ਸਮੇਂ ਤੱਕ
+Often several days	अक्सर कई दिन	ਅਕਸਰ ਕਈ ਦਿਨ
+Usually several weeks	आम तौर पर कई हफ़्ते	ਆਮ ਤੌਰ 'ਤੇ ਕਈ ਹਫ਼ਤੇ
+One long, visible scar	एक लंबा, साफ़ दिखने वाला निशान	ਇੱਕ ਲੰਮਾ, ਸਾਫ਼ ਦਿਸਣ ਵਾਲਾ ਨਿਸ਼ਾਨ
+Surgery in a Florem operating theatre	फ्लोरम के ऑपरेशन थिएटर में सर्जरी	ਫਲੋਰਮ ਦੇ ਓਪਰੇਸ਼ਨ ਥੀਏਟਰ ਵਿੱਚ ਸਰਜਰੀ
+Urinary system: tap a part	मूत्र प्रणाली: किसी हिस्से पर टैप करें	ਪਿਸ਼ਾਬ ਪ੍ਰਣਾਲੀ: ਕਿਸੇ ਹਿੱਸੇ 'ਤੇ ਟੈਪ ਕਰੋ
+Living without pain	दर्द के बिना जीना	ਦਰਦ ਤੋਂ ਬਿਨਾਂ ਜੀਣਾ
+Body map	शरीर का नक्शा	ਸਰੀਰ ਦਾ ਨਕਸ਼ਾ
+The people	लोग	ਲੋਕ
+A Florem nurse with a patient on the ward	वार्ड में मरीज़ के साथ फ्लोरम की नर्स	ਵਾਰਡ ਵਿੱਚ ਮਰੀਜ਼ ਨਾਲ ਫਲੋਰਮ ਦੀ ਨਰਸ
+Drag	खींचें	ਖਿੱਚੋ
+Reception, open around the clock at Florem Hospital	फ्लोरम हॉस्पिटल का रिसेप्शन, चौबीसों घंटे खुला	ਫਲੋਰਮ ਹਸਪਤਾਲ ਦਾ ਰਿਸੈਪਸ਼ਨ, ਚੌਵੀ ਘੰਟੇ ਖੁੱਲ੍ਹਾ
+Waiting area at Florem Hospital	फ्लोरम हॉस्पिटल का प्रतीक्षा क्षेत्र	ਫਲੋਰਮ ਹਸਪਤਾਲ ਦਾ ਉਡੀਕ ਖੇਤਰ
+Ultrasound on site at Florem Hospital	फ्लोरम हॉस्पिटल में अल्ट्रासाउंड	ਫਲੋਰਮ ਹਸਪਤਾਲ ਵਿੱਚ ਅਲਟ੍ਰਾਸਾਊਂਡ
+Unhurried consultations at Florem Hospital	फ्लोरम हॉस्पिटल में बिना जल्दबाज़ी के परामर्श	ਫਲੋਰਮ ਹਸਪਤਾਲ ਵਿੱਚ ਬਿਨਾਂ ਕਾਹਲੀ ਦੇ ਸਲਾਹ-ਮਸ਼ਵਰਾ
+In-house pharmacy at Florem Hospital	फ्लोरम हॉस्पिटल की अपनी फ़ार्मेसी	ਫਲੋਰਮ ਹਸਪਤਾਲ ਦੀ ਆਪਣੀ ਫ਼ਾਰਮੇਸੀ
+Operating theatre at Florem Hospital	फ्लोरम हॉस्पिटल का ऑपरेशन थिएटर	ਫਲੋਰਮ ਹਸਪਤਾਲ ਦਾ ਓਪਰੇਸ਼ਨ ਥੀਏਟਰ
+Newborn intensive care at Florem Hospital	फ्लोरम हॉस्पिटल में नवजात इंटेंसिव केयर	ਫਲੋਰਮ ਹਸਪਤਾਲ ਵਿੱਚ ਨਵਜੰਮਿਆਂ ਦੀ ਇੰਟੈਂਸਿਵ ਕੇਅਰ
+Patient ward at Florem Hospital	फ्लोरम हॉस्पिटल का मरीज़ वार्ड	ਫਲੋਰਮ ਹਸਪਤਾਲ ਦਾ ਮਰੀਜ਼ ਵਾਰਡ
+Intensive care at Florem Hospital	फ्लोरम हॉस्पिटल में इंटेंसिव केयर	ਫਲੋਰਮ ਹਸਪਤਾਲ ਵਿੱਚ ਇੰਟੈਂਸਿਵ ਕੇਅਰ
+Ventilator and monitoring at Florem Hospital	फ्लोरम हॉस्पिटल में वेंटिलेटर और मॉनिटरिंग	ਫਲੋਰਮ ਹਸਪਤਾਲ ਵਿੱਚ ਵੈਂਟੀਲੇਟਰ ਅਤੇ ਮੌਨੀਟਰਿੰਗ
+Front desk at Florem Hospital	फ्लोरम हॉस्पिटल का फ़्रंट डेस्क	ਫਲੋਰਮ ਹਸਪਤਾਲ ਦਾ ਫ਼੍ਰੰਟ ਡੈਸਕ
+Majitha Road, Amritsar at Florem Hospital	मजीठा रोड, अमृतसर पर फ्लोरम हॉस्पिटल	ਮਜੀਠਾ ਰੋਡ, ਅੰਮ੍ਰਿਤਸਰ 'ਤੇ ਫਲੋਰਮ ਹਸਪਤਾਲ
+Any hour	किसी भी घड़ी	ਕਿਸੇ ਵੀ ਵੇਲੇ
+The whole family	पूरा परिवार	ਪੂਰਾ ਪਰਿਵਾਰ
+Home	घर	ਘਰ
+Florem cashless service for ex-servicemen and family under ECHS	ECHS के तहत पूर्व सैनिकों और परिवार के लिए फ्लोरम की कैशलेस सेवा	ECHS ਤਹਿਤ ਸਾਬਕਾ ਫ਼ੌਜੀਆਂ ਅਤੇ ਪਰਿਵਾਰ ਲਈ ਫਲੋਰਮ ਦੀ ਕੈਸ਼ਲੈੱਸ ਸੇਵਾ
+Florem cashless service under ESIC	ESIC के तहत फ्लोरम की कैशलेस सेवा	ESIC ਤਹਿਤ ਫਲੋਰਮ ਦੀ ਕੈਸ਼ਲੈੱਸ ਸੇਵਾ
+Florem cashless service under CAPF	CAPF के तहत फ्लोरम की कैशलेस सेवा	CAPF ਤਹਿਤ ਫਲੋਰਮ ਦੀ ਕੈਸ਼ਲੈੱਸ ਸੇਵਾ
+Florem cashless service for Northern Railway employees and family	उत्तर रेलवे कर्मचारियों और परिवार के लिए फ्लोरम की कैशलेस सेवा	ਉੱਤਰੀ ਰੇਲਵੇ ਕਰਮਚਾਰੀਆਂ ਅਤੇ ਪਰਿਵਾਰ ਲਈ ਫਲੋਰਮ ਦੀ ਕੈਸ਼ਲੈੱਸ ਸੇਵਾ
+Your story, next	आपकी कहानी, अगली	ਤੁਹਾਡੀ ਕਹਾਣੀ, ਅਗਲੀ
+Florem Hospital building, Majitha Road	फ्लोरम हॉस्पिटल की बिल्डिंग, मजीठा रोड	ਫਲੋਰਮ ਹਸਪਤਾਲ ਦੀ ਬਿਲਡਿੰਗ, ਮਜੀਠਾ ਰੋਡ
+Map to Florem Hospital	फ्लोरम हॉस्पिटल तक का नक्शा	ਫਲੋਰਮ ਹਸਪਤਾਲ ਤੱਕ ਦਾ ਨਕਸ਼ਾ
+e.g. Harpreet Kaur	जैसे हरप्रीत कौर	ਜਿਵੇਂ ਹਰਪ੍ਰੀਤ ਕੌਰ
+10-digit mobile	10 अंकों का मोबाइल	10 ਅੰਕਾਂ ਦਾ ਮੋਬਾਈਲ
+e.g. 7 weeks pregnant, first visit	जैसे 7 हफ़्ते की गर्भवती, पहली विज़िट	ਜਿਵੇਂ 7 ਹਫ਼ਤਿਆਂ ਦੀ ਗਰਭਵਤੀ, ਪਹਿਲੀ ਵਿਜ਼ਿਟ
+Library section	लाइब्रेरी सेक्शन	ਲਾਇਬ੍ਰੇਰੀ ਸੈਕਸ਼ਨ
+Facebook	Facebook	Facebook
+Instagram	Instagram	Instagram
+Every heartbeat, watched	हर धड़कन पर नज़र	ਹਰ ਧੜਕਨ 'ਤੇ ਨਜ਼ਰ
+Nine months, planned with you	नौ महीने, आपके साथ मिलकर तय	ਨੌਂ ਮਹੀਨੇ, ਤੁਹਾਡੇ ਨਾਲ ਮਿਲ ਕੇ ਤੈਅ
+Your birth, your way	आपका प्रसव, आपकी पसंद से	ਤੁਹਾਡਾ ਜਣੇਪਾ, ਤੁਹਾਡੀ ਮਰਜ਼ੀ ਨਾਲ
+Every small heartbeat, watched	हर नन्ही धड़कन पर नज़र	ਹਰ ਨਿੱਕੀ ਧੜਕਨ 'ਤੇ ਨਜ਼ਰ
+Intensive care, without the transfer	इंटेंसिव केयर, बिना ट्रांसफ़र के	ਇੰਟੈਂਸਿਵ ਕੇਅਰ, ਬਿਨਾਂ ਟ੍ਰਾਂਸਫ਼ਰ ਦੇ
+Keyhole surgery, explained	की-होल सर्जरी, आसान शब्दों में	ਕੀ-ਹੋਲ ਸਰਜਰੀ, ਸੌਖੇ ਸ਼ਬਦਾਂ ਵਿੱਚ
+Kidneys, stones and the urinary tract	किडनी, पथरी और पेशाब की नली	ਕਿਡਨੀ, ਪੱਥਰੀ ਅਤੇ ਪਿਸ਼ਾਬ ਦੀ ਨਾਲੀ
+Show us where it hurts	हमें दिखाइए कहाँ दर्द है	ਸਾਨੂੰ ਵਿਖਾਓ ਕਿੱਥੇ ਦਰਦ ਹੈ
+Doctors who know your name	डॉक्टर जो आपका नाम जानते हैं	ਡਾਕਟਰ ਜੋ ਤੁਹਾਡਾ ਨਾਂ ਜਾਣਦੇ ਹਨ
+Find the right care, fast	सही देखभाल, जल्दी	ਸਹੀ ਦੇਖਭਾਲ, ਛੇਤੀ
+Twelve specialities, one roof	बारह विशेषज्ञताएँ, एक छत	ਬਾਰਾਂ ਮਾਹਿਰਤਾਵਾਂ, ਇੱਕ ਛੱਤ
+Guides from our doctors	हमारे डॉक्टरों की गाइड	ਸਾਡੇ ਡਾਕਟਰਾਂ ਦੀਆਂ ਗਾਈਡਾਂ
+One record, cashless care	एक रिकॉर्ड, कैशलेस इलाज	ਇੱਕ ਰਿਕਾਰਡ, ਕੈਸ਼ਲੈੱਸ ਇਲਾਜ
+Book, read, ask	बुक करें, पढ़ें, पूछें	ਬੁੱਕ ਕਰੋ, ਪੜ੍ਹੋ, ਪੁੱਛੋ
+Maternity	प्रसूति	ਪ੍ਰਸੂਤੀ
+Normal, painless and caesarean delivery, with anaesthesia and newborn intensive care a few steps away.	नॉर्मल, दर्द-रहित और सिज़ेरियन प्रसव, एनेस्थीसिया और नवजात इंटेंसिव केयर कुछ ही कदम दूर।	ਨਾਰਮਲ, ਦਰਦ-ਰਹਿਤ ਅਤੇ ਸਿਜ਼ੇਰੀਅਨ ਜਣੇਪਾ, ਅਨੈਸਥੀਸੀਆ ਅਤੇ ਨਵਜੰਮਿਆਂ ਦੀ ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਕੁਝ ਹੀ ਕਦਮ ਦੂਰ।
+Antenatal visits	प्रसव-पूर्व जाँच	ਜਣੇਪੇ ਤੋਂ ਪਹਿਲਾਂ ਦੀ ਜਾਂਚ
+High-risk pregnancy	हाई-रिस्क प्रेगनेंसी	ਹਾਈ-ਰਿਸਕ ਪ੍ਰੈਗਨੈਂਸੀ
+Painless delivery	दर्द-रहित प्रसव	ਦਰਦ-ਰਹਿਤ ਜਣੇਪਾ
+Caesarean section	सिज़ेरियन ऑपरेशन	ਸਿਜ਼ੇਰੀਅਨ ਓਪਰੇਸ਼ਨ
+Postnatal care	प्रसव के बाद देखभाल	ਜਣੇਪੇ ਤੋਂ ਬਾਅਦ ਦੇਖਭਾਲ
+Breastfeeding support	स्तनपान में मदद	ਛਾਤੀ ਦਾ ਦੁੱਧ ਪਿਲਾਉਣ ਵਿੱਚ ਮਦਦ
+Periods, PCOS, fibroids, infections and menopause, handled with privacy and without rush.	पीरियड्स, PCOS, फ़ाइब्रॉइड, इन्फ़ेक्शन और मेनोपॉज़, पूरी निजता के साथ और बिना जल्दबाज़ी के।	ਪੀਰੀਅਡਜ਼, PCOS, ਫ਼ਾਈਬ੍ਰੌਇਡ, ਇਨਫ਼ੈਕਸ਼ਨ ਅਤੇ ਮੀਨੋਪੌਜ਼, ਪੂਰੀ ਨਿੱਜਤਾ ਨਾਲ ਅਤੇ ਬਿਨਾਂ ਕਾਹਲੀ ਦੇ।
+Laparoscopic surgery	लेप्रोस्कोपिक सर्जरी	ਲੈਪਰੋਸਕੋਪਿਕ ਸਰਜਰੀ
+PCOS and hormone care	PCOS और हार्मोन की देखभाल	PCOS ਅਤੇ ਹਾਰਮੋਨ ਦੀ ਦੇਖਭਾਲ
+Infertility consultation	बाँझपन परामर्श	ਬਾਂਝਪਨ ਸਲਾਹ
+IVF OPD	IVF ओपीडी	IVF ਓਪੀਡੀ
+Menstrual disorders	माहवारी की समस्याएँ	ਮਾਹਵਾਰੀ ਦੀਆਂ ਸਮੱਸਿਆਵਾਂ
+Counselling	काउंसलिंग	ਕਾਊਂਸਲਿੰਗ
+Level 2B NICU for premature, low birth weight and unwell newborns, with round-the-clock neonatal cover.	समय से पहले जन्मे, कम वज़न वाले और बीमार नवजातों के लिए लेवल 2B NICU, चौबीसों घंटे नवजात विशेषज्ञ के साथ।	ਸਮੇਂ ਤੋਂ ਪਹਿਲਾਂ ਜੰਮੇ, ਘੱਟ ਭਾਰ ਵਾਲੇ ਅਤੇ ਬਿਮਾਰ ਨਵਜੰਮਿਆਂ ਲਈ ਲੈਵਲ 2B NICU, ਚੌਵੀ ਘੰਟੇ ਨਵਜੰਮਿਆਂ ਦੇ ਮਾਹਿਰ ਨਾਲ।
+Therapeutic cooling	थेराप्यूटिक कूलिंग	ਥੈਰਾਪਿਊਟਿਕ ਕੂਲਿੰਗ
+BERA and OAE hearing tests	BERA और OAE सुनने की जाँच	BERA ਅਤੇ OAE ਸੁਣਨ ਦੀ ਜਾਂਚ
+Fevers, coughs, tummy troubles, growth checks and vaccinations, from the first week to the teenage years.	बुखार, खाँसी, पेट की तकलीफ़, ग्रोथ चेक और टीके, पहले हफ़्ते से किशोर उम्र तक।	ਬੁਖ਼ਾਰ, ਖੰਘ, ਪੇਟ ਦੀ ਤਕਲੀਫ਼, ਗ੍ਰੋਥ ਚੈੱਕ ਅਤੇ ਟੀਕੇ, ਪਹਿਲੇ ਹਫ਼ਤੇ ਤੋਂ ਨੌਜਵਾਨੀ ਤੱਕ।
+Vaccinations	टीकाकरण	ਟੀਕਾਕਰਨ
+Growth and development	विकास और बढ़त	ਵਿਕਾਸ ਅਤੇ ਵਾਧਾ
+Paediatric ICU	बच्चों का ICU	ਬੱਚਿਆਂ ਦਾ ICU
+Asthma and allergies	अस्थमा और एलर्जी	ਦਮਾ ਅਤੇ ਐਲਰਜੀ
+Childhood infections	बचपन के इन्फ़ेक्शन	ਬਚਪਨ ਦੇ ਇਨਫ਼ੈਕਸ਼ਨ
+An intensive care unit with continuous monitoring for adults and children who need close watching.	वयस्कों और बच्चों के लिए लगातार निगरानी वाला इंटेंसिव केयर यूनिट, जिन्हें क़रीबी देखभाल चाहिए।	ਵੱਡਿਆਂ ਅਤੇ ਬੱਚਿਆਂ ਲਈ ਲਗਾਤਾਰ ਨਿਗਰਾਨੀ ਵਾਲਾ ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਯੂਨਿਟ, ਜਿਨ੍ਹਾਂ ਨੂੰ ਨੇੜਿਓਂ ਦੇਖਭਾਲ ਚਾਹੀਦੀ ਹੈ।
+Trauma care	ट्रॉमा केयर	ਟ੍ਰੌਮਾ ਕੇਅਰ
+Post-surgical recovery	सर्जरी के बाद रिकवरी	ਸਰਜਰੀ ਤੋਂ ਬਾਅਦ ਰਿਕਵਰੀ
+For back, joint, nerve and post-surgical pain that hasn't settled. Led by an anaesthesiologist trained in pain management.	कमर, जोड़ों, नसों और सर्जरी के बाद के उस दर्द के लिए जो ठीक नहीं हुआ। दर्द प्रबंधन में प्रशिक्षित एनेस्थीसियोलॉजिस्ट के नेतृत्व में।	ਲੱਕ, ਜੋੜਾਂ, ਨਸਾਂ ਅਤੇ ਸਰਜਰੀ ਤੋਂ ਬਾਅਦ ਦੇ ਉਸ ਦਰਦ ਲਈ ਜੋ ਠੀਕ ਨਹੀਂ ਹੋਇਆ। ਦਰਦ ਪ੍ਰਬੰਧਨ ਵਿੱਚ ਸਿਖਲਾਈ ਪ੍ਰਾਪਤ ਅਨੈਸਥੀਸੀਓਲੋਜਿਸਟ ਦੀ ਅਗਵਾਈ ਵਿੱਚ।
+Back and neck pain	कमर और गर्दन का दर्द	ਲੱਕ ਅਤੇ ਗਰਦਨ ਦਾ ਦਰਦ
+Joint pain	जोड़ों का दर्द	ਜੋੜਾਂ ਦਾ ਦਰਦ
+Nerve pain	नसों का दर्द	ਨਸਾਂ ਦਾ ਦਰਦ
+Labour analgesia	प्रसव में दर्द निवारण	ਜਣੇਪੇ ਵਿੱਚ ਦਰਦ ਨਿਵਾਰਨ
+Post-operative pain	ऑपरेशन के बाद का दर्द	ਓਪਰੇਸ਼ਨ ਤੋਂ ਬਾਅਦ ਦਾ ਦਰਦ
+Neurosurgery	न्यूरोसर्जरी	ਨਿਊਰੋਸਰਜਰੀ
+Surgical care for head and spine injuries and conditions, backed by our intensive care unit.	सिर और रीढ़ की चोटों और बीमारियों का सर्जिकल इलाज, हमारे इंटेंसिव केयर यूनिट के साथ।	ਸਿਰ ਅਤੇ ਰੀੜ੍ਹ ਦੀਆਂ ਸੱਟਾਂ ਅਤੇ ਬਿਮਾਰੀਆਂ ਦਾ ਸਰਜੀਕਲ ਇਲਾਜ, ਸਾਡੇ ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਯੂਨਿਟ ਨਾਲ।
+Head injury	सिर की चोट	ਸਿਰ ਦੀ ਸੱਟ
+Spine surgery	रीढ़ की सर्जरी	ਰੀੜ੍ਹ ਦੀ ਸਰਜਰੀ
+Trauma	ट्रॉमा	ਟ੍ਰੌਮਾ
+Burn unit	बर्न यूनिट	ਬਰਨ ਯੂਨਿਟ
+Dedicated care for burns, from dressing and infection control to recovery.	जलने के मामलों के लिए अलग देखभाल, ड्रेसिंग और इन्फ़ेक्शन नियंत्रण से लेकर रिकवरी तक।	ਸੜਨ ਦੇ ਮਾਮਲਿਆਂ ਲਈ ਵੱਖਰੀ ਦੇਖਭਾਲ, ਡ੍ਰੈਸਿੰਗ ਅਤੇ ਇਨਫ਼ੈਕਸ਼ਨ ਕੰਟਰੋਲ ਤੋਂ ਲੈ ਕੇ ਰਿਕਵਰੀ ਤੱਕ।
+Burn dressing	जले की ड्रेसिंग	ਸੜੇ ਦੀ ਡ੍ਰੈਸਿੰਗ
+Infection control	इन्फ़ेक्शन नियंत्रण	ਇਨਫ਼ੈਕਸ਼ਨ ਕੰਟਰੋਲ
+Plastic and reconstructive surgery	प्लास्टिक और रीकंस्ट्रक्टिव सर्जरी	ਪਲਾਸਟਿਕ ਅਤੇ ਰੀਕੰਸਟ੍ਰਕਟਿਵ ਸਰਜਰੀ
+General medicine	जनरल मेडिसिन	ਜਨਰਲ ਮੈਡੀਸਨ
+Fever, diabetes, blood pressure, thyroid and everyday illness, with lab and pharmacy on site.	बुखार, डायबिटीज़, ब्लड प्रेशर, थायरॉइड और रोज़मर्रा की बीमारियाँ, लैब और फ़ार्मेसी यहीं पर।	ਬੁਖ਼ਾਰ, ਸ਼ੂਗਰ, ਬਲੱਡ ਪ੍ਰੈਸ਼ਰ, ਥਾਇਰਾਇਡ ਅਤੇ ਰੋਜ਼ਾਨਾ ਦੀਆਂ ਬਿਮਾਰੀਆਂ, ਲੈਬ ਅਤੇ ਫ਼ਾਰਮੇਸੀ ਇੱਥੇ ਹੀ।
+Diabetes	डायबिटीज़	ਸ਼ੂਗਰ
+Hypertension	हाई ब्लड प्रेशर	ਹਾਈ ਬਲੱਡ ਪ੍ਰੈਸ਼ਰ
+Infections	इन्फ़ेक्शन	ਇਨਫ਼ੈਕਸ਼ਨ
+Health check-ups	हेल्थ चेक-अप	ਹੈਲਥ ਚੈੱਕ-ਅੱਪ
+Gastroenterology	गैस्ट्रोएंटेरोलॉजी	ਗੈਸਟ੍ਰੋਐਂਟਰੋਲੋਜੀ
+Acidity, liver problems, stomach pain and bowel issues, diagnosed properly and treated early.	एसिडिटी, लिवर की समस्या, पेट दर्द और आँतों की तकलीफ़, सही जाँच और जल्दी इलाज।	ਐਸਿਡਿਟੀ, ਲਿਵਰ ਦੀ ਸਮੱਸਿਆ, ਪੇਟ ਦਰਦ ਅਤੇ ਆਂਦਰਾਂ ਦੀ ਤਕਲੀਫ਼, ਸਹੀ ਜਾਂਚ ਅਤੇ ਛੇਤੀ ਇਲਾਜ।
+Acidity and ulcers	एसिडिटी और अल्सर	ਐਸਿਡਿਟੀ ਅਤੇ ਅਲਸਰ
+Liver care	लिवर की देखभाल	ਲਿਵਰ ਦੀ ਦੇਖਭਾਲ
+IBS	IBS	IBS
+Jaundice	पीलिया	ਪੀਲੀਆ
+Headaches, seizures, stroke warning signs and nerve problems.	सिरदर्द, दौरे, स्ट्रोक के चेतावनी संकेत और नसों की समस्याएँ।	ਸਿਰਦਰਦ, ਦੌਰੇ, ਸਟ੍ਰੋਕ ਦੇ ਚਿਤਾਵਨੀ ਸੰਕੇਤ ਅਤੇ ਨਸਾਂ ਦੀਆਂ ਸਮੱਸਿਆਵਾਂ।
+Seizures	दौरे	ਦੌਰੇ
+Stroke care	स्ट्रोक केयर	ਸਟ੍ਰੋਕ ਕੇਅਰ
+Migraine	माइग्रेन	ਮਾਈਗ੍ਰੇਨ
+Kidney and bladder stones, urinary problems and kidney disease.	किडनी और मूत्राशय की पथरी, पेशाब की समस्याएँ और किडनी की बीमारी।	ਕਿਡਨੀ ਅਤੇ ਮਸਾਨੇ ਦੀ ਪੱਥਰੀ, ਪਿਸ਼ਾਬ ਦੀਆਂ ਸਮੱਸਿਆਵਾਂ ਅਤੇ ਕਿਡਨੀ ਦੀ ਬਿਮਾਰੀ।
+Kidney stones	किडनी की पथरी	ਕਿਡਨੀ ਦੀ ਪੱਥਰੀ
+Bladder stones	मूत्राशय की पथरी	ਮਸਾਨੇ ਦੀ ਪੱਥਰੀ
+Urinary infections	पेशाब का इन्फ़ेक्शन	ਪਿਸ਼ਾਬ ਦਾ ਇਨਫ਼ੈਕਸ਼ਨ
+Nephrology	नेफ़्रोलॉजी	ਨੈਫ਼ਰੋਲੋਜੀ
+Dr. Swarnima Singh or Dr. Roopsi Saluja	Dr. Swarnima Singh या Dr. Roopsi Saluja	Dr. Swarnima Singh ਜਾਂ Dr. Roopsi Saluja
+Neonatology	नियोनेटोलॉजी	ਨਿਓਨੇਟੋਲੋਜੀ
+Pain Medicine	पेन मेडिसिन	ਪੇਨ ਮੈਡੀਸਨ
+Emergency and Critical Care	इमरजेंसी और क्रिटिकल केयर	ਐਮਰਜੈਂਸੀ ਅਤੇ ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ
+Duty intensivist, 24×7	ड्यूटी पर इंटेंसिविस्ट, 24×7	ਡਿਊਟੀ 'ਤੇ ਇੰਟੈਂਸਿਵਿਸਟ, 24×7
+General Medicine	जनरल मेडिसिन	ਜਨਰਲ ਮੈਡੀਸਨ
+Duty physician	ड्यूटी पर डॉक्टर	ਡਿਊਟੀ 'ਤੇ ਡਾਕਟਰ
+Gastroenterology team	गैस्ट्रोएंटेरोलॉजी टीम	ਗੈਸਟ੍ਰੋਐਂਟਰੋਲੋਜੀ ਟੀਮ
+Kidney Care and Urology	किडनी केयर और यूरोलॉजी	ਕਿਡਨੀ ਕੇਅਰ ਅਤੇ ਯੂਰੋਲੋਜੀ
+Urology team	यूरोलॉजी टीम	ਯੂਰੋਲੋਜੀ ਟੀਮ
+Burn Unit	बर्न यूनिट	ਬਰਨ ਯੂਨਿਟ
+Emergency team, 24×7	इमरजेंसी टीम, 24×7	ਐਮਰਜੈਂਸੀ ਟੀਮ, 24×7
+I'm pregnant	मैं गर्भवती हूँ	ਮੈਂ ਗਰਭਵਤੀ ਹਾਂ
+Just found out, or planning	अभी पता चला, या प्लान कर रही हूँ	ਹੁਣੇ ਪਤਾ ਲੱਗਾ, ਜਾਂ ਪਲਾਨ ਕਰ ਰਹੀ ਹਾਂ
+Book your first pregnancy visit.	गर्भावस्था की पहली विज़िट बुक करें।	ਗਰਭ ਦੀ ਪਹਿਲੀ ਵਿਜ਼ਿਟ ਬੁੱਕ ਕਰੋ।
+We'll confirm the pregnancy, date it with a scan between 6 and 9 weeks, and plan your visits.	हम गर्भावस्था की पुष्टि करेंगे, 6 से 9 हफ़्ते के बीच स्कैन से तारीख़ तय करेंगे, और आपकी विज़िट प्लान करेंगे।	ਅਸੀਂ ਗਰਭ ਦੀ ਪੁਸ਼ਟੀ ਕਰਾਂਗੇ, 6 ਤੋਂ 9 ਹਫ਼ਤਿਆਂ ਵਿਚਕਾਰ ਸਕੈਨ ਨਾਲ ਤਾਰੀਖ਼ ਤੈਅ ਕਰਾਂਗੇ, ਅਤੇ ਤੁਹਾਡੀਆਂ ਵਿਜ਼ਿਟਾਂ ਪਲਾਨ ਕਰਾਂਗੇ।
+Any earlier reports, a list of medicines you take	पहले की कोई रिपोर्ट, आपकी दवाओं की सूची	ਪਹਿਲਾਂ ਦੀ ਕੋਈ ਰਿਪੋਰਟ, ਤੁਹਾਡੀਆਂ ਦਵਾਈਆਂ ਦੀ ਸੂਚੀ
+Routine check-up or scan	रूटीन चेक-अप या स्कैन	ਰੁਟੀਨ ਚੈੱਕ-ਅੱਪ ਜਾਂ ਸਕੈਨ
+Book your antenatal visit.	अपनी प्रसव-पूर्व विज़िट बुक करें।	ਆਪਣੀ ਜਣੇਪੇ ਤੋਂ ਪਹਿਲਾਂ ਦੀ ਵਿਜ਼ਿਟ ਬੁੱਕ ਕਰੋ।
+Pick a morning slot. Your scans, blood tests and doctor visit can be done in one trip.	सुबह का समय चुनें। आपके स्कैन, ब्लड टेस्ट और डॉक्टर से मुलाक़ात एक ही बार में हो सकते हैं।	ਸਵੇਰ ਦਾ ਸਮਾਂ ਚੁਣੋ। ਤੁਹਾਡੇ ਸਕੈਨ, ਬਲੱਡ ਟੈਸਟ ਅਤੇ ਡਾਕਟਰ ਨਾਲ ਮੁਲਾਕਾਤ ਇੱਕੋ ਵਾਰ ਵਿੱਚ ਹੋ ਸਕਦੇ ਹਨ।
+Previous scans and your pregnancy file	पिछले स्कैन और आपकी गर्भावस्था की फ़ाइल	ਪਿਛਲੇ ਸਕੈਨ ਅਤੇ ਤੁਹਾਡੀ ਗਰਭ ਦੀ ਫ਼ਾਈਲ
+Bleeding or leaking fluid	ख़ून आना या पानी रिसना	ਖ਼ੂਨ ਆਉਣਾ ਜਾਂ ਪਾਣੀ ਰਿਸਣਾ
+Come in now. Don't wait for it to stop.	अभी आइए। इसके रुकने का इंतज़ार न करें।	ਹੁਣੇ ਆਓ। ਇਸਦੇ ਰੁਕਣ ਦੀ ਉਡੀਕ ਨਾ ਕਰੋ।
+Bleeding or a gush of fluid in pregnancy needs a same-hour check. Call ahead so the labour room is ready for you.	गर्भावस्था में ख़ून आना या अचानक पानी निकलना, इसकी उसी घंटे जाँच होनी चाहिए। पहले कॉल कर दें ताकि लेबर रूम आपके लिए तैयार रहे।	ਗਰਭ ਦੌਰਾਨ ਖ਼ੂਨ ਆਉਣਾ ਜਾਂ ਅਚਾਨਕ ਪਾਣੀ ਨਿਕਲਣਾ, ਇਸਦੀ ਉਸੇ ਘੰਟੇ ਜਾਂਚ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ। ਪਹਿਲਾਂ ਕਾਲ ਕਰ ਦਿਓ ਤਾਂ ਜੋ ਲੇਬਰ ਰੂਮ ਤੁਹਾਡੇ ਲਈ ਤਿਆਰ ਰਹੇ।
+Pregnancy reports, someone to accompany you	गर्भावस्था की रिपोर्ट, साथ में कोई व्यक्ति	ਗਰਭ ਦੀਆਂ ਰਿਪੋਰਟਾਂ, ਨਾਲ ਕੋਈ ਵਿਅਕਤੀ
+Bad headache, blurred vision or swelling	तेज़ सिरदर्द, धुँधला दिखना या सूजन	ਤੇਜ਼ ਸਿਰਦਰਦ, ਧੁੰਦਲਾ ਦਿਸਣਾ ਜਾਂ ਸੋਜ
+Come in now for a blood pressure check.	ब्लड प्रेशर की जाँच के लिए अभी आइए।	ਬਲੱਡ ਪ੍ਰੈਸ਼ਰ ਦੀ ਜਾਂਚ ਲਈ ਹੁਣੇ ਆਓ।
+These can be signs of preeclampsia, which can turn serious quickly. We'll check your blood pressure, urine and baby straight away.	ये प्रीक्लेम्पसिया के लक्षण हो सकते हैं, जो जल्दी गंभीर हो सकता है। हम तुरंत आपका ब्लड प्रेशर, पेशाब और शिशु की जाँच करेंगे।	ਇਹ ਪ੍ਰੀਕਲੈਂਪਸੀਆ ਦੇ ਲੱਛਣ ਹੋ ਸਕਦੇ ਹਨ, ਜੋ ਛੇਤੀ ਗੰਭੀਰ ਹੋ ਸਕਦਾ ਹੈ। ਅਸੀਂ ਤੁਰੰਤ ਤੁਹਾਡਾ ਬਲੱਡ ਪ੍ਰੈਸ਼ਰ, ਪਿਸ਼ਾਬ ਅਤੇ ਬੱਚੇ ਦੀ ਜਾਂਚ ਕਰਾਂਗੇ।
+Pregnancy reports	गर्भावस्था की रिपोर्ट	ਗਰਭ ਦੀਆਂ ਰਿਪੋਰਟਾਂ
+Baby moving less	शिशु कम हिल रहा है	ਬੱਚਾ ਘੱਟ ਹਿੱਲ ਰਿਹਾ ਹੈ
+Come in today, within the next few hours.	आज ही आइए, अगले कुछ घंटों में।	ਅੱਜ ਹੀ ਆਓ, ਅਗਲੇ ਕੁਝ ਘੰਟਿਆਂ ਵਿੱਚ।
+A drop in your baby's usual pattern of movement should always be checked with a heartbeat trace. Don't wait until tomorrow.	अगर शिशु की हलचल उसके सामान्य पैटर्न से कम हो जाए, तो धड़कन की जाँच ज़रूर करानी चाहिए। कल तक इंतज़ार न करें।	ਜੇ ਬੱਚੇ ਦੀ ਹਿਲਜੁਲ ਉਸਦੇ ਆਮ ਪੈਟਰਨ ਤੋਂ ਘੱਟ ਹੋ ਜਾਵੇ, ਤਾਂ ਧੜਕਨ ਦੀ ਜਾਂਚ ਜ਼ਰੂਰ ਕਰਵਾਉਣੀ ਚਾਹੀਦੀ ਹੈ। ਕੱਲ੍ਹ ਤੱਕ ਉਡੀਕ ਨਾ ਕਰੋ।
+Labour pains	प्रसव पीड़ा	ਜਣੇਪੇ ਦੀਆਂ ਪੀੜਾਂ
+Head to Florem. We're ready for you.	फ्लोरम आ जाइए। हम आपके लिए तैयार हैं।	ਫਲੋਰਮ ਆ ਜਾਓ। ਅਸੀਂ ਤੁਹਾਡੇ ਲਈ ਤਿਆਰ ਹਾਂ।
+Call us on the way so the labour room team is ready. Regular, strong contractions or your waters breaking mean it's time.	रास्ते में हमें कॉल कर दें ताकि लेबर रूम की टीम तैयार रहे। नियमित, तेज़ संकुचन या पानी की थैली फटना मतलब समय आ गया है।	ਰਸਤੇ ਵਿੱਚ ਸਾਨੂੰ ਕਾਲ ਕਰ ਦਿਓ ਤਾਂ ਜੋ ਲੇਬਰ ਰੂਮ ਦੀ ਟੀਮ ਤਿਆਰ ਰਹੇ। ਨਿਯਮਤ, ਤੇਜ਼ ਪੀੜਾਂ ਜਾਂ ਪਾਣੀ ਦੀ ਥੈਲੀ ਫਟਣ ਦਾ ਮਤਲਬ ਹੈ ਸਮਾਂ ਆ ਗਿਆ ਹੈ।
+Hospital bag, ID, insurance card, pregnancy file	अस्पताल का बैग, पहचान पत्र, बीमा कार्ड, गर्भावस्था की फ़ाइल	ਹਸਪਤਾਲ ਦਾ ਬੈਗ, ਪਛਾਣ ਪੱਤਰ, ਬੀਮਾ ਕਾਰਡ, ਗਰਭ ਦੀ ਫ਼ਾਈਲ
+My baby (under 1)	मेरा शिशु (1 साल से कम)	ਮੇਰਾ ਬੱਚਾ (1 ਸਾਲ ਤੋਂ ਘੱਟ)
+Breathing fast or with effort	तेज़ या मुश्किल से साँस लेना	ਤੇਜ਼ ਜਾਂ ਔਖੇ ਸਾਹ ਲੈਣਾ
+Come in now.	अभी आइए।	ਹੁਣੇ ਆਓ।
+Fast breathing, grunting, or the skin pulling in between the ribs needs an urgent check by our neonatal team.	तेज़ साँस, घुरघुराहट, या पसलियों के बीच त्वचा का अंदर खिंचना, इनकी हमारी नवजात टीम से तुरंत जाँच ज़रूरी है।	ਤੇਜ਼ ਸਾਹ, ਘੁਰਘੁਰਾਹਟ, ਜਾਂ ਪਸਲੀਆਂ ਵਿਚਕਾਰ ਚਮੜੀ ਦਾ ਅੰਦਰ ਖਿੱਚਣਾ, ਇਹਨਾਂ ਦੀ ਸਾਡੀ ਨਵਜੰਮਿਆਂ ਦੀ ਟੀਮ ਤੋਂ ਤੁਰੰਤ ਜਾਂਚ ਜ਼ਰੂਰੀ ਹੈ।
+Birth and discharge papers	जन्म और डिस्चार्ज के काग़ज़	ਜਨਮ ਅਤੇ ਡਿਸਚਾਰਜ ਦੇ ਕਾਗ਼ਜ਼
+Not feeding, very sleepy	दूध नहीं पी रहा, बहुत सुस्त	ਦੁੱਧ ਨਹੀਂ ਪੀ ਰਿਹਾ, ਬਹੁਤ ਸੁਸਤ
+Come in today, as soon as you can.	आज ही आइए, जितनी जल्दी हो सके।	ਅੱਜ ਹੀ ਆਓ, ਜਿੰਨੀ ਛੇਤੀ ਹੋ ਸਕੇ।
+A newborn who won't feed or is hard to wake needs to be seen the same day.	जो नवजात दूध न पिए या मुश्किल से जागे, उसे उसी दिन दिखाना चाहिए।	ਜੋ ਨਵਜੰਮਿਆ ਦੁੱਧ ਨਾ ਪੀਵੇ ਜਾਂ ਔਖਾ ਜਾਗੇ, ਉਸਨੂੰ ਉਸੇ ਦਿਨ ਵਿਖਾਉਣਾ ਚਾਹੀਦਾ ਹੈ।
+Birth papers, feeding notes if you have them	जन्म के काग़ज़, दूध पिलाने के नोट अगर हों	ਜਨਮ ਦੇ ਕਾਗ਼ਜ਼, ਦੁੱਧ ਪਿਲਾਉਣ ਦੇ ਨੋਟ ਜੇ ਹੋਣ
+Fever under 3 months	3 महीने से कम उम्र में बुखार	3 ਮਹੀਨੇ ਤੋਂ ਘੱਟ ਉਮਰ ਵਿੱਚ ਬੁਖ਼ਾਰ
+Any fever of 38°C or more in a baby under three months must be checked the same day, even if they seem well.	तीन महीने से छोटे शिशु में 38°C या उससे ज़्यादा बुखार की उसी दिन जाँच होनी चाहिए, भले ही वह ठीक लगे।	ਤਿੰਨ ਮਹੀਨਿਆਂ ਤੋਂ ਛੋਟੇ ਬੱਚੇ ਵਿੱਚ 38°C ਜਾਂ ਉਸ ਤੋਂ ਵੱਧ ਬੁਖ਼ਾਰ ਦੀ ਉਸੇ ਦਿਨ ਜਾਂਚ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ, ਭਾਵੇਂ ਉਹ ਠੀਕ ਲੱਗੇ।
+Thermometer reading, birth papers	थर्मामीटर की रीडिंग, जन्म के काग़ज़	ਥਰਮਾਮੀਟਰ ਦੀ ਰੀਡਿੰਗ, ਜਨਮ ਦੇ ਕਾਗ਼ਜ਼
+Yellow skin or eyes	त्वचा या आँखें पीली	ਚਮੜੀ ਜਾਂ ਅੱਖਾਂ ਪੀਲੀਆਂ
+Get it checked today.	आज ही जाँच कराएँ।	ਅੱਜ ਹੀ ਜਾਂਚ ਕਰਵਾਓ।
+Mild jaundice is common in the first week, but it needs a quick bilirubin check to decide if treatment is needed.	पहले हफ़्ते में हल्का पीलिया आम है, लेकिन इलाज की ज़रूरत है या नहीं, यह जानने के लिए बिलीरुबिन की जल्दी जाँच ज़रूरी है।	ਪਹਿਲੇ ਹਫ਼ਤੇ ਵਿੱਚ ਹਲਕਾ ਪੀਲੀਆ ਆਮ ਹੈ, ਪਰ ਇਲਾਜ ਦੀ ਲੋੜ ਹੈ ਜਾਂ ਨਹੀਂ, ਇਹ ਜਾਣਨ ਲਈ ਬਿਲੀਰੂਬਿਨ ਦੀ ਛੇਤੀ ਜਾਂਚ ਜ਼ਰੂਰੀ ਹੈ।
+Born early or small, follow-up	समय से पहले या कम वज़न में जन्मा, फ़ॉलो-अप	ਸਮੇਂ ਤੋਂ ਪਹਿਲਾਂ ਜਾਂ ਘੱਟ ਭਾਰ ਨਾਲ ਜੰਮਿਆ, ਫ਼ੌਲੋ-ਅੱਪ
+Book a NICU follow-up.	NICU फ़ॉलो-अप बुक करें।	NICU ਫ਼ੌਲੋ-ਅੱਪ ਬੁੱਕ ਕਰੋ।
+We track growth, hearing, eyes and development for babies who started life early.	जिन शिशुओं की ज़िंदगी जल्दी शुरू हुई, उनकी बढ़त, सुनने, आँखों और विकास पर हम नज़र रखते हैं।	ਜਿਨ੍ਹਾਂ ਬੱਚਿਆਂ ਦੀ ਜ਼ਿੰਦਗੀ ਛੇਤੀ ਸ਼ੁਰੂ ਹੋਈ, ਉਹਨਾਂ ਦੇ ਵਾਧੇ, ਸੁਣਨ, ਅੱਖਾਂ ਅਤੇ ਵਿਕਾਸ 'ਤੇ ਅਸੀਂ ਨਜ਼ਰ ਰੱਖਦੇ ਹਾਂ।
+NICU discharge summary	NICU डिस्चार्ज समरी	NICU ਡਿਸਚਾਰਜ ਸਮਰੀ
+Vaccination or growth check	टीका या ग्रोथ चेक	ਟੀਕਾ ਜਾਂ ਗ੍ਰੋਥ ਚੈੱਕ
+Book a well-baby visit.	शिशु की रूटीन जाँच बुक करें।	ਬੱਚੇ ਦੀ ਰੁਟੀਨ ਜਾਂਚ ਬੁੱਕ ਕਰੋ।
+We'll weigh, measure and vaccinate, and answer every question on your list.	हम वज़न और लंबाई देखेंगे, टीका लगाएँगे, और आपकी सूची के हर सवाल का जवाब देंगे।	ਅਸੀਂ ਭਾਰ ਅਤੇ ਲੰਬਾਈ ਵੇਖਾਂਗੇ, ਟੀਕਾ ਲਗਾਵਾਂਗੇ, ਅਤੇ ਤੁਹਾਡੀ ਸੂਚੀ ਦੇ ਹਰ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦੇਵਾਂਗੇ।
+Vaccination card	टीकाकरण कार्ड	ਟੀਕਾਕਰਨ ਕਾਰਡ
+My child	मेरा बच्चा	ਮੇਰਾ ਬੱਚਾ
+Difficulty breathing	साँस लेने में तकलीफ़	ਸਾਹ ਲੈਣ ਵਿੱਚ ਤਕਲੀਫ਼
+Wheezing, breathing hard, or lips turning blue needs emergency care. Our paediatric ICU is open round the clock.	सीटी जैसी आवाज़, ज़ोर लगाकर साँस लेना, या होंठ नीले पड़ना, इसके लिए इमरजेंसी इलाज चाहिए। हमारा बच्चों का ICU चौबीसों घंटे खुला है।	ਸੀਟੀ ਵਰਗੀ ਆਵਾਜ਼, ਜ਼ੋਰ ਲਾ ਕੇ ਸਾਹ ਲੈਣਾ, ਜਾਂ ਬੁੱਲ੍ਹ ਨੀਲੇ ਪੈਣਾ, ਇਸ ਲਈ ਐਮਰਜੈਂਸੀ ਇਲਾਜ ਚਾਹੀਦਾ ਹੈ। ਸਾਡਾ ਬੱਚਿਆਂ ਦਾ ICU ਚੌਵੀ ਘੰਟੇ ਖੁੱਲ੍ਹਾ ਹੈ।
+Any inhalers or medicines	कोई इनहेलर या दवाएँ	ਕੋਈ ਇਨਹੇਲਰ ਜਾਂ ਦਵਾਈਆਂ
+Fit or seizure	दौरा या झटके	ਦੌਰਾ ਜਾਂ ਝਟਕੇ
+Lay your child on their side and come straight to emergency. Note the time it started if you can.	बच्चे को करवट लिटाएँ और सीधे इमरजेंसी आएँ। हो सके तो शुरू होने का समय नोट कर लें।	ਬੱਚੇ ਨੂੰ ਵੱਖੀ ਭਾਰ ਲਿਟਾਓ ਅਤੇ ਸਿੱਧਾ ਐਮਰਜੈਂਸੀ ਆਓ। ਹੋ ਸਕੇ ਤਾਂ ਸ਼ੁਰੂ ਹੋਣ ਦਾ ਸਮਾਂ ਨੋਟ ਕਰ ਲਓ।
+Medicines your child takes	बच्चे की दवाएँ	ਬੱਚੇ ਦੀਆਂ ਦਵਾਈਆਂ
+Fever	बुखार	ਬੁਖ਼ਾਰ
+See a paediatrician today.	आज ही शिशु रोग विशेषज्ञ को दिखाएँ।	ਅੱਜ ਹੀ ਬੱਚਿਆਂ ਦੇ ਮਾਹਿਰ ਨੂੰ ਵਿਖਾਓ।
+Most fevers are viral, but a check helps rule out infections that need treatment. Come at once if your child is drowsy, has a rash that doesn't fade, or won't drink.	ज़्यादातर बुखार वायरल होते हैं, लेकिन जाँच से उन इन्फ़ेक्शन का पता चलता है जिनका इलाज ज़रूरी है। अगर बच्चा सुस्त है, ऐसे दाने हैं जो दबाने पर फीके न हों, या पानी नहीं पी रहा, तो तुरंत आइए।	ਜ਼ਿਆਦਾਤਰ ਬੁਖ਼ਾਰ ਵਾਇਰਲ ਹੁੰਦੇ ਹਨ, ਪਰ ਜਾਂਚ ਨਾਲ ਉਹਨਾਂ ਇਨਫ਼ੈਕਸ਼ਨਾਂ ਦਾ ਪਤਾ ਲੱਗਦਾ ਹੈ ਜਿਨ੍ਹਾਂ ਦਾ ਇਲਾਜ ਜ਼ਰੂਰੀ ਹੈ। ਜੇ ਬੱਚਾ ਸੁਸਤ ਹੈ, ਅਜਿਹੇ ਦਾਣੇ ਹਨ ਜੋ ਦਬਾਉਣ 'ਤੇ ਫਿੱਕੇ ਨਾ ਪੈਣ, ਜਾਂ ਪਾਣੀ ਨਹੀਂ ਪੀ ਰਿਹਾ, ਤਾਂ ਤੁਰੰਤ ਆਓ।
+Temperature readings, medicines given	तापमान की रीडिंग, दी गई दवाएँ	ਤਾਪਮਾਨ ਦੀ ਰੀਡਿੰਗ, ਦਿੱਤੀਆਂ ਦਵਾਈਆਂ
+Tummy pain, vomiting or loose motions	पेट दर्द, उल्टी या दस्त	ਪੇਟ ਦਰਦ, ਉਲਟੀ ਜਾਂ ਦਸਤ
+We'll check for dehydration first. Come in sooner if there's blood, no urine for 8 hours, or constant pain.	हम सबसे पहले पानी की कमी देखेंगे। अगर ख़ून आ रहा हो, 8 घंटे से पेशाब न आया हो, या लगातार दर्द हो, तो जल्दी आइए।	ਅਸੀਂ ਸਭ ਤੋਂ ਪਹਿਲਾਂ ਪਾਣੀ ਦੀ ਕਮੀ ਵੇਖਾਂਗੇ। ਜੇ ਖ਼ੂਨ ਆ ਰਿਹਾ ਹੋਵੇ, 8 ਘੰਟਿਆਂ ਤੋਂ ਪਿਸ਼ਾਬ ਨਾ ਆਇਆ ਹੋਵੇ, ਜਾਂ ਲਗਾਤਾਰ ਦਰਦ ਹੋਵੇ, ਤਾਂ ਛੇਤੀ ਆਓ।
+Medicines given	दी गई दवाएँ	ਦਿੱਤੀਆਂ ਦਵਾਈਆਂ
+Check-up or vaccines	चेक-अप या टीके	ਚੈੱਕ-ਅੱਪ ਜਾਂ ਟੀਕੇ
+Book a check-up.	चेक-अप बुक करें।	ਚੈੱਕ-ਅੱਪ ਬੁੱਕ ਕਰੋ।
+Growth, development, vision and vaccines, all in one visit.	बढ़त, विकास, आँखें और टीके, सब एक ही विज़िट में।	ਵਾਧਾ, ਵਿਕਾਸ, ਅੱਖਾਂ ਅਤੇ ਟੀਕੇ, ਸਭ ਇੱਕੋ ਵਿਜ਼ਿਟ ਵਿੱਚ।
+Me or an adult	मैं या कोई वयस्क	ਮੈਂ ਜਾਂ ਕੋਈ ਵੱਡਾ
+Chest pain or breathlessness	सीने में दर्द या साँस फूलना	ਛਾਤੀ ਵਿੱਚ ਦਰਦ ਜਾਂ ਸਾਹ ਚੜ੍ਹਨਾ
+Call us and come now.	हमें कॉल करें और अभी आइए।	ਸਾਨੂੰ ਕਾਲ ਕਰੋ ਅਤੇ ਹੁਣੇ ਆਓ।
+Don't drive yourself. Our emergency and critical care team is ready 24×7.	ख़ुद गाड़ी चलाकर न आएँ। हमारी इमरजेंसी और क्रिटिकल केयर टीम 24×7 तैयार है।	ਆਪ ਗੱਡੀ ਚਲਾ ਕੇ ਨਾ ਆਓ। ਸਾਡੀ ਐਮਰਜੈਂਸੀ ਅਤੇ ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ ਟੀਮ 24×7 ਤਿਆਰ ਹੈ।
+Medicines, previous reports	दवाएँ, पिछली रिपोर्ट	ਦਵਾਈਆਂ, ਪਿਛਲੀਆਂ ਰਿਪੋਰਟਾਂ
+Face drooping, weakness, slurred speech	चेहरा लटकना, कमज़ोरी, ज़ुबान लड़खड़ाना	ਚਿਹਰਾ ਲਟਕਣਾ, ਕਮਜ਼ੋਰੀ, ਜ਼ੁਬਾਨ ਥਥਲਾਉਣਾ
+Come now. Every minute counts.	अभी आइए। हर मिनट क़ीमती है।	ਹੁਣੇ ਆਓ। ਹਰ ਮਿੰਟ ਕੀਮਤੀ ਹੈ।
+These are stroke warning signs. Note the time they started and call us on the way.	ये स्ट्रोक के चेतावनी संकेत हैं। शुरू होने का समय नोट करें और रास्ते में हमें कॉल करें।	ਇਹ ਸਟ੍ਰੋਕ ਦੇ ਚਿਤਾਵਨੀ ਸੰਕੇਤ ਹਨ। ਸ਼ੁਰੂ ਹੋਣ ਦਾ ਸਮਾਂ ਨੋਟ ਕਰੋ ਅਤੇ ਰਸਤੇ ਵਿੱਚ ਸਾਨੂੰ ਕਾਲ ਕਰੋ।
+Medicines list	दवाओं की सूची	ਦਵਾਈਆਂ ਦੀ ਸੂਚੀ
+A burn	जलना	ਸੜਨਾ
+Cool it and come in.	ठंडा करें और आ जाइए।	ਠੰਢਾ ਕਰੋ ਅਤੇ ਆ ਜਾਓ।
+Run cool, not icy, water over the burn for 20 minutes, cover it loosely with cling film or a clean cloth, and come to emergency.	जली जगह पर 20 मिनट तक ठंडा पानी डालें, बर्फ़ जैसा नहीं। फिर क्लिंग फ़िल्म या साफ़ कपड़े से हल्का ढकें और इमरजेंसी आएँ।	ਸੜੀ ਥਾਂ 'ਤੇ 20 ਮਿੰਟ ਤੱਕ ਠੰਢਾ ਪਾਣੀ ਪਾਓ, ਬਰਫ਼ ਵਰਗਾ ਨਹੀਂ। ਫਿਰ ਕਲਿੰਗ ਫ਼ਿਲਮ ਜਾਂ ਸਾਫ਼ ਕੱਪੜੇ ਨਾਲ ਹਲਕਾ ਢਕੋ ਅਤੇ ਐਮਰਜੈਂਸੀ ਆਓ।
+Nothing. Just come.	कुछ नहीं। बस आ जाइए।	ਕੁਝ ਨਹੀਂ। ਬਸ ਆ ਜਾਓ।
+Kidney stone pain	किडनी की पथरी का दर्द	ਕਿਡਨੀ ਦੀ ਪੱਥਰੀ ਦਾ ਦਰਦ
+Come in today.	आज ही आइए।	ਅੱਜ ਹੀ ਆਓ।
+Severe flank pain needs relief and a scan. Come at once if you also have fever or can't pass urine.	बगल में तेज़ दर्द के लिए राहत और स्कैन ज़रूरी है। अगर बुखार भी हो या पेशाब न आ रहा हो, तो तुरंत आइए।	ਵੱਖੀ ਵਿੱਚ ਤੇਜ਼ ਦਰਦ ਲਈ ਰਾਹਤ ਅਤੇ ਸਕੈਨ ਜ਼ਰੂਰੀ ਹੈ। ਜੇ ਬੁਖ਼ਾਰ ਵੀ ਹੋਵੇ ਜਾਂ ਪਿਸ਼ਾਬ ਨਾ ਆ ਰਿਹਾ ਹੋਵੇ, ਤਾਂ ਤੁਰੰਤ ਆਓ।
+Previous scans	पिछले स्कैन	ਪਿਛਲੇ ਸਕੈਨ
+Periods, PCOS or fertility	पीरियड्स, PCOS या फ़र्टिलिटी	ਪੀਰੀਅਡਜ਼, PCOS ਜਾਂ ਫ਼ਰਟਿਲਿਟੀ
+Book a gynaecology visit.	स्त्री रोग विज़िट बुक करें।	ਇਸਤਰੀ ਰੋਗ ਵਿਜ਼ਿਟ ਬੁੱਕ ਕਰੋ।
+A private, unhurried consultation. Bring a note of your last few cycles if you can.	निजी और बिना जल्दबाज़ी का परामर्श। हो सके तो पिछले कुछ महीनों की माहवारी की तारीख़ें लिखकर लाएँ।	ਨਿੱਜੀ ਅਤੇ ਬਿਨਾਂ ਕਾਹਲੀ ਦੀ ਸਲਾਹ। ਹੋ ਸਕੇ ਤਾਂ ਪਿਛਲੇ ਕੁਝ ਮਹੀਨਿਆਂ ਦੀ ਮਾਹਵਾਰੀ ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ ਲਿਖ ਕੇ ਲਿਆਓ।
+Cycle dates, previous reports	माहवारी की तारीख़ें, पिछली रिपोर्ट	ਮਾਹਵਾਰੀ ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ, ਪਿਛਲੀਆਂ ਰਿਪੋਰਟਾਂ
+Pain that won't go away	दर्द जो जा नहीं रहा	ਦਰਦ ਜੋ ਜਾ ਨਹੀਂ ਰਿਹਾ
+Book with our pain specialist.	हमारे पेन स्पेशलिस्ट से बुक करें।	ਸਾਡੇ ਪੇਨ ਸਪੈਸ਼ਲਿਸਟ ਨਾਲ ਬੁੱਕ ਕਰੋ।
+Back, joint or nerve pain lasting weeks deserves a proper plan, not just more tablets.	हफ़्तों से चल रहे कमर, जोड़ों या नसों के दर्द के लिए सही प्लान चाहिए, सिर्फ़ और गोलियाँ नहीं।	ਹਫ਼ਤਿਆਂ ਤੋਂ ਚੱਲ ਰਹੇ ਲੱਕ, ਜੋੜਾਂ ਜਾਂ ਨਸਾਂ ਦੇ ਦਰਦ ਲਈ ਸਹੀ ਪਲਾਨ ਚਾਹੀਦਾ ਹੈ, ਸਿਰਫ਼ ਹੋਰ ਗੋਲੀਆਂ ਨਹੀਂ।
+X-rays or MRI if done	एक्स-रे या MRI, अगर कराया हो	ਐਕਸ-ਰੇ ਜਾਂ MRI, ਜੇ ਕਰਵਾਇਆ ਹੋਵੇ
+Acidity, liver or stomach trouble	एसिडिटी, लिवर या पेट की तकलीफ़	ਐਸਿਡਿਟੀ, ਲਿਵਰ ਜਾਂ ਪੇਟ ਦੀ ਤਕਲੀਫ਼
+Book a gastroenterology visit.	गैस्ट्रोएंटेरोलॉजी विज़िट बुक करें।	ਗੈਸਟ੍ਰੋਐਂਟਰੋਲੋਜੀ ਵਿਜ਼ਿਟ ਬੁੱਕ ਕਰੋ।
+Come sooner if you notice black stools, vomiting blood, or yellow eyes.	अगर काला मल, ख़ून की उल्टी या पीली आँखें दिखें, तो जल्दी आइए।	ਜੇ ਕਾਲਾ ਮਲ, ਖ਼ੂਨ ਦੀ ਉਲਟੀ ਜਾਂ ਪੀਲੀਆਂ ਅੱਖਾਂ ਦਿਸਣ, ਤਾਂ ਛੇਤੀ ਆਓ।
+Previous reports	पिछली रिपोर्ट	ਪਿਛਲੀਆਂ ਰਿਪੋਰਟਾਂ
+Fever, sugar or BP	बुखार, शुगर या BP	ਬੁਖ਼ਾਰ, ਸ਼ੂਗਰ ਜਾਂ BP
+Book a general medicine visit.	जनरल मेडिसिन विज़िट बुक करें।	ਜਨਰਲ ਮੈਡੀਸਨ ਵਿਜ਼ਿਟ ਬੁੱਕ ਕਰੋ।
+Our lab is on site, so tests and results can happen on the same day.	हमारी लैब यहीं पर है, इसलिए टेस्ट और रिज़ल्ट उसी दिन हो सकते हैं।	ਸਾਡੀ ਲੈਬ ਇੱਥੇ ਹੀ ਹੈ, ਇਸ ਲਈ ਟੈਸਟ ਅਤੇ ਨਤੀਜੇ ਉਸੇ ਦਿਨ ਹੋ ਸਕਦੇ ਹਨ।
+Medicines list, glucometer readings	दवाओं की सूची, ग्लूकोमीटर रीडिंग	ਦਵਾਈਆਂ ਦੀ ਸੂਚੀ, ਗਲੂਕੋਮੀਟਰ ਰੀਡਿੰਗ
+Poppy seed to blueberry	खसखस के दाने से ब्लूबेरी तक	ਖ਼ਸਖ਼ਸ ਦੇ ਦਾਣੇ ਤੋਂ ਬਲੂਬੈਰੀ ਤੱਕ
+A heartbeat begins.	धड़कन शुरू होती है।	ਧੜਕਨ ਸ਼ੁਰੂ ਹੁੰਦੀ ਹੈ।
+Around week 6 a tiny heartbeat can be seen on scan. The brain, spine and heart are forming.	लगभग 6वें हफ़्ते में स्कैन पर एक नन्ही धड़कन दिख सकती है। दिमाग़, रीढ़ और दिल बन रहे हैं।	ਲਗਭਗ 6ਵੇਂ ਹਫ਼ਤੇ ਵਿੱਚ ਸਕੈਨ 'ਤੇ ਇੱਕ ਨਿੱਕੀ ਧੜਕਨ ਦਿਸ ਸਕਦੀ ਹੈ। ਦਿਮਾਗ਼, ਰੀੜ੍ਹ ਅਤੇ ਦਿਲ ਬਣ ਰਹੇ ਹਨ।
+First visit and a dating scan between 6 and 9 weeks. Folic acid every day.	पहली विज़िट और 6 से 9 हफ़्ते के बीच तारीख़ तय करने वाला स्कैन। रोज़ फ़ोलिक एसिड।	ਪਹਿਲੀ ਵਿਜ਼ਿਟ ਅਤੇ 6 ਤੋਂ 9 ਹਫ਼ਤਿਆਂ ਵਿਚਕਾਰ ਤਾਰੀਖ਼ ਤੈਅ ਕਰਨ ਵਾਲਾ ਸਕੈਨ। ਰੋਜ਼ ਫ਼ੋਲਿਕ ਐਸਿਡ।
+Bleeding, severe one-sided pain or fainting. Come in at once.	ख़ून आना, एक तरफ़ तेज़ दर्द या बेहोशी। तुरंत आइए।	ਖ਼ੂਨ ਆਉਣਾ, ਇੱਕ ਪਾਸੇ ਤੇਜ਼ ਦਰਦ ਜਾਂ ਬੇਹੋਸ਼ੀ। ਤੁਰੰਤ ਆਓ।
+Raspberry to strawberry	रसभरी से स्ट्रॉबेरी तक	ਰਸਭਰੀ ਤੋਂ ਸਟ੍ਰਾਬੈਰੀ ਤੱਕ
+All the major organs are forming.	सभी बड़े अंग बन रहे हैं।	ਸਾਰੇ ਵੱਡੇ ਅੰਗ ਬਣ ਰਹੇ ਹਨ।
+Fingers and toes appear. Your baby starts small movements you can't feel yet.	उँगलियाँ बनने लगती हैं। आपका शिशु छोटी-छोटी हरकतें करने लगता है जो अभी आपको महसूस नहीं होतीं।	ਉਂਗਲਾਂ ਬਣਨ ਲੱਗਦੀਆਂ ਹਨ। ਤੁਹਾਡਾ ਬੱਚਾ ਛੋਟੀਆਂ-ਛੋਟੀਆਂ ਹਰਕਤਾਂ ਕਰਨ ਲੱਗਦਾ ਹੈ ਜੋ ਅਜੇ ਤੁਹਾਨੂੰ ਮਹਿਸੂਸ ਨਹੀਂ ਹੁੰਦੀਆਂ।
+Blood group, haemoglobin, thyroid, sugar and infection screening.	ब्लड ग्रुप, हीमोग्लोबिन, थायरॉइड, शुगर और इन्फ़ेक्शन की जाँच।	ਬਲੱਡ ਗਰੁੱਪ, ਹੀਮੋਗਲੋਬਿਨ, ਥਾਇਰਾਇਡ, ਸ਼ੂਗਰ ਅਤੇ ਇਨਫ਼ੈਕਸ਼ਨ ਦੀ ਜਾਂਚ।
+Vomiting so much you can't keep fluids down.	इतनी उल्टी कि पानी भी न टिके।	ਇੰਨੀ ਉਲਟੀ ਕਿ ਪਾਣੀ ਵੀ ਨਾ ਟਿਕੇ।
+Lime to lemon	छोटे नींबू से बड़े नींबू तक	ਛੋਟੇ ਨਿੰਬੂ ਤੋਂ ਵੱਡੇ ਨਿੰਬੂ ਤੱਕ
+The first trimester ends.	पहली तिमाही पूरी होती है।	ਪਹਿਲੀ ਤਿਮਾਹੀ ਪੂਰੀ ਹੁੰਦੀ ਹੈ।
+Your baby is fully formed and now mainly grows. Nausea often eases soon.	आपका शिशु पूरी तरह बन चुका है और अब मुख्य रूप से बढ़ता है। जी मिचलाना अक्सर जल्दी कम हो जाता है।	ਤੁਹਾਡਾ ਬੱਚਾ ਪੂਰੀ ਤਰ੍ਹਾਂ ਬਣ ਚੁੱਕਾ ਹੈ ਅਤੇ ਹੁਣ ਮੁੱਖ ਤੌਰ 'ਤੇ ਵਧਦਾ ਹੈ। ਜੀਅ ਕੱਚਾ ਹੋਣਾ ਅਕਸਰ ਛੇਤੀ ਘਟ ਜਾਂਦਾ ਹੈ।
+NT scan and double marker blood test between 11 and 13 weeks.	11 से 13 हफ़्ते के बीच NT स्कैन और डबल मार्कर ब्लड टेस्ट।	11 ਤੋਂ 13 ਹਫ਼ਤਿਆਂ ਵਿਚਕਾਰ NT ਸਕੈਨ ਅਤੇ ਡਬਲ ਮਾਰਕਰ ਬਲੱਡ ਟੈਸਟ।
+Any bleeding or cramping.	किसी भी तरह का ख़ून आना या ऐंठन।	ਕਿਸੇ ਵੀ ਤਰ੍ਹਾਂ ਦਾ ਖ਼ੂਨ ਆਉਣਾ ਜਾਂ ਮਰੋੜ।
+Peach to pear	आड़ू से नाशपाती तक	ਆੜੂ ਤੋਂ ਨਾਸ਼ਪਾਤੀ ਤੱਕ
+Energy usually comes back.	ऊर्जा आम तौर पर लौट आती है।	ਤਾਕਤ ਆਮ ਤੌਰ 'ਤੇ ਮੁੜ ਆਉਂਦੀ ਹੈ।
+Your baby can make faces and their skeleton is hardening.	आपका शिशु चेहरे के भाव बना सकता है और उसकी हड्डियाँ मज़बूत हो रही हैं।	ਤੁਹਾਡਾ ਬੱਚਾ ਚਿਹਰੇ ਦੇ ਹਾਵ-ਭਾਵ ਬਣਾ ਸਕਦਾ ਹੈ ਅਤੇ ਉਸਦੀਆਂ ਹੱਡੀਆਂ ਮਜ਼ਬੂਤ ਹੋ ਰਹੀਆਂ ਹਨ।
+Routine visit, blood pressure and weight. Tetanus vaccine as advised.	रूटीन विज़िट, ब्लड प्रेशर और वज़न। सलाह के अनुसार टिटनेस का टीका।	ਰੁਟੀਨ ਵਿਜ਼ਿਟ, ਬਲੱਡ ਪ੍ਰੈਸ਼ਰ ਅਤੇ ਭਾਰ। ਸਲਾਹ ਮੁਤਾਬਕ ਟੈਟਨਸ ਦਾ ਟੀਕਾ।
+Burning urine or fever.	पेशाब में जलन या बुखार।	ਪਿਸ਼ਾਬ ਵਿੱਚ ਜਲਨ ਜਾਂ ਬੁਖ਼ਾਰ।
+Bell pepper to banana	शिमला मिर्च से केले तक	ਸ਼ਿਮਲਾ ਮਿਰਚ ਤੋਂ ਕੇਲੇ ਤੱਕ
+You may feel the first flutters.	आपको पहली हलचल महसूस हो सकती है।	ਤੁਹਾਨੂੰ ਪਹਿਲੀ ਹਿਲਜੁਲ ਮਹਿਸੂਸ ਹੋ ਸਕਦੀ ਹੈ।
+Hearing develops. Most mothers feel movement between 18 and 22 weeks.	सुनने की क्षमता बनती है। ज़्यादातर माँओं को 18 से 22 हफ़्ते के बीच हलचल महसूस होती है।	ਸੁਣਨ ਦੀ ਸਮਰੱਥਾ ਬਣਦੀ ਹੈ। ਜ਼ਿਆਦਾਤਰ ਮਾਵਾਂ ਨੂੰ 18 ਤੋਂ 22 ਹਫ਼ਤਿਆਂ ਵਿਚਕਾਰ ਹਿਲਜੁਲ ਮਹਿਸੂਸ ਹੁੰਦੀ ਹੈ।
+Anomaly scan between 18 and 22 weeks to check every organ in detail.	हर अंग की बारीकी से जाँच के लिए 18 से 22 हफ़्ते के बीच एनॉमली स्कैन।	ਹਰ ਅੰਗ ਦੀ ਬਾਰੀਕੀ ਨਾਲ ਜਾਂਚ ਲਈ 18 ਤੋਂ 22 ਹਫ਼ਤਿਆਂ ਵਿਚਕਾਰ ਐਨੋਮਲੀ ਸਕੈਨ।
+Leaking fluid or regular tightenings.	पानी रिसना या बार-बार पेट कसना।	ਪਾਣੀ ਰਿਸਣਾ ਜਾਂ ਵਾਰ-ਵਾਰ ਪੇਟ ਕੱਸਣਾ।
+Corn to aubergine	भुट्टे से बैंगन तक	ਛੱਲੀ ਤੋਂ ਬੈਂਗਣ ਤੱਕ
+Your baby's lungs are getting ready.	आपके शिशु के फेफड़े तैयार हो रहे हैं।	ਤੁਹਾਡੇ ਬੱਚੇ ਦੇ ਫੇਫੜੇ ਤਿਆਰ ਹੋ ਰਹੇ ਹਨ।
+Your baby's eyes open and they respond to your voice.	आपके शिशु की आँखें खुलती हैं और वह आपकी आवाज़ पर प्रतिक्रिया देता है।	ਤੁਹਾਡੇ ਬੱਚੇ ਦੀਆਂ ਅੱਖਾਂ ਖੁੱਲ੍ਹਦੀਆਂ ਹਨ ਅਤੇ ਉਹ ਤੁਹਾਡੀ ਆਵਾਜ਼ 'ਤੇ ਪ੍ਰਤੀਕਿਰਿਆ ਦਿੰਦਾ ਹੈ।
+Glucose tolerance test for gestational diabetes between 24 and 28 weeks.	24 से 28 हफ़्ते के बीच गर्भकालीन डायबिटीज़ के लिए ग्लूकोज़ टॉलरेंस टेस्ट।	24 ਤੋਂ 28 ਹਫ਼ਤਿਆਂ ਵਿਚਕਾਰ ਗਰਭ ਦੀ ਸ਼ੂਗਰ ਲਈ ਗਲੂਕੋਜ਼ ਟੌਲਰੈਂਸ ਟੈਸਟ।
+Headache, blurred vision or sudden swelling of face and hands.	सिरदर्द, धुँधला दिखना या चेहरे और हाथों में अचानक सूजन।	ਸਿਰਦਰਦ, ਧੁੰਦਲਾ ਦਿਸਣਾ ਜਾਂ ਚਿਹਰੇ ਅਤੇ ਹੱਥਾਂ ਵਿੱਚ ਅਚਾਨਕ ਸੋਜ।
+Squash to pineapple	कद्दू से अनानास तक	ਕੱਦੂ ਤੋਂ ਅਨਾਨਾਸ ਤੱਕ
+Get to know your baby's pattern.	अपने शिशु का पैटर्न पहचानें।	ਆਪਣੇ ਬੱਚੇ ਦਾ ਪੈਟਰਨ ਪਛਾਣੋ।
+Your baby is putting on weight fast and turns head-down for many.	आपके शिशु का वज़न तेज़ी से बढ़ रहा है और कई शिशु सिर नीचे की ओर घूम जाते हैं।	ਤੁਹਾਡੇ ਬੱਚੇ ਦਾ ਭਾਰ ਤੇਜ਼ੀ ਨਾਲ ਵਧ ਰਿਹਾ ਹੈ ਅਤੇ ਕਈ ਬੱਚੇ ਸਿਰ ਹੇਠਾਂ ਵੱਲ ਘੁੰਮ ਜਾਂਦੇ ਹਨ।
+Growth scan and more frequent visits. Start noticing daily movement.	ग्रोथ स्कैन और ज़्यादा बार विज़िट। रोज़ की हलचल पर ध्यान देना शुरू करें।	ਗ੍ਰੋਥ ਸਕੈਨ ਅਤੇ ਵੱਧ ਵਾਰ ਵਿਜ਼ਿਟਾਂ। ਰੋਜ਼ ਦੀ ਹਿਲਜੁਲ 'ਤੇ ਧਿਆਨ ਦੇਣਾ ਸ਼ੁਰੂ ਕਰੋ।
+Fewer movements than usual. Come the same day.	सामान्य से कम हलचल। उसी दिन आइए।	ਆਮ ਨਾਲੋਂ ਘੱਟ ਹਿਲਜੁਲ। ਉਸੇ ਦਿਨ ਆਓ।
+Cantaloupe to honeydew	ख़रबूज़ा	ਖ਼ਰਬੂਜ਼ਾ
+Time to pack the bag.	बैग पैक करने का समय।	ਬੈਗ ਪੈਕ ਕਰਨ ਦਾ ਸਮਾਂ।
+Lungs are nearly mature. Your baby settles lower.	फेफड़े लगभग तैयार हैं। आपका शिशु नीचे की ओर आ जाता है।	ਫੇਫੜੇ ਲਗਭਗ ਤਿਆਰ ਹਨ। ਤੁਹਾਡਾ ਬੱਚਾ ਹੇਠਾਂ ਵੱਲ ਆ ਜਾਂਦਾ ਹੈ।
+Weekly or fortnightly visits. Talk to us about painless delivery options.	हर हफ़्ते या हर दो हफ़्ते में विज़िट। दर्द-रहित प्रसव के विकल्पों पर हमसे बात करें।	ਹਰ ਹਫ਼ਤੇ ਜਾਂ ਹਰ ਦੋ ਹਫ਼ਤਿਆਂ ਵਿੱਚ ਵਿਜ਼ਿਟ। ਦਰਦ-ਰਹਿਤ ਜਣੇਪੇ ਦੇ ਵਿਕਲਪਾਂ ਬਾਰੇ ਸਾਡੇ ਨਾਲ ਗੱਲ ਕਰੋ।
+Waters breaking, bleeding or regular contractions.	पानी की थैली फटना, ख़ून आना या नियमित संकुचन।	ਪਾਣੀ ਦੀ ਥੈਲੀ ਫਟਣਾ, ਖ਼ੂਨ ਆਉਣਾ ਜਾਂ ਨਿਯਮਤ ਪੀੜਾਂ।
+Watermelon	तरबूज़	ਤਰਬੂਜ਼
+Full term. Any day now.	पूरे दिन हो गए। अब किसी भी दिन।	ਪੂਰੇ ਦਿਨ ਹੋ ਗਏ। ਹੁਣ ਕਿਸੇ ਵੀ ਦਿਨ।
+Your baby is ready to meet you.	आपका शिशु आपसे मिलने को तैयार है।	ਤੁਹਾਡਾ ਬੱਚਾ ਤੁਹਾਨੂੰ ਮਿਲਣ ਲਈ ਤਿਆਰ ਹੈ।
+Weekly checks, heartbeat trace and a plan if you go past your date.	हर हफ़्ते जाँच, धड़कन की ट्रेसिंग, और तारीख़ निकल जाने पर क्या करना है, उसका प्लान।	ਹਰ ਹਫ਼ਤੇ ਜਾਂਚ, ਧੜਕਨ ਦੀ ਟ੍ਰੇਸਿੰਗ, ਅਤੇ ਤਾਰੀਖ਼ ਲੰਘ ਜਾਣ 'ਤੇ ਕੀ ਕਰਨਾ ਹੈ, ਉਸਦਾ ਪਲਾਨ।
+Contractions 5 minutes apart, waters breaking or reduced movement.	हर 5 मिनट पर संकुचन, पानी की थैली फटना या हलचल कम होना।	ਹਰ 5 ਮਿੰਟ 'ਤੇ ਪੀੜਾਂ, ਪਾਣੀ ਦੀ ਥੈਲੀ ਫਟਣਾ ਜਾਂ ਹਿਲਜੁਲ ਘੱਟ ਹੋਣਾ।
+When is Florem open?	फ्लोरम कब खुला रहता है?	ਫਲੋਰਮ ਕਦੋਂ ਖੁੱਲ੍ਹਾ ਰਹਿੰਦਾ ਹੈ?
+Emergency, the labour room, NICU and ICU are open 24 hours, every day. Outpatient clinics, the lab and radiology run 9 am to 5 pm, Monday to Friday. Call ahead to confirm a doctor's timing.	इमरजेंसी, लेबर रूम, NICU और ICU हर दिन 24 घंटे खुले रहते हैं। ओपीडी, लैब और रेडियोलॉजी सोमवार से शुक्रवार, सुबह 9 से शाम 5 बजे तक चलते हैं। डॉक्टर का समय पक्का करने के लिए पहले कॉल कर लें।	ਐਮਰਜੈਂਸੀ, ਲੇਬਰ ਰੂਮ, NICU ਅਤੇ ICU ਹਰ ਦਿਨ 24 ਘੰਟੇ ਖੁੱਲ੍ਹੇ ਰਹਿੰਦੇ ਹਨ। ਓਪੀਡੀ, ਲੈਬ ਅਤੇ ਰੇਡੀਓਲੋਜੀ ਸੋਮਵਾਰ ਤੋਂ ਸ਼ੁੱਕਰਵਾਰ, ਸਵੇਰੇ 9 ਤੋਂ ਸ਼ਾਮ 5 ਵਜੇ ਤੱਕ ਚੱਲਦੇ ਹਨ। ਡਾਕਟਰ ਦਾ ਸਮਾਂ ਪੱਕਾ ਕਰਨ ਲਈ ਪਹਿਲਾਂ ਕਾਲ ਕਰ ਲਓ।
+Is Florem only for women and children?	क्या फ्लोरम सिर्फ़ महिलाओं और बच्चों के लिए है?	ਕੀ ਫਲੋਰਮ ਸਿਰਫ਼ ਔਰਤਾਂ ਅਤੇ ਬੱਚਿਆਂ ਲਈ ਹੈ?
+No. We're best known for pregnancy, newborn and child care, but we also treat adults in critical care, general medicine, neurology, kidney care, gastroenterology, neurosurgery, pain medicine and our burn unit.	नहीं। हम गर्भावस्था, नवजात और बच्चों की देखभाल के लिए सबसे ज़्यादा जाने जाते हैं, लेकिन हम क्रिटिकल केयर, जनरल मेडिसिन, न्यूरोलॉजी, किडनी केयर, गैस्ट्रोएंटेरोलॉजी, न्यूरोसर्जरी, दर्द के इलाज और बर्न यूनिट में वयस्कों का इलाज भी करते हैं।	ਨਹੀਂ। ਅਸੀਂ ਗਰਭ, ਨਵਜੰਮਿਆਂ ਅਤੇ ਬੱਚਿਆਂ ਦੀ ਦੇਖਭਾਲ ਲਈ ਸਭ ਤੋਂ ਵੱਧ ਜਾਣੇ ਜਾਂਦੇ ਹਾਂ, ਪਰ ਅਸੀਂ ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ, ਜਨਰਲ ਮੈਡੀਸਨ, ਨਿਊਰੋਲੋਜੀ, ਕਿਡਨੀ ਕੇਅਰ, ਗੈਸਟ੍ਰੋਐਂਟਰੋਲੋਜੀ, ਨਿਊਰੋਸਰਜਰੀ, ਦਰਦ ਦੇ ਇਲਾਜ ਅਤੇ ਬਰਨ ਯੂਨਿਟ ਵਿੱਚ ਵੱਡਿਆਂ ਦਾ ਇਲਾਜ ਵੀ ਕਰਦੇ ਹਾਂ।
+Which insurance and schemes do you accept?	आप कौन-से बीमा और योजनाएँ स्वीकार करते हैं?	ਤੁਸੀਂ ਕਿਹੜੇ ਬੀਮੇ ਅਤੇ ਸਕੀਮਾਂ ਮੰਨਦੇ ਹੋ?
+We're empanelled with 27 insurers, TPAs and schemes, including CGHS, ECHS, ESIC, CAPF, Northern Railways and Airport Authority of India, plus major private insurers. Our desk handles cashless approvals.	हम 27 बीमा कंपनियों, TPA और योजनाओं से जुड़े हैं, जिनमें CGHS, ECHS, ESIC, CAPF, उत्तर रेलवे और एयरपोर्ट अथॉरिटी ऑफ़ इंडिया के साथ बड़ी प्राइवेट बीमा कंपनियाँ भी शामिल हैं। कैशलेस मंज़ूरी हमारा डेस्क संभालता है।	ਅਸੀਂ 27 ਬੀਮਾ ਕੰਪਨੀਆਂ, TPA ਅਤੇ ਸਕੀਮਾਂ ਨਾਲ ਜੁੜੇ ਹਾਂ, ਜਿਨ੍ਹਾਂ ਵਿੱਚ CGHS, ECHS, ESIC, CAPF, ਉੱਤਰੀ ਰੇਲਵੇ ਅਤੇ ਏਅਰਪੋਰਟ ਅਥਾਰਟੀ ਆਫ਼ ਇੰਡੀਆ ਦੇ ਨਾਲ ਵੱਡੀਆਂ ਪ੍ਰਾਈਵੇਟ ਬੀਮਾ ਕੰਪਨੀਆਂ ਵੀ ਸ਼ਾਮਲ ਹਨ। ਕੈਸ਼ਲੈੱਸ ਮਨਜ਼ੂਰੀ ਸਾਡਾ ਡੈਸਕ ਸੰਭਾਲਦਾ ਹੈ।
+How does booking online work?	ऑनलाइन बुकिंग कैसे होती है?	ਔਨਲਾਈਨ ਬੁਕਿੰਗ ਕਿਵੇਂ ਹੁੰਦੀ ਹੈ?
+Leave your name and number in the form, and say what you need. Our desk calls you back to fix a time with the right doctor. For anything urgent, call 77103 06161 instead.	फ़ॉर्म में अपना नाम और नंबर छोड़ें और बताएँ कि आपको क्या चाहिए। हमारा डेस्क आपको वापस कॉल करके सही डॉक्टर के साथ समय तय करेगा। कोई भी ज़रूरी बात हो, तो सीधे 77103 06161 पर कॉल करें।	ਫ਼ਾਰਮ ਵਿੱਚ ਆਪਣਾ ਨਾਂ ਅਤੇ ਨੰਬਰ ਛੱਡੋ ਅਤੇ ਦੱਸੋ ਕਿ ਤੁਹਾਨੂੰ ਕੀ ਚਾਹੀਦਾ ਹੈ। ਸਾਡਾ ਡੈਸਕ ਤੁਹਾਨੂੰ ਵਾਪਸ ਕਾਲ ਕਰਕੇ ਸਹੀ ਡਾਕਟਰ ਨਾਲ ਸਮਾਂ ਤੈਅ ਕਰੇਗਾ। ਕੋਈ ਵੀ ਜ਼ਰੂਰੀ ਗੱਲ ਹੋਵੇ, ਤਾਂ ਸਿੱਧਾ 77103 06161 'ਤੇ ਕਾਲ ਕਰੋ।
+Is there parking?	क्या पार्किंग है?	ਕੀ ਪਾਰਕਿੰਗ ਹੈ?
+Yes, mainly for two-wheelers. For cars, drop off at the entrance and our staff will guide you.	हाँ, मुख्य रूप से दोपहिया वाहनों के लिए। कार हो तो प्रवेश द्वार पर उतर जाएँ, हमारा स्टाफ़ आपकी मदद करेगा।	ਹਾਂ, ਮੁੱਖ ਤੌਰ 'ਤੇ ਦੋਪਹੀਆ ਵਾਹਨਾਂ ਲਈ। ਕਾਰ ਹੋਵੇ ਤਾਂ ਮੁੱਖ ਦਰਵਾਜ਼ੇ 'ਤੇ ਉਤਰ ਜਾਓ, ਸਾਡਾ ਸਟਾਫ਼ ਤੁਹਾਡੀ ਮਦਦ ਕਰੇਗਾ।
+Do you have wheelchairs?	क्या आपके पास व्हीलचेयर है?	ਕੀ ਤੁਹਾਡੇ ਕੋਲ ਵ੍ਹੀਲਚੇਅਰ ਹੈ?
+Yes, for anyone who can't walk comfortably, including after an accident. Ask at the entrance and someone will bring one to you.	हाँ, उन सबके लिए जो आराम से चल नहीं सकते, दुर्घटना के बाद भी। प्रवेश द्वार पर पूछें, कोई आपके लिए ले आएगा।	ਹਾਂ, ਉਹਨਾਂ ਸਭ ਲਈ ਜੋ ਆਰਾਮ ਨਾਲ ਤੁਰ ਨਹੀਂ ਸਕਦੇ, ਹਾਦਸੇ ਤੋਂ ਬਾਅਦ ਵੀ। ਮੁੱਖ ਦਰਵਾਜ਼ੇ 'ਤੇ ਪੁੱਛੋ, ਕੋਈ ਤੁਹਾਡੇ ਲਈ ਲੈ ਆਵੇਗਾ।
+Is food available for families?	क्या परिवार के लिए खाना मिलता है?	ਕੀ ਪਰਿਵਾਰ ਲਈ ਖਾਣਾ ਮਿਲਦਾ ਹੈ?
+Our canteen serves fresh, nutritious meals at prices below the local market.	हमारी कैंटीन में ताज़ा, पौष्टिक खाना बाज़ार से कम दाम पर मिलता है।	ਸਾਡੀ ਕੰਟੀਨ ਵਿੱਚ ਤਾਜ਼ਾ, ਪੌਸ਼ਟਿਕ ਖਾਣਾ ਬਾਜ਼ਾਰ ਨਾਲੋਂ ਘੱਟ ਕੀਮਤ 'ਤੇ ਮਿਲਦਾ ਹੈ।
+Are you hiring?	क्या आप भर्ती कर रहे हैं?	ਕੀ ਤੁਸੀਂ ਭਰਤੀ ਕਰ ਰਹੇ ਹੋ?
+We often look for nurses, lab technicians, pharmacy assistants, accountants, supervisors and ambulance drivers. Call our main number to ask about current openings.	हमें अक्सर नर्सों, लैब टेक्नीशियनों, फ़ार्मेसी असिस्टेंट, अकाउंटेंट, सुपरवाइज़र और एम्बुलेंस ड्राइवरों की ज़रूरत रहती है। मौजूदा भर्तियों के बारे में जानने के लिए हमारे मुख्य नंबर पर कॉल करें।	ਸਾਨੂੰ ਅਕਸਰ ਨਰਸਾਂ, ਲੈਬ ਟੈਕਨੀਸ਼ੀਅਨਾਂ, ਫ਼ਾਰਮੇਸੀ ਅਸਿਸਟੈਂਟਾਂ, ਅਕਾਊਂਟੈਂਟਾਂ, ਸੁਪਰਵਾਈਜ਼ਰਾਂ ਅਤੇ ਐਂਬੂਲੈਂਸ ਡਰਾਈਵਰਾਂ ਦੀ ਲੋੜ ਰਹਿੰਦੀ ਹੈ। ਮੌਜੂਦਾ ਭਰਤੀਆਂ ਬਾਰੇ ਜਾਣਨ ਲਈ ਸਾਡੇ ਮੁੱਖ ਨੰਬਰ 'ਤੇ ਕਾਲ ਕਰੋ।
+Neck pain	गर्दन का दर्द	ਗਰਦਨ ਦਾ ਦਰਦ
+Often comes from posture, muscle strain or worn discs in the neck.	अक्सर बैठने-उठने के ग़लत तरीक़े, मांसपेशियों के खिंचाव या गर्दन की घिसी हुई डिस्क से होता है।	ਅਕਸਰ ਬੈਠਣ-ਉੱਠਣ ਦੇ ਗ਼ਲਤ ਤਰੀਕੇ, ਪੱਠਿਆਂ ਦੇ ਖਿਚਾਅ ਜਾਂ ਗਰਦਨ ਦੀ ਘਸੀ ਹੋਈ ਡਿਸਕ ਤੋਂ ਹੁੰਦਾ ਹੈ।
+We find the cause, then build a plan of medicines, posture and exercise guidance, and specialist pain treatment where it's needed.	हम वजह ढूँढते हैं, फिर दवाओं, सही मुद्रा और व्यायाम की सलाह, और ज़रूरत हो तो विशेष दर्द उपचार का प्लान बनाते हैं।	ਅਸੀਂ ਵਜ੍ਹਾ ਲੱਭਦੇ ਹਾਂ, ਫਿਰ ਦਵਾਈਆਂ, ਸਹੀ ਮੁਦਰਾ ਅਤੇ ਕਸਰਤ ਦੀ ਸਲਾਹ, ਅਤੇ ਲੋੜ ਹੋਵੇ ਤਾਂ ਖ਼ਾਸ ਦਰਦ ਇਲਾਜ ਦਾ ਪਲਾਨ ਬਣਾਉਂਦੇ ਹਾਂ।
+Come in sooner if you have weakness or numbness in your arms.	अगर बाँहों में कमज़ोरी या सुन्नपन हो, तो जल्दी आइए।	ਜੇ ਬਾਹਾਂ ਵਿੱਚ ਕਮਜ਼ੋਰੀ ਜਾਂ ਸੁੰਨਪਣ ਹੋਵੇ, ਤਾਂ ਛੇਤੀ ਆਓ।
+Shoulder pain	कंधे का दर्द	ਮੋਢੇ ਦਾ ਦਰਦ
+Often a frozen shoulder, a strained tendon or arthritis.	अक्सर फ़्रोज़न शोल्डर, नस का खिंचाव या गठिया।	ਅਕਸਰ ਫ਼੍ਰੋਜ਼ਨ ਸ਼ੋਲਡਰ, ਨਸ ਦਾ ਖਿਚਾਅ ਜਾਂ ਗਠੀਆ।
+A proper examination tells these apart. Then we treat the pain so you can move again and get the most from physiotherapy.	सही जाँच से इनमें फ़र्क़ पता चलता है। फिर हम दर्द का इलाज करते हैं ताकि आप फिर से हिल-डुल सकें और फ़िज़ियोथेरेपी का पूरा फ़ायदा उठा सकें।	ਸਹੀ ਜਾਂਚ ਨਾਲ ਇਹਨਾਂ ਵਿੱਚ ਫ਼ਰਕ ਪਤਾ ਲੱਗਦਾ ਹੈ। ਫਿਰ ਅਸੀਂ ਦਰਦ ਦਾ ਇਲਾਜ ਕਰਦੇ ਹਾਂ ਤਾਂ ਜੋ ਤੁਸੀਂ ਮੁੜ ਹਿੱਲ-ਜੁੱਲ ਸਕੋ ਅਤੇ ਫ਼ਿਜ਼ੀਓਥੈਰੇਪੀ ਦਾ ਪੂਰਾ ਫ਼ਾਇਦਾ ਲੈ ਸਕੋ।
+Lower back pain	कमर के निचले हिस्से में दर्द	ਲੱਕ ਦੇ ਹੇਠਲੇ ਹਿੱਸੇ ਵਿੱਚ ਦਰਦ
+Often muscle strain, a disc problem or sciatica that runs down the leg.	अक्सर मांसपेशियों का खिंचाव, डिस्क की समस्या या साइटिका, जो पैर तक जाता है।	ਅਕਸਰ ਪੱਠਿਆਂ ਦਾ ਖਿਚਾਅ, ਡਿਸਕ ਦੀ ਸਮੱਸਿਆ ਜਾਂ ਸਾਇਟਿਕਾ, ਜੋ ਲੱਤ ਤੱਕ ਜਾਂਦਾ ਹੈ।
+We assess your spine and nerves, explain what's going on, and plan treatment that goes beyond painkillers.	हम आपकी रीढ़ और नसों की जाँच करते हैं, समझाते हैं कि क्या हो रहा है, और पेनकिलर से आगे का इलाज प्लान करते हैं।	ਅਸੀਂ ਤੁਹਾਡੀ ਰੀੜ੍ਹ ਅਤੇ ਨਸਾਂ ਦੀ ਜਾਂਚ ਕਰਦੇ ਹਾਂ, ਸਮਝਾਉਂਦੇ ਹਾਂ ਕਿ ਕੀ ਹੋ ਰਿਹਾ ਹੈ, ਅਤੇ ਪੇਨਕਿੱਲਰ ਤੋਂ ਅੱਗੇ ਦਾ ਇਲਾਜ ਪਲਾਨ ਕਰਦੇ ਹਾਂ।
+Come to emergency at once if you have numbness around the groin, new leg weakness, or lose control of your bladder or bowels.	अगर जाँघों के बीच सुन्नपन हो, पैरों में नई कमज़ोरी हो, या पेशाब या शौच पर काबू न रहे, तो तुरंत इमरजेंसी आइए।	ਜੇ ਪੱਟਾਂ ਵਿਚਕਾਰ ਸੁੰਨਪਣ ਹੋਵੇ, ਲੱਤਾਂ ਵਿੱਚ ਨਵੀਂ ਕਮਜ਼ੋਰੀ ਹੋਵੇ, ਜਾਂ ਪਿਸ਼ਾਬ ਜਾਂ ਟੱਟੀ 'ਤੇ ਕਾਬੂ ਨਾ ਰਹੇ, ਤਾਂ ਤੁਰੰਤ ਐਮਰਜੈਂਸੀ ਆਓ।
+Hip pain	कूल्हे का दर्द	ਚੂਲੇ ਦਾ ਦਰਦ
+Often arthritis, an inflamed bursa, or pain travelling from the lower back.	अक्सर गठिया, सूजी हुई थैली (बर्सा), या कमर से आता दर्द।	ਅਕਸਰ ਗਠੀਆ, ਸੁੱਜੀ ਹੋਈ ਥੈਲੀ (ਬਰਸਾ), ਜਾਂ ਲੱਕ ਤੋਂ ਆਉਂਦਾ ਦਰਦ।
+We work out where the pain truly starts, then treat that source.	हम पता लगाते हैं कि दर्द असल में कहाँ से शुरू होता है, फिर उसी का इलाज करते हैं।	ਅਸੀਂ ਪਤਾ ਲਗਾਉਂਦੇ ਹਾਂ ਕਿ ਦਰਦ ਅਸਲ ਵਿੱਚ ਕਿੱਥੋਂ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ, ਫਿਰ ਉਸੇ ਦਾ ਇਲਾਜ ਕਰਦੇ ਹਾਂ।
+Knee pain	घुटने का दर्द	ਗੋਡੇ ਦਾ ਦਰਦ
+Often arthritis, or an injury to a ligament or cartilage.	अक्सर गठिया, या लिगामेंट या कार्टिलेज की चोट।	ਅਕਸਰ ਗਠੀਆ, ਜਾਂ ਲਿਗਾਮੈਂਟ ਜਾਂ ਕਾਰਟੀਲੇਜ ਦੀ ਸੱਟ।
+We ease the pain and help you stay active, whether or not surgery is ever needed.	हम दर्द कम करते हैं और आपको सक्रिय रहने में मदद करते हैं, सर्जरी की ज़रूरत पड़े या न पड़े।	ਅਸੀਂ ਦਰਦ ਘਟਾਉਂਦੇ ਹਾਂ ਅਤੇ ਤੁਹਾਨੂੰ ਚੁਸਤ ਰਹਿਣ ਵਿੱਚ ਮਦਦ ਕਰਦੇ ਹਾਂ, ਸਰਜਰੀ ਦੀ ਲੋੜ ਪਵੇ ਜਾਂ ਨਾ ਪਵੇ।
+Tingling, burning or shooting pain	झनझनाहट, जलन या चुभता दर्द	ਝਰਨਾਹਟ, ਜਲਨ ਜਾਂ ਚੁਭਵਾਂ ਦਰਦ
+Nerve pain can come from diabetes, a trapped nerve, or after shingles.	नसों का दर्द डायबिटीज़, दबी हुई नस, या हर्पीज़ ज़ोस्टर (शिंगल्स) के बाद हो सकता है।	ਨਸਾਂ ਦਾ ਦਰਦ ਸ਼ੂਗਰ, ਦੱਬੀ ਹੋਈ ਨਸ, ਜਾਂ ਹਰਪੀਜ਼ ਜ਼ੋਸਟਰ (ਸ਼ਿੰਗਲਜ਼) ਤੋਂ ਬਾਅਦ ਹੋ ਸਕਦਾ ਹੈ।
+Nerve pain needs different treatment from ordinary pain. Our specialist chooses medicines and treatments made for it.	नसों के दर्द का इलाज आम दर्द से अलग होता है। हमारे विशेषज्ञ इसी के लिए बनी दवाएँ और इलाज चुनते हैं।	ਨਸਾਂ ਦੇ ਦਰਦ ਦਾ ਇਲਾਜ ਆਮ ਦਰਦ ਤੋਂ ਵੱਖਰਾ ਹੁੰਦਾ ਹੈ। ਸਾਡੇ ਮਾਹਿਰ ਇਸੇ ਲਈ ਬਣੀਆਂ ਦਵਾਈਆਂ ਅਤੇ ਇਲਾਜ ਚੁਣਦੇ ਹਨ।
+Pain after surgery	सर्जरी के बाद दर्द	ਸਰਜਰੀ ਤੋਂ ਬਾਅਦ ਦਰਦ
+Some pain after an operation is expected. Too much slows recovery.	ऑपरेशन के बाद थोड़ा दर्द होना स्वाभाविक है। ज़्यादा दर्द रिकवरी को धीमा कर देता है।	ਓਪਰੇਸ਼ਨ ਤੋਂ ਬਾਅਦ ਥੋੜ੍ਹਾ ਦਰਦ ਹੋਣਾ ਕੁਦਰਤੀ ਹੈ। ਵੱਧ ਦਰਦ ਰਿਕਵਰੀ ਨੂੰ ਹੌਲੀ ਕਰ ਦਿੰਦਾ ਹੈ।
+Our anaesthesia team plans your pain relief before surgery and keeps adjusting it afterwards, so you can move, eat and sleep sooner.	हमारी एनेस्थीसिया टीम सर्जरी से पहले ही दर्द से राहत का प्लान बनाती है और बाद में उसे बदलती रहती है, ताकि आप जल्दी चल-फिर सकें, खा सकें और सो सकें।	ਸਾਡੀ ਅਨੈਸਥੀਸੀਆ ਟੀਮ ਸਰਜਰੀ ਤੋਂ ਪਹਿਲਾਂ ਹੀ ਦਰਦ ਤੋਂ ਰਾਹਤ ਦਾ ਪਲਾਨ ਬਣਾਉਂਦੀ ਹੈ ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਉਸਨੂੰ ਬਦਲਦੀ ਰਹਿੰਦੀ ਹੈ, ਤਾਂ ਜੋ ਤੁਸੀਂ ਛੇਤੀ ਤੁਰ-ਫਿਰ ਸਕੋ, ਖਾ ਸਕੋ ਅਤੇ ਸੌਂ ਸਕੋ।
+Every labour is different, and so is every mother's wish for pain relief.	हर प्रसव अलग होता है, और दर्द से राहत को लेकर हर माँ की इच्छा भी।	ਹਰ ਜਣੇਪਾ ਵੱਖਰਾ ਹੁੰਦਾ ਹੈ, ਅਤੇ ਦਰਦ ਤੋਂ ਰਾਹਤ ਬਾਰੇ ਹਰ ਮਾਂ ਦੀ ਇੱਛਾ ਵੀ।
+Our anaesthesia team offers painless delivery options. Talk to us in your third trimester so the plan is ready.	हमारी एनेस्थीसिया टीम दर्द-रहित प्रसव के विकल्प देती है। तीसरी तिमाही में हमसे बात करें ताकि प्लान तैयार रहे।	ਸਾਡੀ ਅਨੈਸਥੀਸੀਆ ਟੀਮ ਦਰਦ-ਰਹਿਤ ਜਣੇਪੇ ਦੇ ਵਿਕਲਪ ਦਿੰਦੀ ਹੈ। ਤੀਜੀ ਤਿਮਾਹੀ ਵਿੱਚ ਸਾਡੇ ਨਾਲ ਗੱਲ ਕਰੋ ਤਾਂ ਜੋ ਪਲਾਨ ਤਿਆਰ ਰਹੇ।
+A mother in labour	प्रसव में एक माँ	ਜਣੇਪੇ ਵਿੱਚ ਇੱਕ ਮਾਂ
+Labour room	लेबर रूम	ਲੇਬਰ ਰੂਮ
+An adult in intensive care	इंटेंसिव केयर में एक वयस्क	ਇੰਟੈਂਸਿਵ ਕੇਅਰ ਵਿੱਚ ਇੱਕ ਵੱਡਾ ਵਿਅਕਤੀ
+Critical care unit	क्रिटिकल केयर यूनिट	ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ ਯੂਨਿਟ
+Someone with back pain	कमर दर्द से परेशान कोई	ਲੱਕ ਦਰਦ ਤੋਂ ਪਰੇਸ਼ਾਨ ਕੋਈ
+A child with a fever	बुखार वाला एक बच्चा	ਬੁਖ਼ਾਰ ਵਾਲਾ ਇੱਕ ਬੱਚਾ
+A grandfather after surgery	सर्जरी के बाद एक दादाजी	ਸਰਜਰੀ ਤੋਂ ਬਾਅਦ ਇੱਕ ਦਾਦਾ ਜੀ
+Keyhole surgery recovery	की-होल सर्जरी के बाद रिकवरी	ਕੀ-ਹੋਲ ਸਰਜਰੀ ਤੋਂ ਬਾਅਦ ਰਿਕਵਰੀ
+Someone with a kidney stone	किडनी की पथरी वाला कोई	ਕਿਡਨੀ ਦੀ ਪੱਥਰੀ ਵਾਲਾ ਕੋਈ
+Tap a heartbeat to see whose it is. Touch and hold to call the team.	किसी धड़कन पर टैप करें और देखें कि वह किसकी है। टीम को कॉल करने के लिए दबाकर रखें।	ਕਿਸੇ ਧੜਕਨ 'ਤੇ ਟੈਪ ਕਰੋ ਅਤੇ ਵੇਖੋ ਕਿ ਉਹ ਕਿਸਦੀ ਹੈ। ਟੀਮ ਨੂੰ ਕਾਲ ਕਰਨ ਲਈ ਦਬਾ ਕੇ ਰੱਖੋ।
+Sound on	आवाज़ चालू	ਆਵਾਜ਼ ਚਾਲੂ
+Come now	अभी आइए	ਹੁਣੇ ਆਓ
+See us today	आज ही दिखाएँ	ਅੱਜ ਹੀ ਵਿਖਾਓ
+Call	कॉल करें	ਕਾਲ ਕਰੋ
+Get directions	रास्ता देखें	ਰਸਤਾ ਵੇਖੋ
+Book this visit	यह विज़िट बुक करें	ਇਹ ਵਿਜ਼ਿਟ ਬੁੱਕ ਕਰੋ
+Call us	हमें कॉल करें	ਸਾਨੂੰ ਕਾਲ ਕਰੋ
+Team	टीम	ਟੀਮ
+Who you'll see	आप किनसे मिलेंगे	ਤੁਸੀਂ ਕਿਸਨੂੰ ਮਿਲੋਗੇ
+Bring	साथ लाएँ	ਨਾਲ ਲਿਆਓ
+This guide helps you reach the right team quickly. It doesn't replace a doctor's assessment. If you're worried, call us.	यह गाइड आपको जल्दी सही टीम तक पहुँचाने के लिए है। यह डॉक्टर की जाँच की जगह नहीं लेती। अगर आप चिंतित हैं, तो हमें कॉल करें।	ਇਹ ਗਾਈਡ ਤੁਹਾਨੂੰ ਛੇਤੀ ਸਹੀ ਟੀਮ ਤੱਕ ਪਹੁੰਚਾਉਣ ਲਈ ਹੈ। ਇਹ ਡਾਕਟਰ ਦੀ ਜਾਂਚ ਦੀ ਥਾਂ ਨਹੀਂ ਲੈਂਦੀ। ਜੇ ਤੁਸੀਂ ਫ਼ਿਕਰਮੰਦ ਹੋ, ਤਾਂ ਸਾਨੂੰ ਕਾਲ ਕਰੋ।
+Kidneys	किडनी	ਕਿਡਨੀ
+The kidneys clean your blood and make urine. We look after kidney function, kidney infections and stones that form inside the kidney.	किडनी ख़ून साफ़ करती है और पेशाब बनाती है। हम किडनी के काम, किडनी के इन्फ़ेक्शन और किडनी के अंदर बनने वाली पथरी की देखभाल करते हैं।	ਕਿਡਨੀ ਖ਼ੂਨ ਸਾਫ਼ ਕਰਦੀ ਹੈ ਅਤੇ ਪਿਸ਼ਾਬ ਬਣਾਉਂਦੀ ਹੈ। ਅਸੀਂ ਕਿਡਨੀ ਦੇ ਕੰਮ, ਕਿਡਨੀ ਦੇ ਇਨਫ਼ੈਕਸ਼ਨ ਅਤੇ ਕਿਡਨੀ ਦੇ ਅੰਦਰ ਬਣਨ ਵਾਲੀ ਪੱਥਰੀ ਦੀ ਦੇਖਭਾਲ ਕਰਦੇ ਹਾਂ।
+Kidney infections	किडनी के इन्फ़ेक्शन	ਕਿਡਨੀ ਦੇ ਇਨਫ਼ੈਕਸ਼ਨ
+Kidney disease and nephrology	किडनी की बीमारी और नेफ़्रोलॉजी	ਕਿਡਨੀ ਦੀ ਬਿਮਾਰੀ ਅਤੇ ਨੈਫ਼ਰੋਲੋਜੀ
+Swelling, high BP and kidney checks	सूजन, हाई BP और किडनी की जाँच	ਸੋਜ, ਹਾਈ BP ਅਤੇ ਕਿਡਨੀ ਦੀ ਜਾਂਚ
+Ureters	यूरेटर (मूत्र नली)	ਯੂਰੇਟਰ (ਪਿਸ਼ਾਬ ਦੀ ਨਾਲੀ)
+Thin tubes that carry urine down to the bladder. When a stone gets stuck here, it causes the classic severe pain in the side that comes in waves.	पतली नलियाँ जो पेशाब को मूत्राशय तक ले जाती हैं। जब पथरी यहाँ फँस जाती है, तो बगल में लहरों में आने वाला वह तेज़ दर्द होता है।	ਪਤਲੀਆਂ ਨਾਲੀਆਂ ਜੋ ਪਿਸ਼ਾਬ ਨੂੰ ਮਸਾਨੇ ਤੱਕ ਲੈ ਜਾਂਦੀਆਂ ਹਨ। ਜਦੋਂ ਪੱਥਰੀ ਇੱਥੇ ਫਸ ਜਾਂਦੀ ਹੈ, ਤਾਂ ਵੱਖੀ ਵਿੱਚ ਲਹਿਰਾਂ ਵਾਂਗ ਆਉਣ ਵਾਲਾ ਉਹ ਤੇਜ਼ ਦਰਦ ਹੁੰਦਾ ਹੈ।
+Stones stuck in the ureter	यूरेटर में फँसी पथरी	ਯੂਰੇਟਰ ਵਿੱਚ ਫਸੀ ਪੱਥਰੀ
+Pain relief and medicines to pass stones	दर्द से राहत और पथरी निकालने की दवाएँ	ਦਰਦ ਤੋਂ ਰਾਹਤ ਅਤੇ ਪੱਥਰੀ ਕੱਢਣ ਦੀਆਂ ਦਵਾਈਆਂ
+Procedures to remove stuck stones	फँसी पथरी निकालने की प्रक्रियाएँ	ਫਸੀ ਪੱਥਰੀ ਕੱਢਣ ਦੀਆਂ ਪ੍ਰਕਿਰਿਆਵਾਂ
+Bladder	मूत्राशय	ਮਸਾਨਾ
+Where urine is stored. We treat bladder stones, urinary infections and trouble passing urine.	जहाँ पेशाब जमा होता है। हम मूत्राशय की पथरी, पेशाब के इन्फ़ेक्शन और पेशाब करने में तकलीफ़ का इलाज करते हैं।	ਜਿੱਥੇ ਪਿਸ਼ਾਬ ਇਕੱਠਾ ਹੁੰਦਾ ਹੈ। ਅਸੀਂ ਮਸਾਨੇ ਦੀ ਪੱਥਰੀ, ਪਿਸ਼ਾਬ ਦੇ ਇਨਫ਼ੈਕਸ਼ਨ ਅਤੇ ਪਿਸ਼ਾਬ ਕਰਨ ਵਿੱਚ ਤਕਲੀਫ਼ ਦਾ ਇਲਾਜ ਕਰਦੇ ਹਾਂ।
+Difficulty passing urine	पेशाब करने में तकलीफ़	ਪਿਸ਼ਾਬ ਕਰਨ ਵਿੱਚ ਤਕਲੀਫ਼
+Blood in the urine	पेशाब में ख़ून	ਪਿਸ਼ਾਬ ਵਿੱਚ ਖ਼ੂਨ
+How we help	हम कैसे मदद करते हैं	ਅਸੀਂ ਕਿਵੇਂ ਮਦਦ ਕਰਦੇ ਹਾਂ
+Plan your delivery	अपने प्रसव का प्लान बनाएँ	ਆਪਣੇ ਜਣੇਪੇ ਦਾ ਪਲਾਨ ਬਣਾਓ
+Weeks {from}–{to}. About the size of a {size}.	हफ़्ते {from}–{to}। आकार: {size}।	ਹਫ਼ਤੇ {from}–{to}। ਆਕਾਰ: {size}।
+en	en	en
+Your baby	आपका शिशु	ਤੁਹਾਡਾ ਬੱਚਾ
+Due at Florem	फ्लोरम में होने वाली जाँचें	ਫਲੋਰਮ ਵਿੱਚ ਹੋਣ ਵਾਲੀਆਂ ਜਾਂਚਾਂ
+Call us if	हमें कॉल करें अगर	ਸਾਨੂੰ ਕਾਲ ਕਰੋ ਜੇ
+{n} min read	{n} मिनट में पढ़ें	{n} ਮਿੰਟ ਵਿੱਚ ਪੜ੍ਹੋ
+New	नया	ਨਵਾਂ
+New articles are on the way.	नए लेख जल्द आ रहे हैं।	ਨਵੇਂ ਲੇਖ ਛੇਤੀ ਆ ਰਹੇ ਹਨ।
+Label	लेबल	ਲੇਬਲ
+mc	mc	mc
+All mother and child	माँ और बच्चा, सभी	ਮਾਂ ਅਤੇ ਬੱਚਾ, ਸਾਰੇ
+care	care	care
+All advanced care	एडवांस्ड केयर, सभी	ਐਡਵਾਂਸਡ ਕੇਅਰ, ਸਾਰੇ
+No articles here yet.	यहाँ अभी कोई लेख नहीं है।	ਇੱਥੇ ਅਜੇ ਕੋਈ ਲੇਖ ਨਹੀਂ ਹੈ।
+From the health library	हेल्थ लाइब्रेरी से	ਹੈਲਥ ਲਾਇਬ੍ਰੇਰੀ ਤੋਂ
+Loading…	लोड हो रहा है…	ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…
+By	लेखक	ਲੇਖਕ
+Florem care team	फ्लोरम केयर टीम	ਫਲੋਰਮ ਕੇਅਰ ਟੀਮ
+Medically reviewed by	मेडिकल समीक्षा	ਮੈਡੀਕਲ ਸਮੀਖਿਆ
+This article is not yet available in your language.	यह लेख अभी आपकी भाषा में उपलब्ध नहीं है।	ਇਹ ਲੇਖ ਅਜੇ ਤੁਹਾਡੀ ਭਾਸ਼ਾ ਵਿੱਚ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।
+In this article	इस लेख में	ਇਸ ਲੇਖ ਵਿੱਚ
+Share this article	यह लेख शेयर करें	ਇਹ ਲੇਖ ਸ਼ੇਅਰ ਕਰੋ
+Copy link	लिंक कॉपी करें	ਲਿੰਕ ਕਾਪੀ ਕਰੋ
+Link copied	लिंक कॉपी हो गया	ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ
+Florem Hospital, Amritsar | Mother, newborn and critical care	फ्लोरम हॉस्पिटल, अमृतसर | माँ, नवजात और क्रिटिकल केयर	ਫਲੋਰਮ ਹਸਪਤਾਲ, ਅੰਮ੍ਰਿਤਸਰ | ਮਾਂ, ਨਵਜੰਮੇ ਅਤੇ ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ
+Any available doctor	कोई भी उपलब्ध डॉक्टर	ਕੋਈ ਵੀ ਉਪਲਬਧ ਡਾਕਟਰ
+OPD	ओपीडी	ਓਪੀਡੀ
+Quick check	छोटी-सी जाँच	ਛੋਟੀ ਜਿਹੀ ਜਾਂਚ
+What is {a} + {b}?	{a} + {b} कितना होता है?	{a} + {b} ਕਿੰਨੇ ਹੁੰਦੇ ਹਨ?
+Answer	जवाब	ਜਵਾਬ
+Show a different question	दूसरा सवाल दिखाएँ	ਦੂਜਾ ਸਵਾਲ ਵਿਖਾਓ
+New question	नया सवाल	ਨਵਾਂ ਸਵਾਲ
+Answer the question so we know you're not a bot.	सवाल का जवाब दें ताकि हमें पता चले कि आप बॉट नहीं हैं।	ਸਵਾਲ ਦਾ ਜਵਾਬ ਦਿਓ ਤਾਂ ਜੋ ਸਾਨੂੰ ਪਤਾ ਲੱਗੇ ਕਿ ਤੁਸੀਂ ਬੋਟ ਨਹੀਂ ਹੋ।
+Please complete the security check.	कृपया सुरक्षा जाँच पूरी करें।	ਕਿਰਪਾ ਕਰਕੇ ਸੁਰੱਖਿਆ ਜਾਂਚ ਪੂਰੀ ਕਰੋ।
+We already have your request	आपका अनुरोध हमारे पास पहले से है	ਤੁਹਾਡੀ ਬੇਨਤੀ ਸਾਡੇ ਕੋਲ ਪਹਿਲਾਂ ਤੋਂ ਹੈ
+Request received	अनुरोध मिल गया	ਬੇਨਤੀ ਮਿਲ ਗਈ
+Our desk will call {name} on {phone} soon.	हमारा डेस्क जल्द ही {name} को {phone} पर कॉल करेगा।	ਸਾਡਾ ਡੈਸਕ ਛੇਤੀ ਹੀ {name} ਨੂੰ {phone} 'ਤੇ ਕਾਲ ਕਰੇਗਾ।
+any	any	any
+Our desk will call {name} on {phone} about {need}.	हमारा डेस्क {need} के बारे में {name} को {phone} पर कॉल करेगा।	ਸਾਡਾ ਡੈਸਕ {need} ਬਾਰੇ {name} ਨੂੰ {phone} 'ਤੇ ਕਾਲ ਕਰੇਗਾ।
+Need help sooner? Call	जल्दी मदद चाहिए? कॉल करें	ਛੇਤੀ ਮਦਦ ਚਾਹੀਦੀ ਹੈ? ਕਾਲ ਕਰੋ
+Sending…	भेजा जा रहा है…	ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ…
+captcha	captcha	captcha
+The check did not pass. Please try the new question.	जाँच पास नहीं हुई। कृपया नया सवाल हल करें।	ਜਾਂਚ ਪਾਸ ਨਹੀਂ ਹੋਈ। ਕਿਰਪਾ ਕਰਕੇ ਨਵਾਂ ਸਵਾਲ ਹੱਲ ਕਰੋ।
+Too many requests. Please call 77103 06161.	बहुत ज़्यादा अनुरोध। कृपया 77103 06161 पर कॉल करें।	ਬਹੁਤ ਜ਼ਿਆਦਾ ਬੇਨਤੀਆਂ। ਕਿਰਪਾ ਕਰਕੇ 77103 06161 'ਤੇ ਕਾਲ ਕਰੋ।
+Please check the form and try again. For help, call 77103 06161.	कृपया फ़ॉर्म जाँचकर फिर से भेजें। मदद के लिए 77103 06161 पर कॉल करें।	ਕਿਰਪਾ ਕਰਕੇ ਫ਼ਾਰਮ ਜਾਂਚ ਕੇ ਮੁੜ ਭੇਜੋ। ਮਦਦ ਲਈ 77103 06161 'ਤੇ ਕਾਲ ਕਰੋ।
+No connection. Check your internet, or call 77103 06161.	इंटरनेट नहीं है। अपना कनेक्शन जाँचें, या 77103 06161 पर कॉल करें।	ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। ਆਪਣਾ ਕੁਨੈਕਸ਼ਨ ਜਾਂਚੋ, ਜਾਂ 77103 06161 'ਤੇ ਕਾਲ ਕਰੋ।
+Part one. Mother and child	पहला भाग। माँ और बच्चा	ਪਹਿਲਾ ਭਾਗ। ਮਾਂ ਅਤੇ ਬੱਚਾ
+Part two. Advanced care	दूसरा भाग। एडवांस्ड केयर	ਦੂਜਾ ਭਾਗ। ਐਡਵਾਂਸਡ ਕੇਅਰ
+For every family	हर परिवार के लिए	ਹਰ ਪਰਿਵਾਰ ਲਈ
+Clinics open at 9 am	ओपीडी सुबह 9 बजे खुलेगी	ਓਪੀਡੀ ਸਵੇਰੇ 9 ਵਜੇ ਖੁੱਲ੍ਹੇਗੀ
+Clinics open 9 am Monday	ओपीडी सोमवार सुबह 9 बजे खुलेगी	ਓਪੀਡੀ ਸੋਮਵਾਰ ਸਵੇਰੇ 9 ਵਜੇ ਖੁੱਲ੍ਹੇਗੀ
+Clinics open 9 am tomorrow	ओपीडी कल सुबह 9 बजे खुलेगी	ਓਪੀਡੀ ਕੱਲ੍ਹ ਸਵੇਰੇ 9 ਵਜੇ ਖੁੱਲ੍ਹੇਗੀ
+Our desk will call {name} on {phone} about {need}, in the morning.	हमारा डेस्क {need} के बारे में {name} को सुबह {phone} पर कॉल करेगा।	ਸਾਡਾ ਡੈਸਕ {need} ਬਾਰੇ {name} ਨੂੰ ਸਵੇਰੇ {phone} 'ਤੇ ਕਾਲ ਕਰੇਗਾ।
+Our desk will call {name} on {phone} about {need}, in the afternoon.	हमारा डेस्क {need} के बारे में {name} को दोपहर में {phone} पर कॉल करेगा।	ਸਾਡਾ ਡੈਸਕ {need} ਬਾਰੇ {name} ਨੂੰ ਦੁਪਹਿਰ ਵੇਲੇ {phone} 'ਤੇ ਕਾਲ ਕਰੇਗਾ।
+Our desk will call {name} on {phone} about {need}, in the evening.	हमारा डेस्क {need} के बारे में {name} को शाम को {phone} पर कॉल करेगा।	ਸਾਡਾ ਡੈਸਕ {need} ਬਾਰੇ {name} ਨੂੰ ਸ਼ਾਮ ਵੇਲੇ {phone} 'ਤੇ ਕਾਲ ਕਰੇਗਾ।
+Obstetrics	प्रसूति	ਪ੍ਰਸੂਤੀ
+Surgery	सर्जरी	ਸਰਜਰੀ
+Labour and delivery	प्रसव	ਜਣੇਪਾ
+Warning signs	चेतावनी संकेत	ਚਿਤਾਵਨੀ ਸੰਕੇਤ
+Newborn care	नवजात की देखभाल	ਨਵਜੰਮੇ ਦੀ ਦੇਖਭਾਲ
+Breastfeeding	स्तनपान	ਛਾਤੀ ਦਾ ਦੁੱਧ
+Fertility	फ़र्टिलिटी	ਫ਼ਰਟਿਲਿਟੀ
+Women's health	महिलाओं का स्वास्थ्य	ਔਰਤਾਂ ਦੀ ਸਿਹਤ
+Child health	बच्चों का स्वास्थ्य	ਬੱਚਿਆਂ ਦੀ ਸਿਹਤ
+Nutrition	पोषण	ਪੋਸ਼ਣ
+Family guide	परिवार के लिए गाइड	ਪਰਿਵਾਰ ਲਈ ਗਾਈਡ
+Recovery	रिकवरी	ਰਿਕਵਰੀ
+Dialysis	डायलिसिस	ਡਾਇਲਸਿਸ
+Anaesthesia	एनेस्थीसिया	ਅਨੈਸਥੀਸੀਆ
+Pregnancy care	गर्भावस्था की देखभाल	ਗਰਭ ਦੀ ਦੇਖਭਾਲ
+Baby or child	शिशु या बच्चा	ਨਿਆਣਾ ਜਾਂ ਬੱਚਾ
+Critical care follow-up	क्रिटिकल केयर फ़ॉलो-अप	ਕ੍ਰਿਟੀਕਲ ਕੇਅਰ ਫ਼ੌਲੋ-ਅੱਪ
+Something else	कुछ और	ਕੁਝ ਹੋਰ
+On this page	इस पेज पर	ਇਸ ਪੰਨੇ 'ਤੇ

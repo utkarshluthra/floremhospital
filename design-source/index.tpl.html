@@ -41,7 +41,7 @@
 <div class="cursor" id="cursor" aria-hidden="true"><i></i><span></span></div>
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="#/" aria-label="Florem Hospital home"><span class="logo-slot"></span><span class="btxt"><b>Florem</b><small>Hospital, Amritsar</small></span></a>
+    <a class="brand" href="#/" aria-label="Florem Hospital home"><span class="logo-slot"></span><span class="btxt" translate="no"><b>Florem</b><small>Hospital, Amritsar</small></span></a>
     <nav class="worlds" id="worlds" aria-label="Sections">
       <i class="wind" id="wind" aria-hidden="true"></i>
       <a href="#/part-mc" data-w="mc"><span class="wdot"></span>Mother and child</a>
@@ -49,6 +49,7 @@
       <a href="#/blog" data-w="lib">{{I:book}}Health library</a>
     </nav>
     <div class="nowch" id="nowch" aria-live="polite"><span id="nowNum">00</span><b id="nowName">Prologue</b></div>
+    <div class="langsw" translate="no" role="navigation" aria-label="Language"><a href="/" data-lang="en" lang="en" title="English">EN</a><a href="/hi/" data-lang="hi" lang="hi" title="हिन्दी">हिं</a><a href="/pa/" data-lang="pa" lang="pa" title="ਪੰਜਾਬੀ">ਪੰ</a></div>
     <a class="btn btn-rose navbook" href="#/book">Book a visit</a>
     <button class="idxbtn" id="idxbtn" aria-expanded="false" aria-controls="index"><span class="ham"><i></i><i></i></span><span class="lbl">Chapters</span></button>
   </div>
@@ -68,6 +69,7 @@
       <p id="ixLine"></p>
       <div class="ixlib"><p class="ixlibh">{{I:book}} From the health library</p><div id="ixLib"></div><a class="btn btn-rose" href="#/blog">Browse all articles</a></div>
       <div class="ixlinks"><a href="#/faq">Questions</a><a href="#/book">Book a visit</a><a href="tel:+917710306161">Emergency, 77103 06161</a></div>
+      <div class="ixlang" translate="no"><a href="/" data-lang="en" lang="en">English</a><a href="/hi/" data-lang="hi" lang="hi">हिन्दी</a><a href="/pa/" data-lang="pa" lang="pa">ਪੰਜਾਬੀ</a></div>
     </div>
   </div>
 </div>
@@ -642,7 +644,7 @@
         </div>
         <div class="frow">
           <div class="field"><label for="fNeed">What do you need?</label>
-            <select id="fNeed" name="need"><option>Pregnancy care</option><option>Gynaecology</option><option>Baby or child</option><option>Newborn intensive care</option><option>Pain medicine</option><option>Critical care follow-up</option><option>Surgery</option><option>Kidney care</option><option>General medicine</option><option>Something else</option></select></div>
+            <select id="fNeed" name="need"><option value="Pregnancy care">Pregnancy care</option><option value="Gynaecology">Gynaecology</option><option value="Baby or child">Baby or child</option><option value="Newborn intensive care">Newborn intensive care</option><option value="Pain medicine">Pain medicine</option><option value="Critical care follow-up">Critical care follow-up</option><option value="Surgery">Surgery</option><option value="Kidney care">Kidney care</option><option value="General medicine">General medicine</option><option value="Something else">Something else</option></select></div>
           <div class="field"><label for="fDoc">Preferred doctor</label>
             <select id="fDoc" name="doctor"><option value="">Any available doctor</option></select></div>
         </div>
@@ -652,7 +654,7 @@
         <div class="field"><label for="fMsg">Anything we should know? <small>(optional)</small></label><textarea id="fMsg" name="message" rows="2" maxlength="500" placeholder="e.g. 7 weeks pregnant, first visit"></textarea></div>
         <div class="hp" aria-hidden="true"><label for="fWeb">Leave this empty</label><input id="fWeb" name="website" tabindex="-1" autocomplete="off"></div>
         <div class="field fcheck" id="captchaBox"></div>
-        <label class="consent field"><input type="checkbox" id="fConsent"><span>Florem Hospital may call or WhatsApp me on this number about this request.</span><div class="err">Tick this so our desk is allowed to call you.</div></label>
+        <label class="consent field"><input type="checkbox" id="fConsent"><span>Florem Hospital may call or WhatsApp me on this number about this request. <a href="#/privacy" target="_blank">How we use your details</a></span><div class="err">Tick this so our desk is allowed to call you.</div></label>
         <div class="ferr" id="fErr" role="alert" hidden></div>
         <button class="btn btn-rose" type="submit">Request a call back</button>
       </div>
@@ -675,6 +677,41 @@
     <div class="filters" id="filters"></div>
   </div></section>
   <div class="wrap"><div class="ball" id="ball"></div></div>
+</main>
+
+<!-- ================= PRIVACY ================= -->
+<main class="page" id="page-privacy">
+  <div class="art-top"><div class="wrap">
+    <a class="crumb" href="#/">{{I:back}} Home</a>
+    <h1>Privacy policy</h1>
+    <div class="byline"><span>Last updated 3 December 2026</span></div>
+  </div></div>
+  <div class="art privacy">
+    <aside class="toc"></aside>
+    <article class="prose">
+      <p class="lead">This page explains what information Florem Hospital collects through this website, why we collect it, how long we keep it, and the choices you have. We follow India's Digital Personal Data Protection Act, 2023.</p>
+      <h2>Who we are</h2>
+      <p>Florem Hospital, Majitha Road, Bypass Chowk, Rishi Vihar, Amritsar 143001, Punjab, is responsible for the personal information collected through floremhospital.com.</p>
+      <h2>What we collect, and why</h2>
+      <p><b>When you ask us to call you back.</b> We collect the patient's name, a mobile number, what you need help with, the doctor you prefer, the best time to call and any note you add. We use these details only to call or WhatsApp you about your request and to arrange your visit. We collect them only after you tick the consent box on the form.</p>
+      <p><b>When you visit the website.</b> We count visits, the pages viewed, the website that sent you, the type of device (phone, tablet or computer), the language you chose, and taps on call, WhatsApp and directions links. This tells us which information helps families most. We do not use cookies for this, we do not store your network (IP) address, and we cannot tell who you are or follow you from one day to the next.</p>
+      <p><b>To keep the form safe from misuse.</b> We may use Cloudflare Turnstile to check that a form is sent by a person and not an automated program. Cloudflare processes basic technical information for this check.</p>
+      <div class="callout">Please don't type detailed medical history, reports or ID numbers into the form. Our team will ask for what is needed when they call you.</div>
+      <h2>Children</h2>
+      <p>If the patient is a child, a parent or guardian should fill in the form on the child's behalf. By sending the form, the parent or guardian agrees to us using the child's details to arrange their care.</p>
+      <h2>Who can see your details</h2>
+      <p>Only Florem staff who handle appointments can see call-back requests. We do not sell or rent your information, and we do not share it for advertising. Our website runs on trusted service providers who store data for us under contract: Vercel (hosting), Neon (database) and Cloudflare (form check). We may also share information when the law requires it.</p>
+      <h2>How long we keep it</h2>
+      <p>We keep call-back requests for up to 6 months after we have finished dealing with them, and then delete them. Visit counts are kept for up to 13 months, without any information that identifies you. Medical records created when you visit the hospital are kept separately, as the law requires.</p>
+      <h2>Your rights</h2>
+      <ul><li>Ask what information we hold about you and how we use it</li><li>Ask us to correct or complete it</li><li>Ask us to delete it, or withdraw your consent at any time</li><li>Nominate someone to act for you if you are unable to</li><li>Raise a complaint with us, and if you are not satisfied, with the Data Protection Board of India</li></ul>
+      <p>Withdrawing consent does not affect anything we did before you withdrew it.</p>
+      <h2>Contact us</h2>
+      <p>For any question or request about your information, write to our Grievance Officer at <a href="mailto:floremhospital@gmail.com">floremhospital@gmail.com</a>, call <a href="tel:+917710406161">+91 77104 06161</a>, or visit the hospital reception. We will reply within 30 days.</p>
+      <h2>Changes to this policy</h2>
+      <p>If we change this policy, we will update the date at the top of this page.</p>
+    </article>
+  </div>
 </main>
 
 <!-- ================= ARTICLE ================= -->
@@ -701,7 +738,7 @@
 <footer>
   <div class="wrap">
     <div>
-      <a class="brand" href="#/"><span class="logo-slot"></span><span class="btxt"><b>Florem</b><small>Hospital, Amritsar</small></span></a>
+      <a class="brand" href="#/"><span class="logo-slot"></span><span class="btxt" translate="no"><b>Florem</b><small>Hospital, Amritsar</small></span></a>
       <p style="margin-top:18px;max-width:34ch">A multi-speciality hospital on Majitha Road, Amritsar: mother and child care, critical care, pain medicine and more.</p>
       <div class="socials">
         <a href="https://www.facebook.com/florem.hospitals" aria-label="Facebook" target="_blank" rel="noopener">{{I:fb}}</a>
@@ -709,9 +746,9 @@
       </div>
     </div>
     <div><h4>Care</h4><ul><li><a href="#/part-mc">Mother and child</a></li><li><a href="#/ch-first">Newborn intensive care</a></li><li><a href="#/part-care">Advanced care</a></li><li><a href="#/ch-critical">Critical care</a></li><li><a href="#/ch-surgery">Keyhole surgery</a></li><li><a href="#/ch-kidney">Kidney care</a></li><li><a href="#/ch-pain">Pain medicine</a></li></ul></div>
-    <div><h4>Visit</h4><ul><li><a href="#/blog">Health library</a></li><li><a href="#/care">Find the right care</a></li><li><a href="#/book">Book a visit</a></li><li><a href="#/insurance">Insurance and schemes</a></li><li><a href="#/faq">Questions</a></li><li><a href="#/faq">Careers</a></li></ul></div>
+    <div><h4>Visit</h4><ul><li><a href="#/blog">Health library</a></li><li><a href="#/care">Find the right care</a></li><li><a href="#/book">Book a visit</a></li><li><a href="#/insurance">Insurance and schemes</a></li><li><a href="#/faq">Questions</a></li><li><a href="#/faq">Careers</a></li><li><a href="#/privacy">Privacy policy</a></li></ul></div>
     <div><h4>Reach us</h4><ul><li><a href="tel:+917710306161">+91 77103 06161</a></li><li><a href="tel:+917508706161">+91 75087 06161</a></li><li><a href="mailto:floremhospital@gmail.com">floremhospital@gmail.com</a></li><li>Emergency open 24×7</li><li>Clinics Mon–Fri, 9 am–5 pm</li></ul></div>
-    <div class="legal"><span>© 2026 Florem Hospital, Amritsar. Information on this site is not a substitute for medical advice.</span></div>
+    <div class="legal"><span>© 2026 Florem Hospital, Amritsar. Information on this site is not a substitute for medical advice.</span><span class="flang" translate="no"><a href="/" data-lang="en" lang="en">English</a><a href="/hi/" data-lang="hi" lang="hi">हिन्दी</a><a href="/pa/" data-lang="pa" lang="pa">ਪੰਜਾਬੀ</a></span></div>
   </div>
 </footer>
 

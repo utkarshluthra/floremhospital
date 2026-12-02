@@ -1,8 +1,8 @@
 import re, sys, os, io, base64, json
 from PIL import Image
 
-RAW='/home/claude/assets/raw'
-LOGOS=set(l.strip() for l in open('/home/claude/build/logos.txt'))
+RAW=os.environ.get('FLOREM_RAW','/path/to/original-images')
+LOGOS=set(l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'logos.txt')))
 def enc(key):
     fn=[f for f in os.listdir(RAW) if f.startswith(key+'.')][0]
     im=Image.open(os.path.join(RAW,fn)); im.load()
@@ -27,7 +27,7 @@ def embed(t):
     t=re.sub(r'\{\{W:([^:}]+):\d+:\d+\}\}',other,t)
     return t
 
-d='/home/claude/florem/'
+d=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'')
 t=open(d+'index.tpl.html').read()
 I={
 'book':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7M8 11h5"/></svg>',
@@ -47,6 +47,6 @@ IMGJS='const IMG='+json.dumps({k:enc(k) for k in sorted(USED)})+';\n'
 t=t.replace('<script>/*DATA*/</script>','<script>'+IMGJS+'document.querySelectorAll("img[data-k]").forEach(i=>{const s=IMG[i.dataset.k];if(s)i.src=s;});</script>\n<script>/*DATA*/</script>')
 print('images',len(USED))
 t=t.replace('/*CSS*/',open(d+'styles.css').read()).replace('/*DATA*/',open(d+'data.js').read()).replace('/*APP*/',open(d+'app.js').read())
-t=t.replace('/*LOGO64*/',open('/home/claude/logo/b64.txt').read().strip())
+t=t.replace('/*LOGO64*/',base64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','public','assets','img','florem-logo.png'),'rb').read()).decode())
 assert '{{' not in t, re.findall(r'\{\{[^}]+\}\}',t)
 open(sys.argv[1],'w').write(t); print(len(t)//1024,'KB')

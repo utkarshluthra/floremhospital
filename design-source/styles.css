@@ -1014,3 +1014,40 @@ body.is-preview .pvbar{display:block}
 .hero h1{letter-spacing:-.03em;font-variation-settings:"wdth" 92}
 .bloghero h1{letter-spacing:-.03em;font-variation-settings:"wdth" 94}
 .wk{letter-spacing:-.03em;font-variation-settings:"wdth" 90}
+
+/* ===== Language switch ===== */
+.langsw{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px var(--line);flex:none}
+.langsw a{min-width:34px;height:30px;padding:0 9px;border-radius:999px;display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted);text-decoration:none;transition:background-color .2s,color .2s}
+.langsw a:hover{color:var(--ink)}
+.langsw a[aria-current="true"]{background:var(--ink);color:var(--milk)}
+.world-care .langsw{background:rgba(255,255,255,.06)}
+.ixlang,.flang{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px}
+.ixlang a,.flang a{font-weight:600;text-decoration:none;opacity:.8}
+.ixlang a[aria-current="true"],.flang a[aria-current="true"]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.flang{margin-top:0}
+.legal{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.consent a{color:var(--rose-deep);font-weight:600}
+.privacy .prose h2{font-size:24px}
+.byline .notr{color:var(--rose-deep)}
+@media (max-width:560px){.langsw a{min-width:30px;padding:0 6px}}
+
+/* ===== Hindi and Punjabi ===== */
+html[lang="hi"] body{font-family:"Bricolage Grotesque","Noto Sans Devanagari",system-ui,sans-serif}
+html[lang="pa"] body{font-family:"Bricolage Grotesque","Noto Sans Gurmukhi",system-ui,sans-serif}
+html[lang="hi"] .prose,html[lang="hi"] .lede,html[lang="hi"] .sub{font-family:"Source Serif 4","Noto Serif Devanagari","Noto Sans Devanagari",serif}
+html[lang="pa"] .prose,html[lang="pa"] .lede,html[lang="pa"] .sub{font-family:"Source Serif 4","Noto Serif Gurmukhi","Noto Sans Gurmukhi",serif}
+/* Indic scripts join letters and carry marks above and below the line:
+   no negative tracking, no squeezed widths, more line height. */
+html[lang="hi"] *,html[lang="pa"] *{letter-spacing:0!important}
+html[lang="hi"] h1,html[lang="hi"] h2,html[lang="hi"] h3,html[lang="hi"] .ptitle2,html[lang="hi"] .h2,
+html[lang="pa"] h1,html[lang="pa"] h2,html[lang="pa"] h3,html[lang="pa"] .ptitle2,html[lang="pa"] .h2{line-height:1.25;font-variation-settings:normal}
+html[lang="hi"] .ptitle2,html[lang="pa"] .ptitle2{font-size:clamp(52px,9vw,150px);line-height:1.12}
+html[lang="hi"] .hero h1,html[lang="pa"] .hero h1{line-height:1.15}
+html[lang="hi"] body,html[lang="pa"] body{line-height:1.7}
+
+.langsw[hidden],.ixlang[hidden],.flang[hidden]{display:none!important}
+.ixlang a[aria-current],.flang a[aria-current]{text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.nav:not(.solid):not(.light-page) .langsw{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.nav:not(.solid):not(.light-page) .langsw a{color:rgba(255,255,255,.78)}
+.nav:not(.solid):not(.light-page) .langsw a:hover{color:#fff}
+.nav:not(.solid):not(.light-page) .langsw a[aria-current="true"]{background:#fff;color:#1b1030}
