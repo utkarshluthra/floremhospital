@@ -518,7 +518,7 @@ footer ul a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px n
 .blob.b2{right:-12vw;top:30%;background:radial-gradient(circle at 60% 40%,#C9C0F2,transparent 70%);animation-duration:24s}
 .opener.dark .blob.b1{background:radial-gradient(circle at 30% 30%,rgba(238,13,135,.55),transparent 70%);opacity:.4}
 .opener.dark .blob.b2{display:none;background:radial-gradient(circle at 60% 40%,rgba(90,70,220,.7),transparent 70%);opacity:.5}
-@keyframes morph{50%{border-radius:60% 40% 38% 62%/58% 63% 37% 42%;rotate:40deg}100%{border-radius:38% 62% 55% 45%/40% 52% 48% 60%;rotate:-20deg;scale:1.12}}
+@keyframes morph{50%{transform:rotate(40deg) scale(1.06)}100%{transform:rotate(-20deg) scale(1.12)}}
 
 /* ticker */
 .ticker{position:relative;z-index:2;background:var(--rose);color:#fff;overflow:hidden;padding:16px 0;transform:rotate(-1.6deg) scale(1.03);margin:18px 0 -10px;box-shadow:0 20px 50px -20px rgba(238,13,135,.6)}
@@ -717,7 +717,7 @@ footer ul a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px n
 /* responsive fixes */
 #prologue{overflow:hidden}
 .ticker{width:100%}
-.grain{inset:0;width:100%;height:100%;animation:grain2 1.4s steps(6) infinite;background-size:180px 180px}
+.grain{inset:0;width:100%;height:100%;background-size:180px 180px}
 @keyframes grain2{0%{background-position:0 0}20%{background-position:-40px 30px}40%{background-position:30px -50px}60%{background-position:-30px 50px}80%{background-position:50px 20px}100%{background-position:0 0}}
 .bgrid > *,.ball > *,.docs > *,.navg > *,.critgrid > *,.painbox > *,.story .wrap > *,.faq .wrap > *,.contact .wrap > *,.nicu .wrap > *,.hero .wrap > *,.weekbox .readout > *{min-width:0}
 .bgrid.rel{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1237,13 +1237,23 @@ a.badge:hover strong{color:var(--rose-deep)}
 .hlives svg{width:54px;height:18px;flex:none}
 .hlives svg path{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round}
 .hlives b{display:block;font-size:15px}.hlives small{font-size:12.5px;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums}
-.hlives .prog{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--c)}
+.hlives .prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--c);transform:scaleX(0);transform-origin:left}
 .hlives button.run .prog{animation:hprog 6s linear forwards}
 .hlives.manual .prog{display:none}
-@keyframes hprog{to{width:100%}}
+@keyframes hprog{to{transform:scaleX(1)}}
 @media (max-width:1020px){.hmon{max-width:560px;margin:0 auto;width:100%}.hlives{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:560px){.hlives{grid-template-columns:repeat(2,1fr)}.hlives button:last-child{grid-column:span 2}.hmfoot{flex-direction:column;align-items:flex-start;gap:8px}.hmread{padding:14px}}
 @media (prefers-reduced-motion:reduce){.hmphotos img{transition:opacity .3s}}
 .hero .wrap:not(.herocopy){display:block}
 .hero .wrap > div.hlives:first-child{display:grid}
 @media (max-width:1500px){.nav .wrap{gap:14px}.idxbtn .lbl{display:none}.accmark{width:44px;height:44px}.accmark img{width:39px;height:39px}}
+
+@media (hover:none){.grain{display:none}}
+
+.blob{will-change:transform}
+/* LCP: hero text paints immediately; only the headline slides in */
+.hero p.lede,.hero .ctas,.hstats{opacity:1!important;transform:none!important;transition:none!important}
+.hero h1 .ln span{transition-duration:.7s}
+.hero h1 .ln:nth-child(2) span{transition-delay:.06s}.hero h1 .ln:nth-child(3) span{transition-delay:.12s}
+.hero h1 .ln span{transform:none!important;transition:none!important}
+#loader{display:none}

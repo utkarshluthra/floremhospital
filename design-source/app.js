@@ -37,8 +37,8 @@ $$('.logo-slot').forEach(s => {
 /* ---------- Loader / ready ---------- */
 let readied = false;
 const ready = () => { if (readied) return; readied = true; $('#loader').classList.add('done'); document.body.classList.add('ready'); };
-window.addEventListener('load', () => setTimeout(ready, 500));
-setTimeout(ready, RM ? 50 : 1500);
+if (document.readyState !== 'loading') setTimeout(ready, 60); else document.addEventListener('DOMContentLoaded', () => setTimeout(ready, 60));
+setTimeout(ready, 400);
 
 /* ---------- Nav ---------- */
 const nav = $('#nav'), fab = $('#fab'), prog = $('#progress');
@@ -110,7 +110,7 @@ const hmTrace = $('#hmTrace'), hmCtx = hmTrace.getContext('2d'), hbBg = $('#hbBg
 $('#hmPhotos').innerHTML = LIVES.map((l, i) => `<img src="/assets/media/img/${l.img}-sm.webp" alt="" class="${i ? '' : 'on'}" loading="${i ? 'lazy' : 'eager'}">`).join('');
 $('#hbList').innerHTML = LIVES.map(l => `<li>${l.who}, ${l.where}: ${l.bpm} ${T('bpm')}</li>`).join('');
 $('#hLives').innerHTML = LIVES.map((l, i) => `<button role="tab" aria-selected="${!i}" data-i="${i}" style="--c:rgb(${l.rgb})"><svg viewBox="0 0 60 18" aria-hidden="true"><path d="M0 11h18l3-7 4 12 3-14 4 15 2-6h26"/></svg><span><b>${l.tab}</b><small>${l.bpm} ${T('bpm')}</small></span><i class="prog"></i></button>`).join('');
-let hb_cur = 0, hb_beatAt = 0, hb_lastT = 0, hb_sweep = 0, hb_auto = true, hb_switchAt = 0, hb_W2 = 0, hb_H2 = 0, hb_BW = 0, hb_BH = 0, hb_onHero = true;
+let hb_bgSkip = false, hb_cur = 0, hb_beatAt = 0, hb_lastT = 0, hb_sweep = 0, hb_auto = true, hb_switchAt = 0, hb_W2 = 0, hb_H2 = 0, hb_BW = 0, hb_BH = 0, hb_onHero = true;
 const hb_DWELL = 6000;
 const hb_fit = () => {
   const d = Math.min(devicePixelRatio || 1, 2);
@@ -140,7 +140,7 @@ function hb_frame(t) {
   // bedside monitor hb_sweep
   const speed = hb_W2 / (hb_W2 < 500 ? 2000 : 3200), step = speed * dt;
   hmCtx.clearRect(hb_sweep, 0, 24, hb_H2);
-  hmCtx.strokeStyle = `rgb(${l.rgb})`; hmCtx.lineWidth = 2.4; hmCtx.lineJoin = 'round'; hmCtx.shadowColor = `rgba(${l.rgb},.8)`; hmCtx.shadowBlur = 8;
+  hmCtx.strokeStyle = `rgb(${l.rgb})`; hmCtx.lineWidth = 2.4; hmCtx.lineJoin = 'round'; 
   hmCtx.beginPath();
   const n = Math.max(1, Math.ceil(step));
   for (let k = 0; k <= n; k++) {
@@ -148,9 +148,10 @@ function hb_frame(t) {
     const y = hb_H2 * .62 - hecg((p - .3) * Math.min(1.1, 130 / l.bpm + .2)) * hb_H2 * .42;
     k ? hmCtx.lineTo(x, y) : hmCtx.moveTo(x, y);
   }
-  hmCtx.stroke(); hmCtx.shadowBlur = 0;
+  hmCtx.stroke();
   hb_sweep += step; if (hb_sweep > hb_W2) hb_sweep = 0;
   // faint full-width heartbeat behind the headline
+  if (hb_BW < 760 || (hb_bgSkip = !hb_bgSkip)) return;
   bgCtx.clearRect(0, 0, hb_BW, hb_BH);
   bgCtx.strokeStyle = `rgba(${l.rgb},.16)`; bgCtx.lineWidth = 2; bgCtx.beginPath();
   const base = hb_BH * .52, amp = Math.min(120, hb_BH * .14), off = t / 9;
@@ -272,9 +273,11 @@ function monLoop(t) {
       m.x.stroke();
     });
   }
-  lastT = t; if (!RM) requestAnimationFrame(monLoop);
+  lastT = t; if (!RM && monOn) requestAnimationFrame(monLoop); else monRun = false;
 }
-requestAnimationFrame(monLoop);
+let monRun = false;
+new IntersectionObserver(([e]) => { if (e.isIntersecting && !monRun) { monRun = true; lastT = 0; requestAnimationFrame(monLoop); } }).observe($('.monitor'));
+requestAnimationFrame(t => { monRun = true; monLoop(t); });
 const NUMS = {hr: [138, 146], spo2: [96, 99], rr: [42, 50]};
 setInterval(() => { if (!monOn) return; $$('[data-num]').forEach(el => { const [a, b] = NUMS[el.dataset.num]; el.textContent = Math.round(a + Math.random() * (b - a)); }); }, 2200);
 
@@ -905,7 +908,8 @@ if (fine) {
   let mx = -100, my = -100, rx = -100, ry = -100;
   addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; dot.style.transform = `translate3d(${mx}px,${my}px,0)`; cur.classList.remove('gone'); }, {passive: true});
   document.addEventListener('mouseleave', () => cur.classList.add('gone'));
-  (function lp() { rx += (mx - rx) * .2; ry += (my - ry) * .2; ring.style.transform = `translate3d(${rx.toFixed(1)}px,${ry.toFixed(1)}px,0)`; requestAnimationFrame(lp); })();
+  let lpOn = false; const lp = () => { rx += (mx - rx) * .2; ry += (my - ry) * .2; ring.style.transform = `translate3d(${rx.toFixed(1)}px,${ry.toFixed(1)}px,0)`; if (Math.abs(mx - rx) + Math.abs(my - ry) > .3) requestAnimationFrame(lp); else lpOn = false; };
+  addEventListener('mousemove', () => { if (!lpOn) { lpOn = true; requestAnimationFrame(lp); } }, {passive: true});
   document.addEventListener('mouseover', e => {
     const big = e.target.closest('[data-cursor]');
     const lk = e.target.closest('a,button,.pill,[role=button],select,label,input[type=range]');
