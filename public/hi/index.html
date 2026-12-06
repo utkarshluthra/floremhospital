@@ -1318,6 +1318,23 @@ a.badge:hover strong{color:var(--rose-deep)}
 .painproc h3{color:inherit}
 @media (max-width:1560px){#worlds a[data-w="jobs"]{display:none}}
 @media (max-width:1500px){.worlds a{padding:9px 11px}.worlds a .wdot{display:none}}
+
+/* Accreditation badges: readable, not cropped */
+.accmark,.nav.solid .accmark{width:auto;height:auto;border-radius:14px;padding:6px 10px 6px 6px;display:flex;align-items:center;gap:7px;background:#fff;text-decoration:none;color:var(--ink);overflow:visible}
+.accmark img,.nav.solid .accmark img{width:auto;height:44px;object-fit:contain;border-radius:0}
+.acclbl{display:flex;flex-direction:column;font-size:11px;line-height:1.15;font-weight:600;color:var(--muted);white-space:nowrap}
+.acclbl b{font-size:14px;color:var(--ink);letter-spacing:.02em}
+.nav.solid .accmark img{height:38px}
+@media (max-width:1500px){.acclbl{display:none}.accmark,.nav.solid .accmark{padding:5px}}
+@media (max-width:760px){.accmark img,.nav.solid .accmark img{height:36px}.accmark,.nav.solid .accmark{padding:4px;border-radius:10px}}
+@media (max-width:400px){.accmark img,.nav.solid .accmark img{height:30px}}
+@media (max-width:1799px){.acclbl{display:none}.accmark,.nav.solid .accmark{padding:5px}#worlds a[data-w="jobs"]{display:none}}
+@media (max-width:2100px){.nowch{display:none!important}}
+.nav .wrap{width:min(1480px,96vw)}
+.navbook,.idxbtn,.langsw{flex:none}
+.worlds{flex:0 1 auto;min-width:0}
+@media (max-width:2199px){#worlds a[data-w="jobs"]{display:none}}
+.idxbtn .lbl{display:none}.nav .wrap{gap:16px}
 </style>
 </head>
 <body>
@@ -1329,9 +1346,9 @@ a.badge:hover strong{color:var(--rose-deep)}
 <header class="nav" id="nav">
   <div class="wrap">
     <div class="brandset">
-      <a class="accmark" href="/assets/media/img/cert-nabh.webp" target="_blank" rel="noopener" title="NABH मान्यता प्राप्त: प्रमाणपत्र देखें"><img src="/assets/img/a94660_6b8ac6906d274845b5d8f6abea7d4c2d-sm.webp" alt="NABH मान्यता प्राप्त" width="48" height="48"></a>
+      <a class="accmark" href="/assets/media/img/cert-nabh.webp" target="_blank" rel="noopener" title="NABH मान्यता प्राप्त: प्रमाणपत्र देखें"><img src="/assets/img/a94660_6b8ac6906d274845b5d8f6abea7d4c2d-sm.webp" alt="NABH" width="44" height="46"><span class="acclbl"><b>NABH</b>मान्यता प्राप्त</span></a>
       <a class="brand" href="#/" aria-label="फ्लोरम हॉस्पिटल होम"><span class="logo-slot"></span><span class="btxt" translate="no"><b>Florem</b><small>Hospital, Amritsar</small></span></a>
-      <a class="accmark" href="/assets/media/img/cert-nnf.webp" target="_blank" rel="noopener" title="NNF मान्यता प्राप्त लेवल II-B NICU: प्रमाणपत्र देखें"><img src="/assets/img/a94660_9fb9e5660ffa44039d15204a04167ae9-sm.webp" alt="नेशनल नियोनेटोलॉजी फ़ोरम से मान्यता प्राप्त" width="48" height="48"></a>
+      <a class="accmark" href="/assets/media/img/cert-nnf.webp" target="_blank" rel="noopener" title="NNF मान्यता प्राप्त लेवल II-B NICU: प्रमाणपत्र देखें"><img src="/assets/img/a94660_9fb9e5660ffa44039d15204a04167ae9-sm.webp" alt="NNF" width="40" height="46"><span class="acclbl"><b>NNF</b>लेवल II-B NICU</span></a>
     </div>
     <nav class="worlds" id="worlds" aria-label="सेक्शन">
       <i class="wind" id="wind" aria-hidden="true"></i>
