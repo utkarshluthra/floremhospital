@@ -332,10 +332,11 @@ function renderShell() {
         <a href="#" data-view="labels">${I.tag}Labels</a>
         <a href="#" data-view="images">${I.image}Images</a>
         <a href="#" data-view="trash">${I.trash}Trash<em data-trash></em></a>
-        ${can('queries') || can('doctors') || can('insights') || can('hiring') ? '<hr>' : ''}
+        ${can('queries') || can('doctors') || can('insights') || can('hiring') || can('media') ? '<hr>' : ''}
         ${can('queries') ? `<a href="#" data-view="queries">${I.inbox}Call-back requests<em data-qnew></em></a>` : ''}
         ${can('doctors') ? `<a href="#" data-view="doctors">${I.doctor}Doctors</a>` : ''}
         ${can('insights') ? `<a href="#" data-view="insights">${I.chart}Insights</a>` : ''}
+        ${can('media') ? `<a href="#" data-view="media">${I.image}Photos &amp; videos</a>` : ''}
         ${can('hiring') ? `<a href="#" data-view="hiring">${I.users}Job applications<em data-newapps></em></a><a href="#" data-view="jobs">${I.brief}Open roles</a>` : ''}
         ${u.role === 'admin' ? `<hr><a href="#" data-view="team">${I.users}Team</a>` : ''}
         <hr><a href="/#/blog" target="_blank" rel="noopener">${I.globe}View Health Guides</a>
@@ -417,6 +418,7 @@ async function route() {
     else if (view === 'queries' && can('queries')) await viewQueries(main);
     else if (view === 'doctors' && can('doctors')) await viewDoctors(main);
     else if (view === 'insights' && can('insights')) await viewInsights(main);
+    else if (view === 'media' && can('media')) await viewSiteMedia(main);
     else if (view === 'hiring' && id && can('hiring')) await viewApplication(main, Number(id));
     else if (view === 'hiring' && can('hiring')) await viewHiring(main);
     else if (view === 'jobs' && can('hiring')) await viewJobs(main);
@@ -1493,7 +1495,7 @@ async function viewTrash(main) {
 async function viewTeam(main) {
   const { users } = await api('GET', 'admin/users');
   const access = u => u.worlds.map(w => `<span class="chip"><i class="dot ${w}"></i>${W[w].name}</span>`).join('') +
-    (u.role !== 'admin' ? (u.perms || []).map(p => `<span class="chip">${({ queries: 'Requests', doctors: 'Doctors', insights: 'Insights', hiring: 'Hiring' })[p]}</span>`).join('') : '');
+    (u.role !== 'admin' ? (u.perms || []).map(p => `<span class="chip">${({ queries: 'Requests', doctors: 'Doctors', insights: 'Insights', hiring: 'Hiring', media: 'Photos & videos' })[p]}</span>`).join('') : '');
   main.innerHTML = `<div class="topline"><div><h1>Team</h1><p>Who can sign in to the editor. Editors only see the workspaces you give them. Admins see everything and manage the team.</p></div>
     <button class="btn btn-primary" id="addU">${I.plus}Add a person</button></div>
     <div class="list"><div class="trow head"><span>Person</span><span class="role">Role</span><span class="acc">Access</span><span class="seen">Last sign-in</span><span></span></div>
@@ -1536,7 +1538,8 @@ function userDialog(u, after) {
       <label class="check"><input type="checkbox" name="p" value="queries" ${u?.perms?.includes('queries') ? 'checked' : ''}><span><b>Call-back requests</b>. They will see patients' names and phone numbers</span></label>
       <label class="check"><input type="checkbox" name="p" value="doctors" ${u?.perms?.includes('doctors') ? 'checked' : ''}><span><b>Doctors list</b>, add and edit doctors on the website</span></label>
       <label class="check"><input type="checkbox" name="p" value="insights" ${u?.perms?.includes('insights') ? 'checked' : ''}><span><b>Insights</b>, website visits and how people contact the hospital</span></label>
-      <label class="check"><input type="checkbox" name="p" value="hiring" ${u?.perms?.includes('hiring') ? 'checked' : ''}><span><b>Hiring</b>, job applications, resumes and open roles (for HR)</span></label></fieldset>
+      <label class="check"><input type="checkbox" name="p" value="hiring" ${u?.perms?.includes('hiring') ? 'checked' : ''}><span><b>Hiring</b>, job applications, resumes and open roles (for HR)</span></label>
+      <label class="check"><input type="checkbox" name="p" value="media" ${u?.perms?.includes('media') ? 'checked' : ''}><span><b>Photos and videos</b>, change any picture or video on the website</span></label></fieldset>
     <div class="notice bad" id="uErr" hidden></div>
     <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">${u ? 'Save' : 'Add and create password'}</button></div></form>`);
   const f = d.querySelector('#uf');
@@ -2053,4 +2056,161 @@ function jobDialog(j, after) {
     try { if (j) await api('PUT', `admin/jobs/${j.id}`, data); else await api('POST', 'admin/jobs', data); d.close(); toast(j ? 'Saved.' : 'Role added.'); after(); }
     catch (ex) { const el = d.querySelector('#jErr'); el.textContent = ex.message; el.hidden = false; }
   };
+}
+
+/* ================= website photos and videos ================= */
+const isVideoFile = f => /^video\//.test(f.type) || /\.(mp4|mov|webm)$/i.test(f.name);
+async function videoPoster(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('This video could not be read. Try an MP4 file.')); });
+    v.currentTime = Math.min(1, (v.duration || 2) / 3);
+    await new Promise(res => { v.onseeked = res; setTimeout(res, 2500); });
+    const scale = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * scale); c.height = Math.round(v.videoHeight * scale);
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+  } finally { URL.revokeObjectURL(url); }
+}
+async function uploadSiteFile(file, directUpload, onStep = () => {}) {
+  const slug = s => String(s).toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'file';
+  if (!isVideoFile(file)) {
+    if (!file.type.startsWith('image/')) throw new Error('Choose a photo (JPG, PNG, WebP) or a video (MP4, MOV, WebM).');
+    onStep('Preparing the photo…');
+    const { blob } = await compress(file, 2200, 0.84);
+    onStep('Uploading…');
+    const r = await api('POST', `admin/site-media/upload?name=${encodeURIComponent(slug(file.name))}`, blob);
+    return { kind: 'image', url: r.url, poster: null };
+  }
+  if (file.size > 200 * 1024 * 1024) throw new Error('This video is over 200 MB. Trim it or export it smaller, then try again.');
+  onStep('Making a cover image…');
+  const pblob = await videoPoster(file);
+  const p = await api('POST', `admin/site-media/upload?name=${encodeURIComponent(slug(file.name) + '-cover')}`, pblob);
+  let url;
+  if (directUpload) {
+    const { upload } = await import('/admin/vendor/blob-client.js');
+    const ext = (file.name.match(/\.(mp4|mov|webm)$/i)?.[1] || 'mp4').toLowerCase();
+    const res = await upload(`site/videos/${slug(file.name)}.${ext}`, file, {
+      access: 'public', handleUploadUrl: '/api/admin/site-media/blob-token', contentType: file.type || 'video/mp4', multipart: file.size > 20 * 1024 * 1024,
+      onUploadProgress: e => onStep(`Uploading video… ${Math.round(e.percentage)}%`),
+    });
+    url = res.url;
+  } else {
+    onStep('Uploading video…');
+    url = (await api('POST', `admin/site-media/upload?name=${encodeURIComponent(slug(file.name))}`, file)).url;
+  }
+  return { kind: 'video', url, poster: p.url };
+}
+
+function mediaPreview(item, cls = '') {
+  if (!item?.url && !item?.src) return `<span class="mthumb empty ${cls}">${I.image}</span>`;
+  const u = item.url || item.src;
+  return item.kind === 'video'
+    ? `<video class="mthumb ${cls}" src="${esc(u)}" ${item.poster ? `poster="${esc(item.poster)}"` : ''} muted loop playsinline preload="metadata"></video>`
+    : `<img class="mthumb ${cls}" src="${esc(u)}" alt="" loading="lazy">`;
+}
+
+document.addEventListener('mouseover', e => { const v = e.target.closest?.('video.mthumb'); if (v) v.play().catch(() => {}); });
+document.addEventListener('mouseout', e => { const v = e.target.closest?.('video.mthumb'); if (v) v.pause(); });
+async function viewSiteMedia(main) {
+  const data = await api('GET', 'admin/site-media');
+  const { manifest, slots, galleries, directUpload } = data;
+  const groups = {};
+  manifest.slots.forEach(sl => (groups[sl.section] ||= []).push(sl));
+  const changed = Object.keys(slots).length + Object.keys(galleries).length;
+  main.innerHTML = `<div class="topline"><div><h1>Photos &amp; videos</h1><p>Every photo and video on the website. Replace one with your own photo or video, hide it, or go back to the original. Changes show on the website within a minute.</p></div>
+    <a class="btn btn-line" href="/" target="_blank" rel="noopener">${I.globe}Open website</a></div>
+    <div class="notice">${changed ? `${changed} change${changed > 1 ? 's' : ''} live on the website.` : 'Everything is showing the original photos and videos.'} Tips: use landscape photos, at least 1600 px wide. Keep videos short (10 to 30 seconds), without important sound, as they play muted.</div>
+    <div class="mjump">${[...manifest.galleries.map(g => ['gal-' + g.key, 'Gallery']), ...Object.keys(groups).map(k => ['sec-' + k.replace(/\W+/g, '-'), k])].map(([id, n]) => `<a href="#" data-jump="${esc(id)}">${esc(n)}</a>`).join('')}</div>
+    ${manifest.galleries.map(g => galleryBlock(g, galleries['gallery:' + g.key])).join('')}
+    ${Object.entries(groups).map(([sec, list]) => `<section class="box msec" id="sec-${esc(sec.replace(/\W+/g, '-'))}"><h3>${esc(sec)}</h3><div class="mgrid2">${list.map(sl => slotCard(sl, slots[sl.key])).join('')}</div></section>`).join('')}`;
+  $$('[data-jump]', main).forEach(a => (a.onclick = e => { e.preventDefault(); document.getElementById(a.dataset.jump)?.scrollIntoView({ behavior: 'smooth' }); }));
+
+  // slots
+  $$('.mcard[data-key]', main).forEach(card => {
+    const sl = manifest.slots.find(x => x.key === card.dataset.key);
+    const cur = () => slots[sl.key] || {};
+    const save = async (patch, msg) => {
+      const d = { kind: sl.kind, url: null, poster: null, alt: sl.alt, hidden: false, ...cur(), ...patch };
+      await api('PUT', `admin/site-media/slot/${sl.key}`, d); slots[sl.key] = d; toast(msg); repaint();
+    };
+    const repaint = () => { card.outerHTML = slotCard(sl, slots[sl.key]); viewSiteMediaRebind(); };
+    card.querySelector('[data-act=replace]').onclick = async () => {
+      const f = await pickFile(sl.area === 'hero' || sl.area === 'nav' || sl.area === 'top' ? 'image/*' : 'image/*,video/mp4,video/quicktime,video/webm');
+      if (!f) return;
+      const st = card.querySelector('.mstate');
+      try { const r = await uploadSiteFile(f, directUpload, t => (st.textContent = t)); await save({ ...r, hidden: false }, 'Replaced. It shows on the website within a minute.'); }
+      catch (ex) { st.textContent = ''; toast(ex.message, { bad: true }); }
+    };
+    card.querySelector('[data-act=hide]').onclick = () => save({ hidden: !cur().hidden }, cur().hidden ? 'Showing again.' : 'Hidden from the website.').catch(ex => toast(ex.message, { bad: true }));
+    const rs = card.querySelector('[data-act=reset]');
+    if (rs) rs.onclick = async () => {
+      if (!(await confirmDialog({ title: 'Go back to the original?', body: 'The original photo or video comes back on the website.', ok: 'Use original' }))) return;
+      await api('DELETE', `admin/site-media/slot/${sl.key}`); delete slots[sl.key]; toast('Original restored.'); repaint();
+    };
+    const alt = card.querySelector('[data-alt]');
+    if (alt) alt.onchange = () => save({ alt: alt.value.trim() }, 'Description saved.').catch(ex => toast(ex.message, { bad: true }));
+  });
+
+  // galleries
+  manifest.galleries.forEach(g => {
+    const box = $(`#gal-${g.key}`, main); if (!box) return;
+    let items = (galleries['gallery:' + g.key]?.items || g.items).map(x => ({ ...x }));
+    const paint = () => {
+      $('.glist', box).innerHTML = items.map((it, i) => `<div class="gitem" data-i="${i}">${mediaPreview(it)}
+        <input class="input" data-cap value="${esc(it.caption || '')}" placeholder="Caption" maxlength="160">
+        <div class="gacts"><button class="icon-btn" data-mv="-1" aria-label="Move earlier" ${i ? '' : 'disabled'}>${I.up || '↑'}</button><button class="icon-btn" data-mv="1" aria-label="Move later" ${i < items.length - 1 ? '' : 'disabled'}>${I.down || '↓'}</button><button class="icon-btn" data-rm aria-label="Remove">${I.trash}</button></div></div>`).join('')
+        || '<p class="muted">No photos or videos. Add some below.</p>';
+      $$('.gitem', box).forEach(row => {
+        const i = Number(row.dataset.i);
+        row.querySelector('[data-cap]').oninput = e => { items[i].caption = e.target.value; dirty(); };
+        row.querySelectorAll('[data-mv]').forEach(b => (b.onclick = () => { const j = i + Number(b.dataset.mv); [items[i], items[j]] = [items[j], items[i]]; dirty(); paint(); }));
+        row.querySelector('[data-rm]').onclick = () => { items.splice(i, 1); dirty(); paint(); };
+      });
+    };
+    const dirty = () => { $('[data-gsave]', box).disabled = false; $('[data-gsave]', box).textContent = 'Save gallery'; };
+    $('[data-gadd]', box).onclick = async () => {
+      const files = await pickFile('image/*,video/mp4,video/quicktime,video/webm', true);
+      if (!files?.length) return;
+      const st = $('.gstate', box);
+      for (const f of files) {
+        try { const r = await uploadSiteFile(f, directUpload, t => (st.textContent = `${f.name}: ${t}`)); items.push({ ...r, caption: '', alt: '' }); dirty(); paint(); }
+        catch (ex) { toast(`${f.name}: ${ex.message}`, { bad: true }); }
+      }
+      st.textContent = 'Added. Press Save gallery to put them on the website.';
+    };
+    $('[data-gsave]', box).onclick = async e => {
+      busy(e.target, true);
+      try { await api('PUT', `admin/site-media/gallery/${g.key}`, { items }); e.target.textContent = 'Saved'; e.target.disabled = true; $('.gstate', box).textContent = ''; toast('Gallery saved. It shows on the website within a minute.'); }
+      catch (ex) { toast(ex.message, { bad: true }); } finally { busy(e.target, false); }
+    };
+    const greset = $('[data-greset]', box);
+    if (greset) greset.onclick = async () => {
+      if (!(await confirmDialog({ title: 'Go back to the original gallery?', ok: 'Use original' }))) return;
+      await api('DELETE', `admin/site-media/gallery/${g.key}`); toast('Original gallery restored.'); viewSiteMedia(main);
+    };
+    paint();
+  });
+  function viewSiteMediaRebind() { viewSiteMedia(main); }
+}
+
+function slotCard(sl, o) {
+  const changed = !!o && (o.url || o.hidden || (o.alt && o.alt !== sl.alt));
+  const show = o?.url ? o : { kind: sl.kind, src: sl.src, poster: sl.poster };
+  return `<div class="mcard ${o?.hidden ? 'off' : ''}" data-key="${esc(sl.key)}">
+    <div class="mprev">${mediaPreview(show)}${o?.hidden ? '<span class="mbadge">Hidden</span>' : changed ? '<span class="mbadge new">Changed</span>' : ''}<span class="mkind">${show.kind === 'video' ? 'Video' : 'Photo'}</span></div>
+    <b>${esc(sl.label)}</b>${sl.caption && sl.caption !== sl.label ? `<small>${esc(sl.caption)}</small>` : ''}
+    ${show.kind === 'image' ? `<input class="input" data-alt value="${esc(o?.alt ?? sl.alt ?? '')}" placeholder="Describe the photo (for Google and screen readers)" maxlength="200">` : ''}
+    <span class="mstate"></span>
+    <div class="macts"><button class="btn btn-primary btn-sm" data-act="replace">${I.upload}Replace</button>
+      <button class="btn btn-line btn-sm" data-act="hide">${o?.hidden ? `${I.eye}Show` : `${I.eyeoff}Hide`}</button>
+      ${changed ? `<button class="btn btn-quiet btn-sm" data-act="reset">${I.restore}Original</button>` : ''}</div>
+  </div>`;
+}
+
+function galleryBlock(g, saved) {
+  return `<section class="box msec" id="gal-${esc(g.key)}"><div class="gtop"><div><h3>${esc(g.label)}</h3><p class="muted">${esc(g.section)}. Add, remove, reorder and caption photos and videos. Press Save gallery when you're done.</p></div>
+    <div class="macts"><button class="btn btn-line btn-sm" data-gadd>${I.plus}Add photos or videos</button>${saved ? `<button class="btn btn-quiet btn-sm" data-greset>${I.restore}Original</button>` : ''}<button class="btn btn-primary btn-sm" data-gsave disabled>Saved</button></div></div>
+    <span class="gstate muted"></span><div class="glist"></div></section>`;
 }
