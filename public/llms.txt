@@ -28,4 +28,4 @@ Key facts:
 - [Timings, address and directions](https://www.floremhospital.com/contact/)
 - [Questions and answers](https://www.floremhospital.com/faq/)
 - [Careers](https://www.floremhospital.com/careers)
-- [Health library](https://www.floremhospital.com/#/blog): articles by Florem's care team; individual articles at https://www.floremhospital.com/blog/<slug>
+- [Health Guides](https://www.floremhospital.com/#/blog): articles by Florem's care team; individual articles at https://www.floremhospital.com/blog/<slug>

@@ -101,7 +101,7 @@ SERVICES = [
   lead='Florem\'s intensive care unit watches heart, breathing and oxygen continuously, with nurses at every bedside and ventilator support for adults and children. It is led by Dr. Gurpreet Singh Josan (MBBS, MD, FCCS), a critical care specialist, and sits in the same building as the emergency room and operating theatres.',
   sections=[('Who needs the ICU', 'Patients with serious infections, breathing or heart problems, after major surgery or an accident, or when a long-term illness suddenly gets worse.'),
             ('What the unit offers', 'Continuous monitoring at every bed, ventilator support, infusion pumps, and specialists in medicine, surgery, neurology, nephrology and gastroenterology working with the ICU team.'),
-            ('For families', 'The team gives regular updates to one main family contact. Our health library has a guide for families with someone in the ICU.')],
+            ('For families', 'The team gives regular updates to one main family contact. Our Health Guides has a guide for families with someone in the ICU.')],
   treat=['Ventilator support', 'Sepsis and severe infections', 'Breathing and heart emergencies', 'Trauma care', 'Post-surgical intensive care'],
   faqs=[('Does Florem have a ventilator ICU?', 'Yes. The intensive care unit has ventilator support for adults and children, with continuous monitoring at every bed.'),
         ('Who looks after patients in the ICU?', 'The ICU is led by Dr. Gurpreet Singh Josan, a critical care specialist (MBBS, MD, FCCS), with nurses at the bedside around the clock and other specialists as needed.'),
@@ -226,7 +226,7 @@ def page(path, title, desc, body, crumbs, graph, img='/og-florem.jpg'):
     if len(title) > 65: title = title.replace(' | Florem Hospital', ' | Florem')
     url = SITE + path
     graph = graph + [crumbs_ld(crumbs)]
-    nav = ''.join(f'<a href="{u}">{n}</a>' for n, u in [('Services', '/services/'), ('Doctors', '/doctors/'), ('Insurance', '/insurance/'), ('Visit', '/contact/'), ('Health library', HEALTH_LIB), ('Careers', '/careers')])
+    nav = ''.join(f'<a href="{u}">{n}</a>' for n, u in [('Services', '/services/'), ('Doctors', '/doctors/'), ('Insurance', '/insurance/'), ('Visit', '/contact/'), ('Health Guides', HEALTH_LIB), ('Careers', '/careers')])
     cr = ' › '.join((f'<a href="{u}">{e(n)}</a>' if i < len(crumbs) - 1 else f'<span aria-current="page">{e(n)}</span>') for i, (n, u) in enumerate(crumbs))
     svc_links = ''.join(f'<li><a href="/services/{s["slug"]}/">{e(s["name"])}</a></li>' for s in SERVICES)
     og_img = img if img.startswith('http') else SITE + img
@@ -396,7 +396,7 @@ Key facts:
 - [Timings, address and directions]({SITE}/contact/)
 - [Questions and answers]({SITE}/faq/)
 - [Careers]({SITE}/careers)
-- [Health library]({SITE}/#/blog): articles by Florem's care team; individual articles at {SITE}/blog/<slug>
+- [Health Guides]({SITE}/#/blog): articles by Florem's care team; individual articles at {SITE}/blog/<slug>
 """
 open(os.path.join(PUB, 'llms.txt'), 'w').write(llms)
 json.dump({'updated': TODAY, 'pages': pages}, open(os.path.join(PUB, 'seo-pages.json'), 'w'), indent=1)

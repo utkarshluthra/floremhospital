@@ -63,7 +63,7 @@ function show(id) {
   prog.style.width = 0;
   $('#crail').classList.toggle('hide', id !== 'home');
   if (id === 'careers') { $('#dock').classList.add('show'); $('#dockName').textContent = T('Careers'); $('#dockNum').textContent = 'JB'; setWorld('jobs'); }
-  else if (id !== 'home') { $('#dock').classList.add('show'); $('#dockName').textContent = T(id === 'privacy' ? 'Privacy policy' : 'Health library'); $('#dockNum').textContent = id === 'privacy' ? 'PP' : 'HL'; setWorld(id === 'post' ? (curPost?.world === 'care' ? 'care' : 'lib') : 'lib'); }
+  else if (id !== 'home') { $('#dock').classList.add('show'); $('#dockName').textContent = T(id === 'privacy' ? 'Privacy policy' : 'Health Guides'); $('#dockNum').textContent = id === 'privacy' ? 'PP' : 'HL'; setWorld(id === 'post' ? (curPost?.world === 'care' ? 'care' : 'lib') : 'lib'); }
   else curCh = -1;
 }
 function route() {
@@ -388,7 +388,7 @@ const normalize = a => ({
   isNew: Date.now() - Date.parse(a.publishedAt) < 21 * DAY, body: a.body, translated: a.translated, authorRole: a.authorRole || '',
 });
 const imgOf = (p, w, h) => (w <= 900 ? p.thumb || p.cover : p.cover || p.thumb) || (p.img ? WIX(p.img, w, h) : '');
-const catName = p => T(CATL[p.cat] || p.cat || 'Health library');
+const catName = p => T(CATL[p.cat] || p.cat || 'Health Guides');
 const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 const card = (p, feat) => `<a class="post tilt w-${p.world}${feat === true ? ' feat' : ''}" data-cursor="Read" href="#/blog/${p.slug}">
   <div class="im"><img src="${escH(imgOf(p, 900, 600))}" alt="" loading="lazy"></div>
@@ -429,7 +429,7 @@ function renderBlog() {
   $$('.readnext[data-post]').forEach(el => {
     const p = POSTS.find(x => x.slug === el.dataset.post);
     el.hidden = !p; if (!p) return;
-    el.innerHTML = `<a href="#/blog/${p.slug}" class="rn w-${p.world}" data-cursor="Read"><span class="rnimg"><img src="${escH(imgOf(p, 300, 300))}" alt=""></span><span class="rntx"><small><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>${T('From the health library')}</small><b>${escH(p.title)}</b><em>${escH(catName(p))}, ${F('{n} min read', {n: p.read})}</em></span></a>`;
+    el.innerHTML = `<a href="#/blog/${p.slug}" class="rn w-${p.world}" data-cursor="Read"><span class="rnimg"><img src="${escH(imgOf(p, 300, 300))}" alt=""></span><span class="rntx"><small><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>${T('From our Health Guides')}</small><b>${escH(p.title)}</b><em>${escH(catName(p))}, ${F('{n} min read', {n: p.read})}</em></span></a>`;
   });
   renderAll();
   const ix = $('#ixLib');
