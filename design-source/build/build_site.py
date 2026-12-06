@@ -66,7 +66,7 @@ IMGJS='const IMG='+json.dumps({k:enc(k) for k in sorted(USED)})+';\n'
 t=t.replace('<script>/*DATA*/</script>','<script>'+IMGJS+'document.querySelectorAll("img[data-k]").forEach(i=>{const s=IMG[i.dataset.k];if(s)i.src=s;});</script>\n<script>/*DATA*/</script>')
 print('images',len(USED))
 t=t.replace('/*CSS*/',open(d+'styles.css').read()).replace('/*DATA*/',DATA).replace('/*APP*/',open(d+'app.js').read())
-t=t.replace('data:image/png;base64,/*LOGO64*/','assets/img/florem-logo.png')
+t=t.replace('data:image/png;base64,/*LOGO64*/','assets/img/florem-logo.webp')
 LOC={'en':'en_IN','hi':'hi_IN','pa':'pa_IN'}[LANG]
 URL=SITE+('/' if LANG=='en' else f'/{LANG}/')
 t=t.replace('<html lang="en">',f'<html lang="{LANG}">',1)

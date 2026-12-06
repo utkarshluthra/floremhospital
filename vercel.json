@@ -7,7 +7,7 @@
   "functions": {
     "api/router.js": {
       "maxDuration": 60,
-      "includeFiles": "public/{index.html,hi/index.html,pa/index.html}"
+      "includeFiles": "public/{index.html,hi/index.html,pa/index.html,seo-pages.json}"
     }
   },
   "redirects": [
