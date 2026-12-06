@@ -107,7 +107,7 @@ const LIVES = [
   {who: T('A grandfather after surgery'), where: T('Recovery'), bpm: 68, lo: 60, hi: 100, rgb: '196,184,255', img: 'recovery-room', link: '#/ch-surgery', tab: T('Recovery'), note: T('After an operation a steady heartbeat is the first sign of a good recovery, and we check it every hour.')},
 ];
 const hmTrace = $('#hmTrace'), hmCtx = hmTrace.getContext('2d'), hbBg = $('#hbBg'), bgCtx = hbBg.getContext('2d');
-$('#hmPhotos').innerHTML = LIVES.map((l, i) => `<img src="/assets/media/img/${l.img}-sm.webp" alt="" class="${i ? '' : 'on'}" loading="${i ? 'lazy' : 'eager'}">`).join('');
+$('#hmPhotos').innerHTML = LIVES.map((l, i) => `<img data-slot="hero-life-${i}" src="/assets/media/img/${l.img}-sm.webp" alt="" class="${i ? '' : 'on'}" loading="${i ? 'lazy' : 'eager'}">`).join('');
 $('#hbList').innerHTML = LIVES.map(l => `<li>${l.who}, ${l.where}: ${l.bpm} ${T('bpm')}</li>`).join('');
 $('#hLives').innerHTML = LIVES.map((l, i) => `<button role="tab" aria-selected="${!i}" data-i="${i}" style="--c:rgb(${l.rgb})"><svg viewBox="0 0 60 18" aria-hidden="true"><path d="M0 11h18l3-7 4 12 3-14 4 15 2-6h26"/></svg><span><b>${l.tab}</b><small>${l.bpm} ${T('bpm')}</small></span><i class="prog"></i></button>`).join('');
 let hb_bgSkip = false, hb_cur = 0, hb_beatAt = 0, hb_lastT = 0, hb_sweep = 0, hb_auto = true, hb_switchAt = 0, hb_W2 = 0, hb_H2 = 0, hb_BW = 0, hb_BH = 0, hb_onHero = true;
@@ -167,6 +167,57 @@ const reelIO = 'IntersectionObserver' in window ? new IntersectionObserver(es =>
   if (e.isIntersecting && !RM) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
 }), {rootMargin: '120px 0px', threshold: .2}) : null;
 $$('video.reel').forEach(v => reelIO ? reelIO.observe(v) : (v.preload = 'auto'));
+
+/* ---------- Website media chosen in the admin (Website media) ---------- */
+const mediaVideo = (o, slot) => {
+  const v = document.createElement('video');
+  v.className = 'reel'; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'metadata';
+  if (slot) v.dataset.slot = slot;
+  if (o.poster) v.poster = o.poster;
+  if (o.alt || o.caption) v.setAttribute('aria-label', o.alt || o.caption);
+  const src = document.createElement('source'); src.src = o.url; src.type = /\.webm(\?|$)/i.test(o.url) ? 'video/webm' : 'video/mp4';
+  v.appendChild(src);
+  reelIO ? reelIO.observe(v) : v.play().catch(() => {});
+  return v;
+};
+const mediaImg = (o, slot) => {
+  const im = document.createElement('img');
+  if (slot) im.dataset.slot = slot;
+  im.src = o.url; im.alt = o.alt || o.caption || ''; im.loading = 'lazy';
+  return im;
+};
+function applySiteMedia(m) {
+  for (const [key, o] of Object.entries(m.slots || {})) {
+    $$(`[data-slot="${key}"]`).forEach(el => {
+      const wrap = el.closest('figure, .door, .hph, .accmark, .badge') || el;
+      if (o.hidden) { wrap.style.display = 'none'; return; }
+      wrap.style.display = '';
+      if (!o.url) { if (o.alt && el.tagName === 'IMG') el.alt = o.alt; return; }
+      const isVid = el.tagName === 'VIDEO';
+      if ((o.kind === 'video') !== isVid) {
+        const n = o.kind === 'video' ? mediaVideo(o, key) : mediaImg(o, key);
+        n.className = el.className; el.replaceWith(n); return;
+      }
+      if (isVid) {
+        if (o.poster) el.poster = o.poster;
+        let src = el.querySelector('source'); if (!src) { src = document.createElement('source'); el.appendChild(src); }
+        src.src = o.url; src.type = /\.webm(\?|$)/i.test(o.url) ? 'video/webm' : 'video/mp4'; el.load();
+      } else { el.removeAttribute('srcset'); el.removeAttribute('data-k'); el.src = o.url; if (o.alt) el.alt = o.alt; }
+    });
+  }
+  for (const [key, g] of Object.entries(m.galleries || {})) {
+    const box = $(`[data-gallery="${key.replace(/^gallery:/, '')}"]`);
+    if (!box || !Array.isArray(g.items)) continue;
+    box.innerHTML = '';
+    g.items.forEach(it => {
+      const f = document.createElement('figure'); f.className = 'tilt' + (it.kind === 'video' ? ' vfig gv' : '');
+      f.appendChild(it.kind === 'video' ? mediaVideo(it) : mediaImg(it));
+      if (it.caption) { const c = document.createElement('figcaption'); c.textContent = it.caption; f.appendChild(c); }
+      box.appendChild(f);
+    });
+  }
+}
+if (API) fetch(API + '/site-media').then(r => (r.ok ? r.json() : null)).then(m => m && applySiteMedia(m)).catch(() => {});
 
 /* ---------- Measurement (Meta Pixel / Google tag, only if configured) ---------- */
 const flTrack = (name, data = {}) => { try { window.florTrack?.(name, data); } catch {} };

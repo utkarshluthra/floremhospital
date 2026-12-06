@@ -246,6 +246,7 @@ def page(path, title, desc, body, crumbs, graph, img='/og-florem.jpg'):
 <style>{CSS}</style>
 {ld({"@context": "https://schema.org", "@graph": graph})}
 <script src="/site-config.js" defer></script>
+<script src="/site-media.js" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="logo" href="/" aria-label="Florem Hospital home"><img src="/assets/img/florem-logo.webp" alt="Florem Hospital" width="116" height="38"></a>
@@ -301,7 +302,7 @@ for s in SERVICES:
     body = f'''<article>
 <div class="hero"><div><h1>{e(s["h1"])} in Amritsar</h1><p class="lead">{e(s["lead"])}</p>
 <div class="ctas"><a class="btn" href="tel:+917710306161">Call {PHONE}</a>{f'<a class="btn wa" href="{PAIN_WA}" rel="noopener">WhatsApp 76580 33352</a>' if s["slug"] == "pain-medicine" else ''}<a class="btn alt" href="/#/book">Book a visit</a></div></div>
-<img src="{img}" alt="{e(s["name"])} at Florem Hospital, Amritsar" width="720" height="540" fetchpriority="high"></div>
+<img data-slot="svc-{s["slug"]}" src="{img}" alt="{e(s["name"])} at Florem Hospital, Amritsar" width="720" height="540" fetchpriority="high"></div>
 <section><h2>About {e(s["name"].lower() if s["slug"] not in ("nicu", "icu-critical-care") else s["name"])} at Florem</h2>{secs}</section>
 <section><h2>Conditions and treatments</h2><ul class="tags">{"".join(f"<li>{e(t)}</li>" for t in s["treat"])}</ul></section>
 {f'<section><h2>Doctors</h2><div class="grid">{docs}</div><p><a href="/doctors/">See all Florem doctors</a></p></section>' if docs else ''}
@@ -400,4 +401,13 @@ Key facts:
 """
 open(os.path.join(PUB, 'llms.txt'), 'w').write(llms)
 json.dump({'updated': TODAY, 'pages': pages}, open(os.path.join(PUB, 'seo-pages.json'), 'w'), indent=1)
+# add the service-page photos to the admin's Website media list
+mp = os.path.join(PUB, 'site-media.json')
+try:
+    man = json.load(open(mp))
+    man['slots'] = [x for x in man['slots'] if not x['key'].startswith('svc-')] + [
+        {'key': f"svc-{s['slug']}", 'section': 'Service pages', 'area': 'services', 'kind': 'image', 'label': f"{s['name']} page photo", 'caption': '', 'src': f"/assets/media/img/{s['img']}.webp", 'poster': '', 'alt': f"{s['name']} at Florem Hospital, Amritsar", 'gallery': False} for s in SERVICES]
+    json.dump(man, open(mp, 'w'), indent=1, ensure_ascii=False)
+except FileNotFoundError:
+    print('run build_site.py first to create site-media.json')
 print(len(pages), 'pages written')

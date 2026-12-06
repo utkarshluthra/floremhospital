@@ -146,6 +146,22 @@ Opening a new application moves it to Screening automatically, so "New" always m
 
 **Data requests.** If a candidate asks for their data to be removed, an admin opens the application and uses **Delete application and resume**. The resume is erased at once.
 
+## Photos and videos (admin)
+
+Every photo and video on the public site can be changed in the admin under **Photos & videos**, without a developer:
+- **Replace** any photo or video with a new photo or video. Photos are resized and compressed in the browser; videos get a cover image made automatically.
+- **Hide** an item, or go back to the **Original** at any time.
+- **Edit the photo gallery:** add, remove, reorder and caption items, then press Save gallery.
+- **Describe** each photo (alt text), for Google and screen readers.
+
+This covers the hero heartbeat monitor photos, the header NABH and NNF badges, every section photo and video, the careers page and the 10 service pages. Doctor photos are changed under **Doctors**, and article images in the article editor.
+
+How it works: the site build tags every photo and video with a slot key (`data-slot`) and writes the list to `public/site-media.json`. Changes are saved in the `site_media` table, and the page applies them when it loads. Changes show on the site within about a minute (the API is cached for 30 seconds).
+
+Access: admins, plus anyone with the **Photos and videos** permission under Team.
+
+Storage: photos upload through the API. Videos (up to 200 MB) upload from the browser straight to the Vercel Blob store, using a short-lived token from `/api/admin/site-media/blob-token`. This needs the public Blob store connected under Storage in Vercel, which the site already uses for article images. Keep videos short, 10 to 30 seconds, because they play muted and on loop.
+
 ## Google Business Profile and Meta
 
 The site is set up so Google, Facebook, Instagram and WhatsApp read it correctly:

@@ -57,6 +57,60 @@ I={
 'fb':'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8z"/></svg>',
 'ig':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
 }
+
+# ---- Website media slots: tag every <img>/<video> so the admin can replace it
+def slotify(t):
+    """Adds data-slot="<section>-<n>" to each photo and video in the template
+    (same keys in every language) and returns the slot list for the admin."""
+    out, slots, galleries = [], [], []
+    sec, sec_label, chap, counts = 'top', 'Top of page', '', {}
+    pos = 0
+    tag_re = re.compile(r'<div class="gallery" id="([a-z0-9-]+)"|<(?:(section|div|main|header|footer)\b[^>]*?\bid="([^"]+)"[^>]*>)|<(img|video)\b([^>]*)>', re.S)
+    gal, gal_end, skip_end = None, -1, -1
+    for m in tag_re.finditer(t):
+        out.append(t[pos:m.start()]); pos = m.end(); whole = m.group(0)
+        if m.group(1):
+            gal, gal_end = m.group(1), t.find('\n  </div>', m.end())
+            galleries.append({'key': gal, 'section': chap or sec_label, 'label': 'Photo and video gallery'})
+            out.append(whole.replace('<div class="gallery"', f'<div data-gallery="{gal}" class="gallery"')); continue
+        if m.group(2):
+            sid = m.group(3)
+            if sid == 'docGrid': skip_end = t.find('\n    </div>', m.end())
+            dn = re.search(r'data-name="([^"]+)"', whole)
+            if 'class="chapter' in whole and dn: chap = dn.group(1)
+            NAMES = {'nav': 'Header', 'page-careers': 'Careers page', 'page-blog': 'Health Guides page', 'page-post': 'Article page', 'page-privacy': 'Privacy page', 'page-home': 'Prologue'}
+            if m.group(2) in ('main', 'header', 'footer'): chap = ''
+            if m.group(2) in ('section', 'main', 'header', 'footer') or 'class="chapter' in whole:
+                sec, sec_label = sid, (chap or NAMES.get(sid, sid))
+            out.append(whole); continue
+        attrs = m.group(5)
+        if 'data-slot=' in attrs or m.start() < skip_end:
+            out.append(whole); continue
+        counts[sec] = counts.get(sec, 0) + 1
+        key = re.sub(r'[^a-z0-9-]', '-', f'{sec}-{counts[sec]}'.lower())
+        kind = 'video' if m.group(4) == 'video' else 'image'
+        alt = (re.search(r'(?:alt|aria-label)="([^"]*)"', attrs) or [None, ''])[1]
+        after = t[m.end():m.end() + 600]
+        cap = re.search(r'<figcaption>(.*?)</figcaption>', after, re.S)
+        caption = re.sub('<[^>]+>', '', cap.group(1)).strip() if cap and after.find('</figure>') > after.find('<figcaption>') >= 0 else ''
+        src = (re.search(r'src="([^"]+)"', attrs) or [None, ''])[1]
+        poster = (re.search(r'poster="([^"]+)"', attrs) or [None, ''])[1]
+        if kind == 'video':
+            vs = re.search(r'<source src="([^"]+)"', after)
+            src = vs.group(1) if vs else src
+        def resolve(u):
+            w = re.match(r'\{\{W:([^:}]+):\d+:\d+\}\}', u or '')
+            if w: return '/assets/img/' + w.group(1).split('~')[0] + '.webp'
+            return ('/' + u) if u and u.startswith('assets/') else u
+        in_gallery = m.start() < gal_end
+        slots.append({'key': key, 'section': chap or sec_label, 'area': sec, 'kind': kind, 'label': alt or caption or key, 'caption': caption,
+                      'src': resolve(src), 'poster': resolve(poster), 'alt': alt, 'gallery': bool(in_gallery)})
+        out.append(whole.replace('<' + m.group(4), f'<{m.group(4)} data-slot="{key}"', 1))
+    out.append(t[pos:])
+    return ''.join(out), slots, galleries
+
+t, SLOTS, GALLERIES = slotify(t)
+
 t=re.sub(r'\{\{I:(\w+)\}\}',lambda m:I[m.group(1)],t)
 t=embed(t)
 t=re.sub(r'\{\{W:([^:}]+):(\d+):(\d+)\}\}',lambda m:f"https://static.wixstatic.com/media/{m.group(1)}/v1/fill/w_{m.group(2)},h_{m.group(3)},al_c,q_80,enc_auto/{m.group(1)}",t)
@@ -85,5 +139,15 @@ if LANG!='en':
     for k in real[:40]: print('  -',k[:90])
     if os.environ.get('FLOREM_MISSING'): json.dump(real,open(os.environ['FLOREM_MISSING'],'w'),ensure_ascii=False,indent=0)
 t=re.sub(r'(["(\'])assets/', r'\1/assets/', t)
+if LANG=='en':
+    # hero monitor photos are created by app.js from LIVES
+    app=open(d+'app.js').read()
+    lives=re.findall(r"\{who: T\(['\"]([^'\"]+)['\"]\).*?img: '([a-z0-9-]+)'", app[app.find('const LIVES'):app.find('];', app.find('const LIVES'))])
+    hero=[{'key': f'hero-life-{i}', 'section': 'Prologue', 'area': 'hero', 'kind': 'image', 'label': f'Heartbeat monitor: {w}', 'caption': '', 'src': f'/assets/media/img/{im}-sm.webp', 'poster': '', 'alt': '', 'gallery': False} for i,(w,im) in enumerate(lives)]
+    for g in GALLERIES:
+        g['items']=[{'kind': x['kind'], 'url': x['src'], 'poster': x['poster'], 'caption': x['caption'], 'alt': x['alt']} for x in SLOTS if x['gallery']]
+    man={'slots': hero + [x for x in SLOTS if not x['gallery'] and x['src']], 'galleries': GALLERIES}
+    json.dump(man, open(os.path.join(OUT,'site-media.json'),'w'), indent=1, ensure_ascii=False)
+    print('media slots', len(man['slots']), 'galleries', len(GALLERIES))
 assert '{{' not in t, re.findall(r'\{\{[^}]+\}\}',t)
 open(sys.argv[1],'w').write(t); print(len(t)//1024,'KB')

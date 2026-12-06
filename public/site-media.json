@@ -1,0 +1,622 @@
+{
+ "slots": [
+  {
+   "key": "hero-life-0",
+   "section": "Prologue",
+   "area": "hero",
+   "kind": "image",
+   "label": "Heartbeat monitor: A newborn",
+   "caption": "",
+   "src": "/assets/media/img/nicu-nurse-sm.webp",
+   "poster": "",
+   "alt": "",
+   "gallery": false
+  },
+  {
+   "key": "hero-life-1",
+   "section": "Prologue",
+   "area": "hero",
+   "kind": "image",
+   "label": "Heartbeat monitor: A mother in labour",
+   "caption": "",
+   "src": "/assets/media/img/deluxe-suite-sm.webp",
+   "poster": "",
+   "alt": "",
+   "gallery": false
+  },
+  {
+   "key": "hero-life-2",
+   "section": "Prologue",
+   "area": "hero",
+   "kind": "image",
+   "label": "Heartbeat monitor: A child with a fever",
+   "caption": "",
+   "src": "/assets/media/img/paediatric-care-sm.webp",
+   "poster": "",
+   "alt": "",
+   "gallery": false
+  },
+  {
+   "key": "hero-life-3",
+   "section": "Prologue",
+   "area": "hero",
+   "kind": "image",
+   "label": "Heartbeat monitor: An adult in intensive care",
+   "caption": "",
+   "src": "/assets/media/img/icu-bay-sm.webp",
+   "poster": "",
+   "alt": "",
+   "gallery": false
+  },
+  {
+   "key": "hero-life-4",
+   "section": "Prologue",
+   "area": "hero",
+   "kind": "image",
+   "label": "Heartbeat monitor: A grandfather after surgery",
+   "caption": "",
+   "src": "/assets/media/img/recovery-room-sm.webp",
+   "poster": "",
+   "alt": "",
+   "gallery": false
+  },
+  {
+   "key": "nav-1",
+   "section": "Header",
+   "area": "nav",
+   "kind": "image",
+   "label": "NABH",
+   "caption": "",
+   "src": "/assets/img/a94660_6b8ac6906d274845b5d8f6abea7d4c2d-sm.webp",
+   "poster": "",
+   "alt": "NABH",
+   "gallery": false
+  },
+  {
+   "key": "nav-2",
+   "section": "Header",
+   "area": "nav",
+   "kind": "image",
+   "label": "NNF",
+   "caption": "",
+   "src": "/assets/img/a94660_9fb9e5660ffa44039d15204a04167ae9-sm.webp",
+   "poster": "",
+   "alt": "NNF",
+   "gallery": false
+  },
+  {
+   "key": "top-1",
+   "section": "Prologue",
+   "area": "top",
+   "kind": "image",
+   "label": "NABH logo",
+   "caption": "",
+   "src": "/assets/img/a94660_6b8ac6906d274845b5d8f6abea7d4c2d.webp",
+   "poster": "",
+   "alt": "NABH logo",
+   "gallery": false
+  },
+  {
+   "key": "top-2",
+   "section": "Prologue",
+   "area": "top",
+   "kind": "image",
+   "label": "NNF logo",
+   "caption": "",
+   "src": "/assets/img/a94660_9fb9e5660ffa44039d15204a04167ae9.webp",
+   "poster": "",
+   "alt": "NNF logo",
+   "gallery": false
+  },
+  {
+   "key": "pregnancy-1",
+   "section": "The news",
+   "area": "pregnancy",
+   "kind": "image",
+   "label": "Ultrasound scan at Florem Hospital",
+   "caption": "Scans in the same building as your doctor",
+   "src": "/assets/img/a94660_03a0489883c647fea69cda0dc888a324.webp",
+   "poster": "",
+   "alt": "Ultrasound scan at Florem Hospital",
+   "gallery": false
+  },
+  {
+   "key": "pregnancy-2",
+   "section": "The news",
+   "area": "pregnancy",
+   "kind": "image",
+   "label": "Front desk at Florem Hospital",
+   "caption": "A front desk that knows your name",
+   "src": "/assets/media/img/front-desk.webp",
+   "poster": "",
+   "alt": "Front desk at Florem Hospital",
+   "gallery": false
+  },
+  {
+   "key": "day-1",
+   "section": "The day",
+   "area": "day",
+   "kind": "image",
+   "label": "Florem reception with families checking in",
+   "caption": "",
+   "src": "/assets/img/a94660_7dde754256484b10b58819338dbc692d.webp",
+   "poster": "",
+   "alt": "Florem reception with families checking in",
+   "gallery": false
+  },
+  {
+   "key": "day-2",
+   "section": "The day",
+   "area": "day",
+   "kind": "image",
+   "label": "Surgery at Florem with the anaesthesia team",
+   "caption": "",
+   "src": "/assets/img/a94660_8b6fe4c2d3574d548da1b7dffeeb1710.webp",
+   "poster": "",
+   "alt": "Surgery at Florem with the anaesthesia team",
+   "gallery": false
+  },
+  {
+   "key": "day-3",
+   "section": "The day",
+   "area": "day",
+   "kind": "image",
+   "label": "Florem nurse caring for a newborn in the NICU",
+   "caption": "",
+   "src": "/assets/img/a94660_729ece1d1fd341eb978eecbec4dcb255.webp",
+   "poster": "",
+   "alt": "Florem nurse caring for a newborn in the NICU",
+   "gallery": false
+  },
+  {
+   "key": "day-4",
+   "section": "The day",
+   "area": "day",
+   "kind": "image",
+   "label": "Florem newborn intensive care unit",
+   "caption": "",
+   "src": "/assets/img/a94660_58c6967f01b24b21bb3611dc2f69cd2f.webp",
+   "poster": "",
+   "alt": "Florem newborn intensive care unit",
+   "gallery": false
+  },
+  {
+   "key": "newborns-1",
+   "section": "The first hours",
+   "area": "newborns",
+   "kind": "video",
+   "label": "A walk through our Level II-B NICU",
+   "caption": "A walk through our Level II-B NICU",
+   "src": "/assets/media/vid/nicu.mp4",
+   "poster": "/assets/media/vid/nicu-poster.jpg",
+   "alt": "A walk through our Level II-B NICU",
+   "gallery": false
+  },
+  {
+   "key": "newborns-2",
+   "section": "The first hours",
+   "area": "newborns",
+   "kind": "image",
+   "label": "Nurse caring for a newborn under a radiant warmer",
+   "caption": "Every cot in view of a nurse",
+   "src": "/assets/media/img/nicu-nurse.webp",
+   "poster": "",
+   "alt": "Nurse caring for a newborn under a radiant warmer",
+   "gallery": false
+  },
+  {
+   "key": "newborns-3",
+   "section": "The first hours",
+   "area": "newborns",
+   "kind": "image",
+   "label": "Phototherapy for newborn jaundice",
+   "caption": "Phototherapy for newborn jaundice",
+   "src": "/assets/media/img/nicu-phototherapy.webp",
+   "poster": "",
+   "alt": "Phototherapy for newborn jaundice",
+   "gallery": false
+  },
+  {
+   "key": "critical-1",
+   "section": "The long nights",
+   "area": "critical",
+   "kind": "video",
+   "label": "Florem intensive care unit",
+   "caption": "Intensive care, every bed monitored",
+   "src": "/assets/media/vid/critical.mp4",
+   "poster": "/assets/media/vid/critical-poster.jpg",
+   "alt": "Florem intensive care unit",
+   "gallery": false
+  },
+  {
+   "key": "critical-2",
+   "section": "The long nights",
+   "area": "critical",
+   "kind": "image",
+   "label": "ICU bed with ventilator and monitors",
+   "caption": "Ventilator-ready beds",
+   "src": "/assets/media/img/icu-bay-sm.webp",
+   "poster": "",
+   "alt": "ICU bed with ventilator and monitors",
+   "gallery": false
+  },
+  {
+   "key": "critical-3",
+   "section": "The long nights",
+   "area": "critical",
+   "kind": "image",
+   "label": "Florem surgeons in the operating theatre",
+   "caption": "Operating theatre",
+   "src": "/assets/img/a94660_9707e6e4ed5c41ce9ba6a8243dc6af95.webp",
+   "poster": "",
+   "alt": "Florem surgeons in the operating theatre",
+   "gallery": false
+  },
+  {
+   "key": "surgery-1",
+   "section": "Smaller cuts",
+   "area": "surgery",
+   "kind": "image",
+   "label": "Surgery in a Florem operating theatre",
+   "caption": "Florem operating theatre, with our own anaesthesia team",
+   "src": "/assets/img/a94660_8b6fe4c2d3574d548da1b7dffeeb1710.webp",
+   "poster": "",
+   "alt": "Surgery in a Florem operating theatre",
+   "gallery": false
+  },
+  {
+   "key": "pain-1",
+   "section": "Living without pain",
+   "area": "pain",
+   "kind": "image",
+   "label": "Dr. Gurpreet Singh Josan",
+   "caption": "",
+   "src": "/assets/img/a94660_35f24534ba944995acb718074da76419.webp",
+   "poster": "",
+   "alt": "Dr. Gurpreet Singh Josan",
+   "gallery": false
+  },
+  {
+   "key": "story-1",
+   "section": "The people",
+   "area": "story",
+   "kind": "video",
+   "label": "A walk through Florem rooms and suites",
+   "caption": "",
+   "src": "/assets/media/vid/rooms.mp4",
+   "poster": "/assets/media/vid/rooms-poster.jpg",
+   "alt": "A walk through Florem rooms and suites",
+   "gallery": false
+  },
+  {
+   "key": "insurance-1",
+   "section": "Home",
+   "area": "insurance",
+   "kind": "image",
+   "label": "Florem cashless service for ex-servicemen and family under ECHS",
+   "caption": "",
+   "src": "/assets/img/a94660_0136859077c845debf160ee05166a365.webp",
+   "poster": "",
+   "alt": "Florem cashless service for ex-servicemen and family under ECHS",
+   "gallery": false
+  },
+  {
+   "key": "insurance-2",
+   "section": "Home",
+   "area": "insurance",
+   "kind": "image",
+   "label": "Florem cashless service under ESIC",
+   "caption": "",
+   "src": "/assets/img/a94660_2f5712a0eb7e4aa8b11bc5bdea3a43bd.webp",
+   "poster": "",
+   "alt": "Florem cashless service under ESIC",
+   "gallery": false
+  },
+  {
+   "key": "insurance-3",
+   "section": "Home",
+   "area": "insurance",
+   "kind": "image",
+   "label": "Florem cashless service under CAPF",
+   "caption": "",
+   "src": "/assets/img/a94660_33413afa53664215b020434da31cdf1f.webp",
+   "poster": "",
+   "alt": "Florem cashless service under CAPF",
+   "gallery": false
+  },
+  {
+   "key": "insurance-4",
+   "section": "Home",
+   "area": "insurance",
+   "kind": "image",
+   "label": "Florem cashless service for Northern Railway employees and family",
+   "caption": "",
+   "src": "/assets/img/a94660_795ac9d9e5714c68b91b9b3467da4d28.webp",
+   "poster": "",
+   "alt": "Florem cashless service for Northern Railway employees and family",
+   "gallery": false
+  },
+  {
+   "key": "book-1",
+   "section": "Your story, next",
+   "area": "book",
+   "kind": "image",
+   "label": "Florem Hospital building, Majitha Road",
+   "caption": "Look for the Florem sign at Majitha Road bypass chowk",
+   "src": "/assets/img/a94660_02039d6d19674fc1afc5652de2f9e9ea.webp",
+   "poster": "",
+   "alt": "Florem Hospital building, Majitha Road",
+   "gallery": false
+  },
+  {
+   "key": "page-careers-1",
+   "section": "Careers page",
+   "area": "page-careers",
+   "kind": "image",
+   "label": "Florem NICU nurse at work",
+   "caption": "",
+   "src": "/assets/media/img/nicu-nurse-sm.webp",
+   "poster": "",
+   "alt": "Florem NICU nurse at work",
+   "gallery": false
+  },
+  {
+   "key": "page-careers-2",
+   "section": "Careers page",
+   "area": "page-careers",
+   "kind": "image",
+   "label": "Florem front desk team",
+   "caption": "",
+   "src": "/assets/media/img/front-desk-sm.webp",
+   "poster": "",
+   "alt": "Florem front desk team",
+   "gallery": false
+  },
+  {
+   "key": "page-careers-3",
+   "section": "Careers page",
+   "area": "page-careers",
+   "kind": "image",
+   "label": "Florem newborn intensive care unit",
+   "caption": "",
+   "src": "/assets/media/img/nicu-wide-sm.webp",
+   "poster": "",
+   "alt": "Florem newborn intensive care unit",
+   "gallery": false
+  },
+  {
+   "key": "svc-nicu",
+   "section": "Service pages",
+   "area": "services",
+   "kind": "image",
+   "label": "NICU (Level II-B) page photo",
+   "caption": "",
+   "src": "/assets/media/img/nicu-wide.webp",
+   "poster": "",
+   "alt": "NICU (Level II-B) at Florem Hospital, Amritsar",
+   "gallery": false
+  },
+  {
+   "key": "svc-maternity",
+   "section": "Service pages",
+   "area": "services",
+   "kind": "image",
+   "label": "Pregnancy and delivery page photo",
+   "caption": "",
+   "src": "/assets/media/img/deluxe-suite.webp",
+   "poster": "",
+   "alt": "Pregnancy and delivery at Florem Hospital, Amritsar",
+   "gallery": false
+  },
+  {
+   "key": "svc-gynaecology",
+   "section": "Service pages",
+   "area": "services",
+   "kind": "image",
+   "label": "Gynaecology page photo",
+   "caption": "",
+   "src": "/assets/media/img/private-room.webp",
+   "poster": "",
+   "alt": "Gynaecology at Florem Hospital, Amritsar",
+   "gallery": false
+  },
+  {
+   "key": "svc-paediatrics",
+   "section": "Service pages",
+   "area": "services",
+   "kind": "image",
+   "label": "Paediatrics page photo",
+   "caption": "",
+   "src": "/assets/media/img/paediatric-care.webp",
+   "poster": "",
+   "alt": "Paediatrics at Florem Hospital, Amritsar",
+   "gallery": false
+  },
+  {
+   "key": "svc-icu-critical-care",
+   "section": "Service pages",
+   "area": "services",
+   "kind": "image",
+   "label": "ICU and critical care page photo",
+   "caption": "",
+   "src": "/assets/media/img/icu-bay.webp",
+   "poster": "",
+   "alt": "ICU and critical care at Florem Hospital, Amritsar",
+   "gallery": false
+  },
+  {
+   "key": "svc-emergency",
+   "section": "Service pages",
+   "area": "services",
+   "kind": "image",
+   "label": "24×7 emergency page photo",
+   "caption": "",
+   "src": "/assets/media/img/reception.webp",
+   "poster": "",
+   "alt": "24×7 emergency at Florem Hospital, Amritsar",
+   "gallery": false
+  },
+  {
+   "key": "svc-laparoscopic-surgery",
+   "section": "Service pages",
+   "area": "services",
+   "kind": "image",
+   "label": "Keyhole surgery page photo",
+   "caption": "",
+   "src": "/assets/media/img/recovery-room.webp",
+   "poster": "",
+   "alt": "Keyhole surgery at Florem Hospital, Amritsar",
+   "gallery": false
+  },
+  {
+   "key": "svc-urology-kidney-stones",
+   "section": "Service pages",
+   "area": "services",
+   "kind": "image",
+   "label": "Urology and kidney stones page photo",
+   "caption": "",
+   "src": "/assets/media/img/observation-room.webp",
+   "poster": "",
+   "alt": "Urology and kidney stones at Florem Hospital, Amritsar",
+   "gallery": false
+  },
+  {
+   "key": "svc-pain-medicine",
+   "section": "Service pages",
+   "area": "services",
+   "kind": "image",
+   "label": "Interventional pain medicine page photo",
+   "caption": "",
+   "src": "/assets/media/img/private-room-2.webp",
+   "poster": "",
+   "alt": "Interventional pain medicine at Florem Hospital, Amritsar",
+   "gallery": false
+  },
+  {
+   "key": "svc-internal-medicine",
+   "section": "Service pages",
+   "area": "services",
+   "kind": "image",
+   "label": "General medicine page photo",
+   "caption": "",
+   "src": "/assets/media/img/ward-beds.webp",
+   "poster": "",
+   "alt": "General medicine at Florem Hospital, Amritsar",
+   "gallery": false
+  }
+ ],
+ "galleries": [
+  {
+   "key": "gallery",
+   "section": "The people",
+   "label": "Photo and video gallery",
+   "items": [
+    {
+     "kind": "image",
+     "url": "/assets/media/img/reception-sm.webp",
+     "poster": "",
+     "caption": "Reception, open around the clock",
+     "alt": "Reception, open around the clock at Florem Hospital"
+    },
+    {
+     "kind": "image",
+     "url": "/assets/media/img/front-desk-2-sm.webp",
+     "poster": "",
+     "caption": "Front desk",
+     "alt": "Front desk at Florem Hospital"
+    },
+    {
+     "kind": "image",
+     "url": "/assets/media/img/reception-waiting-sm.webp",
+     "poster": "",
+     "caption": "Waiting area",
+     "alt": "Waiting area at Florem Hospital"
+    },
+    {
+     "kind": "image",
+     "url": "/assets/media/img/deluxe-suite-sm.webp",
+     "poster": "",
+     "caption": "Deluxe suites",
+     "alt": "Deluxe suites at Florem Hospital"
+    },
+    {
+     "kind": "image",
+     "url": "/assets/media/img/private-room-sm.webp",
+     "poster": "",
+     "caption": "Private rooms",
+     "alt": "Private rooms at Florem Hospital"
+    },
+    {
+     "kind": "image",
+     "url": "/assets/media/img/suite-room-sm.webp",
+     "poster": "",
+     "caption": "Family suites",
+     "alt": "Family suites at Florem Hospital"
+    },
+    {
+     "kind": "image",
+     "url": "/assets/media/img/nicu-wide-sm.webp",
+     "poster": "",
+     "caption": "Newborn intensive care",
+     "alt": "Newborn intensive care at Florem Hospital"
+    },
+    {
+     "kind": "image",
+     "url": "/assets/media/img/nicu-warmer-sm.webp",
+     "poster": "",
+     "caption": "Radiant warmers",
+     "alt": "Radiant warmers at Florem Hospital"
+    },
+    {
+     "kind": "image",
+     "url": "/assets/media/img/paediatric-care-sm.webp",
+     "poster": "",
+     "caption": "Paediatric care",
+     "alt": "Paediatric care at Florem Hospital"
+    },
+    {
+     "kind": "image",
+     "url": "/assets/media/img/ward-beds-sm.webp",
+     "poster": "",
+     "caption": "Patient ward",
+     "alt": "Patient ward at Florem Hospital"
+    },
+    {
+     "kind": "image",
+     "url": "/assets/media/img/observation-room-sm.webp",
+     "poster": "",
+     "caption": "Observation room",
+     "alt": "Observation room at Florem Hospital"
+    },
+    {
+     "kind": "image",
+     "url": "/assets/media/img/corridor-sm.webp",
+     "poster": "",
+     "caption": "Clean, quiet corridors",
+     "alt": "Clean, quiet corridors at Florem Hospital"
+    },
+    {
+     "kind": "video",
+     "url": "/assets/media/vid/paediatric.mp4",
+     "poster": "/assets/media/vid/paediatric-poster.jpg",
+     "caption": "Children cared for by paediatricians",
+     "alt": "Paediatric care at Florem"
+    },
+    {
+     "kind": "image",
+     "url": "/assets/img/a94660_1b792c6e9abb4c739895928c67151fcf.webp",
+     "poster": "",
+     "caption": "In-house pharmacy",
+     "alt": "In-house pharmacy at Florem Hospital"
+    },
+    {
+     "kind": "image",
+     "url": "/assets/img/a94660_02039d6d19674fc1afc5652de2f9e9ea.webp",
+     "poster": "",
+     "caption": "Majitha Road, Amritsar",
+     "alt": "Florem Hospital on Majitha Road, Amritsar"
+    }
+   ]
+  }
+ ]
+}
