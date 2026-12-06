@@ -159,7 +159,7 @@ function hb_frame(t) {
   bgCtx.stroke();
 }
 hb_setLife(0);
-if (RM) { hb_auto = false; } requestAnimationFrame(hb_frame);
+if (RM || new URLSearchParams(location.search).has('edit')) { hb_auto = false; $('#hLives').classList.add('manual'); } requestAnimationFrame(hb_frame);
 
 /* ---------- Videos: play only while on screen ---------- */
 const reelIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
@@ -186,12 +186,13 @@ const mediaImg = (o, slot) => {
   im.src = o.url; im.alt = o.alt || o.caption || ''; im.loading = 'lazy';
   return im;
 };
+const MEDIA_EDIT = new URLSearchParams(location.search).has('edit');
 function applySiteMedia(m) {
   for (const [key, o] of Object.entries(m.slots || {})) {
     $$(`[data-slot="${key}"]`).forEach(el => {
       const wrap = el.closest('figure, .door, .hph, .accmark, .badge') || el;
-      if (o.hidden) { wrap.style.display = 'none'; return; }
-      wrap.style.display = '';
+      if (o.hidden) { if (MEDIA_EDIT) wrap.classList.add('fl-hidden'); else wrap.style.display = 'none'; return; }
+      wrap.style.display = ''; wrap.classList.remove('fl-hidden');
       if (!o.url) { if (o.alt && el.tagName === 'IMG') el.alt = o.alt; return; }
       const isVid = el.tagName === 'VIDEO';
       if ((o.kind === 'video') !== isVid) {
@@ -217,7 +218,7 @@ function applySiteMedia(m) {
     });
   }
 }
-if (API) fetch(API + '/site-media').then(r => (r.ok ? r.json() : null)).then(m => m && applySiteMedia(m)).catch(() => {});
+if (API) fetch(API + '/site-media' + (MEDIA_EDIT ? `?t=${Date.now()}` : ''), MEDIA_EDIT ? {cache: 'no-store'} : undefined).then(r => (r.ok ? r.json() : null)).then(m => m && applySiteMedia(m)).catch(() => {});
 
 /* ---------- Measurement (Meta Pixel / Google tag, only if configured) ---------- */
 const flTrack = (name, data = {}) => { try { window.florTrack?.(name, data); } catch {} };

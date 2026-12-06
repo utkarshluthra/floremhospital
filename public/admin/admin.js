@@ -2115,16 +2115,25 @@ document.addEventListener('mouseover', e => { const v = e.target.closest?.('vide
 document.addEventListener('mouseout', e => { const v = e.target.closest?.('video.mthumb'); if (v) v.pause(); });
 async function viewSiteMedia(main) {
   const data = await api('GET', 'admin/site-media');
+  const mode = store.get('fl_mmode') || 'visual';
+  if (mode === 'visual') return renderVisualEditor(main, data);
+  return renderMediaList(main, data);
+}
+const mediaTabs = mode => `<div class="seg mtabs"><button data-mm="visual" aria-pressed="${mode === 'visual'}">${I.eye}Visual editor</button><button data-mm="list" aria-pressed="${mode === 'list'}">${I.list || I.doc}List</button></div>`;
+function bindMediaTabs(main) { $$('[data-mm]', main).forEach(b => (b.onclick = () => { store.set('fl_mmode', b.dataset.mm); viewSiteMedia(main); })); }
+
+async function renderMediaList(main, data) {
   const { manifest, slots, galleries, directUpload } = data;
   const groups = {};
   manifest.slots.forEach(sl => (groups[sl.section] ||= []).push(sl));
   const changed = Object.keys(slots).length + Object.keys(galleries).length;
   main.innerHTML = `<div class="topline"><div><h1>Photos &amp; videos</h1><p>Every photo and video on the website. Replace one with your own photo or video, hide it, or go back to the original. Changes show on the website within a minute.</p></div>
-    <a class="btn btn-line" href="/" target="_blank" rel="noopener">${I.globe}Open website</a></div>
+    <div class="tl-acts">${mediaTabs('list')}<a class="btn btn-line" href="/" target="_blank" rel="noopener">${I.globe}Open website</a></div></div>
     <div class="notice">${changed ? `${changed} change${changed > 1 ? 's' : ''} live on the website.` : 'Everything is showing the original photos and videos.'} Tips: use landscape photos, at least 1600 px wide. Keep videos short (10 to 30 seconds), without important sound, as they play muted.</div>
     <div class="mjump">${[...manifest.galleries.map(g => ['gal-' + g.key, 'Gallery']), ...Object.keys(groups).map(k => ['sec-' + k.replace(/\W+/g, '-'), k])].map(([id, n]) => `<a href="#" data-jump="${esc(id)}">${esc(n)}</a>`).join('')}</div>
     ${manifest.galleries.map(g => galleryBlock(g, galleries['gallery:' + g.key])).join('')}
     ${Object.entries(groups).map(([sec, list]) => `<section class="box msec" id="sec-${esc(sec.replace(/\W+/g, '-'))}"><h3>${esc(sec)}</h3><div class="mgrid2">${list.map(sl => slotCard(sl, slots[sl.key])).join('')}</div></section>`).join('')}`;
+  bindMediaTabs(main);
   $$('[data-jump]', main).forEach(a => (a.onclick = e => { e.preventDefault(); document.getElementById(a.dataset.jump)?.scrollIntoView({ behavior: 'smooth' }); }));
 
   // slots
@@ -2213,4 +2222,225 @@ function galleryBlock(g, saved) {
   return `<section class="box msec" id="gal-${esc(g.key)}"><div class="gtop"><div><h3>${esc(g.label)}</h3><p class="muted">${esc(g.section)}. Add, remove, reorder and caption photos and videos. Press Save gallery when you're done.</p></div>
     <div class="macts"><button class="btn btn-line btn-sm" data-gadd>${I.plus}Add photos or videos</button>${saved ? `<button class="btn btn-quiet btn-sm" data-greset>${I.restore}Original</button>` : ''}<button class="btn btn-primary btn-sm" data-gsave disabled>Saved</button></div></div>
     <span class="gstate muted"></span><div class="glist"></div></section>`;
+}
+
+/* ---------- visual editor: the real website, click a photo or video to change it ---------- */
+function renderVisualEditor(main, data) {
+  const { manifest } = data;
+  const svc = manifest.slots.filter(x => x.key.startsWith('svc-')).map(x => [`/services/${x.key.slice(4)}/`, x.label.replace(/ page photo$/, '') + ' page']);
+  const pages = [['/', 'Home page'], ['/careers', 'Careers page'], ...svc];
+  const path = store.get('fl_vpage') || '/';
+  const dev = store.get('fl_vdev') || 'desktop';
+  main.innerHTML = `<div class="ve-head"><div><h1>Photos &amp; videos</h1><p>This is the real website. Point at any photo or video, then choose <b>Replace</b>, <b>Hide</b> or <b>Original</b>. Changes go live within a minute.</p></div>
+    <div class="tl-acts">${mediaTabs('visual')}</div></div>
+    <div class="ve-bar">
+      <label class="ve-page"><span>Page</span><select class="select" id="vePage">${pages.map(([u, n]) => `<option value="${esc(u)}" ${u === path ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      <div class="seg" id="veDev"><button data-d="desktop" aria-pressed="${dev === 'desktop'}">Computer</button><button data-d="mobile" aria-pressed="${dev === 'mobile'}">Phone</button></div>
+      <button class="btn btn-line btn-sm" id="veReload">${I.restore}Refresh</button>
+      <span class="ve-hint" id="veHint">Hidden items show faded here, so you can bring them back.</span>
+    </div>
+    <div class="ve-stage ${dev}"><iframe id="veFrame" title="Website preview" src="${esc(path)}${path.includes('?') ? '&' : '?'}edit=1"></iframe></div>`;
+  bindMediaTabs(main);
+  const fr = $('#veFrame', main);
+  fr.onload = () => attachVisualEditor(fr, main);
+  $('#vePage', main).onchange = e => { store.set('fl_vpage', e.target.value); fr.src = e.target.value + '?edit=1'; };
+  $$('#veDev button', main).forEach(b => (b.onclick = () => {
+    store.set('fl_vdev', b.dataset.d); $$('#veDev button', main).forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('.ve-stage', main).className = 've-stage ' + b.dataset.d;
+  }));
+  $('#veReload', main).onclick = () => reloadFrame(fr);
+}
+
+function reloadFrame(fr) {
+  const y = fr.contentWindow?.scrollY || 0;
+  fr.dataset.keepY = y;
+  fr.contentWindow.location.reload();
+}
+
+async function attachVisualEditor(fr, main) {
+  const doc = fr.contentDocument, win = fr.contentWindow;
+  if (!doc || !doc.body) return;
+  if (fr.dataset.keepY) { const y = Number(fr.dataset.keepY); delete fr.dataset.keepY; setTimeout(() => win.scrollTo(0, y), 400); }
+  const data = await api('GET', 'admin/site-media');
+  const { manifest, slots, galleries, directUpload } = data;
+  const slotInfo = k => manifest.slots.find(x => x.key === k);
+  const css = doc.createElement('style');
+  css.textContent = `
+    #fl-box{position:fixed;z-index:2147483000;pointer-events:none;border:3px solid #EE0D87;border-radius:12px;box-shadow:0 0 0 9999px rgba(20,10,50,.18);transition:all .12s;display:none}
+    #fl-tb{position:fixed;z-index:2147483001;display:none;gap:6px;align-items:center;flex-wrap:wrap;max-width:min(520px,94vw);background:#19123A;color:#fff;border-radius:14px;padding:8px;font:500 13px/1.3 system-ui,sans-serif;box-shadow:0 14px 40px -12px rgba(0,0,0,.6)}
+    #fl-tb .fl-l{padding:0 6px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #fl-tb .fl-l small{display:block;opacity:.65;font-size:11px}
+    #fl-tb button{all:unset;cursor:pointer;background:rgba(255,255,255,.12);padding:7px 11px;border-radius:9px;font-weight:600}
+    #fl-tb button:hover{background:rgba(255,255,255,.22)}
+    #fl-tb button.p{background:#EE0D87}#fl-tb button.p:hover{background:#C2096E}
+    #fl-tb .fl-busy{padding:6px 10px;color:#FFC7E4}
+    .fl-hidden{opacity:.28!important;outline:2px dashed #EE0D87;outline-offset:-2px}
+    .cursor{display:none!important} body.has-cursor *{cursor:auto!important}`;
+  doc.head.appendChild(css);
+  const box = doc.createElement('div'); box.id = 'fl-box';
+  const tb = doc.createElement('div'); tb.id = 'fl-tb';
+  doc.body.append(box, tb);
+  let cur = null, busyNow = false, pinned = false;
+  const vis = el => { const cs = win.getComputedStyle(el); const r = el.getBoundingClientRect(); return r.width > 24 && r.height > 24 && (parseFloat(cs.opacity) > 0.08 || el.closest('.fl-hidden')) && cs.visibility !== 'hidden'; };
+  const hitAt = (x, y) => {
+    for (const el of doc.elementsFromPoint(x, y)) {
+      if (el.closest('#fl-tb')) return 'tb';
+      const s = el.closest('[data-slot]');
+      if (s && vis(s)) return { el: s, key: s.dataset.slot };
+      const g = el.closest('[data-gallery]');
+      if (g) return { el: g, gallery: g.dataset.gallery };
+    }
+    // stacked images under overlays (hero monitor)
+    for (const s of doc.querySelectorAll('[data-slot]')) {
+      const r = s.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && vis(s)) return { el: s, key: s.dataset.slot };
+    }
+    return null;
+  };
+  const frameOf = hit => (hit.key ? (hit.el.closest('figure, .hph, .accmark, .badge, .door, .big') || hit.el) : hit.el);
+  const place = () => {
+    if (!cur) return;
+    const r = frameOf(cur).getBoundingClientRect();
+    Object.assign(box.style, { display: 'block', left: r.left - 3 + 'px', top: r.top - 3 + 'px', width: r.width + 6 + 'px', height: r.height + 6 + 'px' });
+    tb.style.display = 'flex';
+    const th = tb.offsetHeight, tw = tb.offsetWidth;
+    let top = r.top + 10; if (r.height < th + 24) top = r.top - th - 8; if (top < 6) top = Math.min(r.bottom + 8, win.innerHeight - th - 6);
+    tb.style.top = top + 'px'; tb.style.left = Math.max(6, Math.min(r.left + 10, win.innerWidth - tw - 6)) + 'px';
+  };
+  const hide = () => { if (busyNow || pinned) return; cur = null; box.style.display = 'none'; tb.style.display = 'none'; };
+  const esc2 = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const show = hit => {
+    cur = hit;
+    if (hit.gallery) {
+      tb.innerHTML = `<span class="fl-l">Photo gallery<small>${(galleries['gallery:' + hit.gallery]?.items || []).length || 'Original'} items</small></span><button class="p" data-a="gallery">Edit gallery</button>`;
+    } else {
+      const info = slotInfo(hit.key) || { label: hit.key, kind: 'image' };
+      const o = slots[hit.key] || {};
+      const kind = o.url ? o.kind : info.kind;
+      tb.innerHTML = `<span class="fl-l">${esc2(info.label)}<small>${kind === 'video' ? 'Video' : 'Photo'}${o.hidden ? ', hidden' : o.url ? ', changed' : ''}</small></span>
+        <button class="p" data-a="replace">Replace</button><button data-a="hide">${o.hidden ? 'Show' : 'Hide'}</button>
+        ${kind !== 'video' ? '<button data-a="alt">Describe</button>' : ''}${slots[hit.key] ? '<button data-a="reset">Original</button>' : ''}`;
+    }
+    place();
+  };
+  doc.addEventListener('mousemove', e => {
+    if (busyNow) return;
+    const hit = hitAt(e.clientX, e.clientY);
+    if (hit === 'tb') return;
+    pinned = false;
+    if (!hit) return hide();
+    if (!cur || hit.el !== cur.el) show(hit);
+  }, { passive: true });
+  doc.addEventListener('mouseleave', () => { pinned = false; hide(); });
+  win.addEventListener('scroll', place, { passive: true });
+  win.addEventListener('resize', place);
+  // touch / click: select instead of following links on media
+  doc.addEventListener('click', e => {
+    if (e.target.closest('#fl-tb')) return;
+    const hit = hitAt(e.clientX, e.clientY);
+    if (hit && hit !== 'tb') { e.preventDefault(); e.stopPropagation(); show(hit); pinned = true; }
+  }, true);
+
+  const setBusy = t => { busyNow = !!t; if (t) { tb.innerHTML = `<span class="fl-busy">${esc2(t)}</span>`; place(); } };
+  const putInFrame = (key, d) => {
+    doc.querySelectorAll(`[data-slot="${key}"]`).forEach(el => {
+      const wrap = el.closest('figure, .door, .hph, .accmark, .badge') || el;
+      wrap.classList.toggle('fl-hidden', !!d.hidden);
+      if (!d.url) return;
+      const isVid = el.tagName === 'VIDEO';
+      if ((d.kind === 'video') !== isVid) {
+        let n;
+        if (d.kind === 'video') { n = doc.createElement('video'); n.muted = true; n.loop = true; n.autoplay = true; n.playsInline = true; n.setAttribute('playsinline', ''); if (d.poster) n.poster = d.poster; n.src = d.url; }
+        else { n = doc.createElement('img'); n.src = d.url; n.alt = d.alt || ''; }
+        n.className = el.className; n.dataset.slot = key; el.replaceWith(n); if (n.play) n.play().catch(() => {});
+      } else if (isVid) { if (d.poster) el.poster = d.poster; const sEl = el.querySelector('source'); if (sEl) sEl.remove(); el.src = d.url; el.load(); el.play().catch(() => {}); }
+      else { el.removeAttribute('srcset'); el.src = d.url; if (d.alt) el.alt = d.alt; }
+    });
+  };
+  const saveSlot = async (key, patch) => {
+    const info = slotInfo(key) || {};
+    const d = { kind: info.kind || 'image', url: null, poster: null, alt: info.alt || '', hidden: false, ...(slots[key] || {}), ...patch };
+    await api('PUT', `admin/site-media/slot/${key}`, d); slots[key] = d; putInFrame(key, d);
+  };
+
+  tb.addEventListener('click', async e => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a || !cur) return;
+    const hit = cur;
+    try {
+      if (a === 'gallery') { pinned = false; hide(); return openGalleryDialog(manifest.galleries.find(g => g.key === hit.gallery), galleries['gallery:' + hit.gallery], directUpload, () => reloadFrame(fr)); }
+      const info = slotInfo(hit.key) || {};
+      if (a === 'replace') {
+        const onlyImg = ['hero', 'nav', 'top', 'services'].includes(info.area);
+        const f = await pickFile(onlyImg ? 'image/*' : 'image/*,video/mp4,video/quicktime,video/webm');
+        if (!f) return;
+        if (onlyImg && isVideoFile(f)) throw new Error('This place takes a photo only.');
+        setBusy('Starting…');
+        const r = await uploadSiteFile(f, directUpload, t => setBusy(t));
+        setBusy('Saving…');
+        await saveSlot(hit.key, { ...r, hidden: false });
+        toast('Replaced. It shows on the website within a minute.');
+      } else if (a === 'hide') {
+        const h = !(slots[hit.key]?.hidden);
+        await saveSlot(hit.key, { hidden: h }); toast(h ? 'Hidden from the website. It shows faded here so you can bring it back.' : 'Showing again.');
+      } else if (a === 'alt') {
+        const v = await promptDialog('Describe this photo', 'A short description for Google and for people using screen readers, for example "Nurse caring for a newborn in the NICU".', slots[hit.key]?.alt ?? info.alt ?? '');
+        if (v === null) return;
+        await saveSlot(hit.key, { alt: v.trim() }); toast('Description saved.');
+      } else if (a === 'reset') {
+        if (!(await confirmDialog({ title: 'Go back to the original?', body: 'The original photo or video comes back on the website.', ok: 'Use original' }))) return;
+        await api('DELETE', `admin/site-media/slot/${hit.key}`); delete slots[hit.key]; toast('Original restored.'); return reloadFrame(fr);
+      }
+    } catch (ex) { toast(ex.message, { bad: true }); }
+    finally { busyNow = false; if (cur) show(cur); }
+  });
+}
+
+function promptDialog(title, help, value) {
+  return new Promise(resolve => {
+    const d = openDialog(`<h2>${esc(title)}</h2><p>${esc(help)}</p><form id="pf"><input class="input" name="v" value="${esc(value)}" maxlength="200" autofocus>
+      <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form>`);
+    let done = false;
+    d.querySelector('[data-close]').onclick = () => { done = true; d.close(); resolve(null); };
+    d.querySelector('#pf').onsubmit = e => { e.preventDefault(); done = true; const v = e.target.v.value; d.close(); resolve(v); };
+    d.addEventListener('close', () => { if (!done) resolve(null); }, { once: true });
+  });
+}
+
+function openGalleryDialog(g, saved, directUpload, after) {
+  if (!g) return;
+  const d = openDialog(galleryBlock(g, saved), { wide: true });
+  const box = d.querySelector('.msec');
+  let items = (saved?.items || g.items).map(x => ({ ...x }));
+  const dirty = () => { const b = box.querySelector('[data-gsave]'); b.disabled = false; b.textContent = 'Save gallery'; };
+  const paint = () => {
+    box.querySelector('.glist').innerHTML = items.map((it, i) => `<div class="gitem" data-i="${i}">${mediaPreview(it)}
+      <input class="input" data-cap value="${esc(it.caption || '')}" placeholder="Caption" maxlength="160">
+      <div class="gacts"><button class="icon-btn" data-mv="-1" aria-label="Move earlier" ${i ? '' : 'disabled'}>${I.up}</button><button class="icon-btn" data-mv="1" aria-label="Move later" ${i < items.length - 1 ? '' : 'disabled'}>${I.down}</button><button class="icon-btn" data-rm aria-label="Remove">${I.trash}</button></div></div>`).join('') || '<p class="muted">No photos or videos. Add some.</p>';
+    box.querySelectorAll('.gitem').forEach(row => {
+      const i = Number(row.dataset.i);
+      row.querySelector('[data-cap]').oninput = e => { items[i].caption = e.target.value; dirty(); };
+      row.querySelectorAll('[data-mv]').forEach(b => (b.onclick = () => { const j = i + Number(b.dataset.mv); [items[i], items[j]] = [items[j], items[i]]; dirty(); paint(); }));
+      row.querySelector('[data-rm]').onclick = () => { items.splice(i, 1); dirty(); paint(); };
+    });
+  };
+  box.querySelector('[data-gadd]').onclick = async () => {
+    const files = await pickFile('image/*,video/mp4,video/quicktime,video/webm', true);
+    if (!files?.length) return;
+    const st = box.querySelector('.gstate');
+    for (const f of files) {
+      try { const r = await uploadSiteFile(f, directUpload, t => (st.textContent = `${f.name}: ${t}`)); items.push({ ...r, caption: '', alt: '' }); dirty(); paint(); }
+      catch (ex) { toast(`${f.name}: ${ex.message}`, { bad: true }); }
+    }
+    st.textContent = 'Added. Press Save gallery to put them on the website.';
+  };
+  box.querySelector('[data-gsave]').onclick = async e => {
+    busy(e.target, true);
+    try { await api('PUT', `admin/site-media/gallery/${g.key}`, { items }); toast('Gallery saved.'); d.close(); after(); }
+    catch (ex) { toast(ex.message, { bad: true }); } finally { busy(e.target, false); }
+  };
+  const gr = box.querySelector('[data-greset]');
+  if (gr) gr.onclick = async () => { if (!(await confirmDialog({ title: 'Go back to the original gallery?', ok: 'Use original' }))) return; await api('DELETE', `admin/site-media/gallery/${g.key}`); toast('Original gallery restored.'); d.close(); after(); };
+  const cl = document.createElement('button'); cl.className = 'btn btn-line btn-sm'; cl.textContent = 'Close'; cl.onclick = () => d.close();
+  box.querySelector('.gtop .macts').prepend(cl);
+  paint();
 }
