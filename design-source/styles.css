@@ -1257,3 +1257,19 @@ a.badge:hover strong{color:var(--rose-deep)}
 .hero h1 .ln:nth-child(2) span{transition-delay:.06s}.hero h1 .ln:nth-child(3) span{transition-delay:.12s}
 .hero h1 .ln span{transform:none!important;transition:none!important}
 #loader{display:none}
+/* Pain: department name, WhatsApp, procedures */
+.pdept{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rose-deep);margin-bottom:12px}
+.pdept::before{content:"";width:22px;height:2px;background:var(--rose)}
+.painacts{display:flex;gap:10px;flex-wrap:wrap}
+.painout .btn-wa{margin-left:8px;margin-top:10px}
+.painproc{margin-top:28px;padding:22px 24px;border-radius:var(--r-m);background:#fff;border:1px solid var(--line)}
+.painproc h3{font-size:20px;letter-spacing:-.01em;margin-bottom:12px}
+.painproc ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.painproc li{padding:8px 14px;border-radius:999px;background:var(--mist);font-size:15px;font-weight:500}
+#worlds a[data-w="pain"] .wdot{background:#F0A23B}
+@media (max-width:1280px){#worlds a{padding-left:12px;padding-right:12px}}
+.world-care .painproc{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);color:inherit}
+.world-care .painproc li{background:rgba(255,255,255,.09);color:inherit}
+.painproc h3{color:inherit}
+@media (max-width:1560px){#worlds a[data-w="jobs"]{display:none}}
+@media (max-width:1500px){.worlds a{padding:9px 11px}.worlds a .wdot{display:none}}

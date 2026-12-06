@@ -335,7 +335,7 @@ $$('.spot2').forEach(b => b.addEventListener('click', () => {
   $$('.spot2').forEach(x => x.classList.toggle('on', x === b));
   const p = PAIN[b.dataset.p];
   painOut.classList.remove('show'); void painOut.offsetWidth;
-  painOut.innerHTML = `<h3>${p.h}</h3><p class="pof">${p.often}</p><h4>${T('How we help')}</h4><p>${p.help}</p>${p.flag ? `<p class="pflag">${p.flag}</p>` : ''}<a class="btn btn-rose" href="#/book" data-need="${p.need || 'Pain medicine'}">${p.need ? T('Plan your delivery') : T('Book a pain consultation')}</a>`;
+  painOut.innerHTML = `<h3>${p.h}</h3><p class="pof">${p.often}</p><h4>${T('How we help')}</h4><p>${p.help}</p>${p.flag ? `<p class="pflag">${p.flag}</p>` : ''}<a class="btn btn-rose" href="#/book" data-need="${p.need || 'Pain medicine'}">${p.need ? T('Plan your delivery') : T('Book a pain consultation')}</a>${p.need ? '' : `<a class="btn btn-wa" href="https://wa.me/917658033352?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20pain%20treatment%20at%20Florem%20Hospital." target="_blank" rel="noopener">${T('WhatsApp pain enquiries')}</a>`}`;
   painOut.classList.add('show');
 }));
 
@@ -767,7 +767,7 @@ function storyTick() {
     $('#nowNum').textContent = pad2(c); $('#nowName').textContent = ch.dataset.name;
     $('#dockNum').textContent = pad2(c); $('#dockName').textContent = ch.dataset.name;
     $$('#ixlist a').forEach((a, i) => a.classList.toggle('cur', i === c));
-    setWorld(ch.dataset.world);
+    setWorld(ch.id === 'ch-pain' ? 'pain' : ch.dataset.world);
   }
   nodes.forEach((n, i) => n.classList.toggle('done', i <= c));
   crail.classList.toggle('hide', y < innerHeight * .6);
@@ -789,8 +789,8 @@ function setWorld(w) {
   if (w === 'all') w = null;
   if (w === world) return; world = w;
   const was = document.body.classList.contains('world-care');
-  document.body.classList.toggle('world-care', w === 'care');
-  $('#dock').dataset.w = w || 'all';
+  document.body.classList.toggle('world-care', w === 'care' || w === 'pain');
+  $('#dock').dataset.w = w === 'pain' ? 'care' : (w || 'all');
   const msg = {mc: T('Part one. Mother and child'), care: T('Part two. Advanced care')}[w];
   if (msg && page === 'home' && toastReady) { const tt = $('#wtoast'); tt.textContent = msg; tt.dataset.w = w; tt.classList.remove('show'); void tt.offsetWidth; tt.classList.add('show'); }
   $$('#worlds a').forEach(x => x.classList.toggle('on', x.dataset.w === w));

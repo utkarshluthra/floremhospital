@@ -11,7 +11,7 @@ const SPECS = {
   ],
   cp: [
     {n:"Critical care", d:"An intensive care unit with continuous monitoring for adults and children who need close watching.", img:"a94660_ad0c0aafd100404391c780d8f0ad0345~mv2.png", t:["ICU","Ventilator support","Trauma care","Post-surgical recovery"]},
-    {n:"Pain medicine", d:"For back, joint, nerve and post-surgical pain that hasn't settled. Led by an anaesthesiologist trained in pain management.", img:"a94660_fef0667fca9a4c66b1640c7b69a08ebd~mv2.jpg", t:["Back and neck pain","Joint pain","Nerve pain","Labour analgesia","Post-operative pain"]},
+    {n:"Interventional pain medicine", d:"For back, joint, nerve and post-surgical pain that hasn't settled. Run by the Department of Interventional Pain Medicine, with X-ray guided nerve blocks and RF ablation.", img:"a94660_fef0667fca9a4c66b1640c7b69a08ebd~mv2.jpg", t:["X-ray guided nerve blocks","Epidural and facet injections","Medial branch block","RF ablation (spine and knee)","Slipped disc and sciatica","Knee arthritis pain"]},
     {n:"Neurosurgery", d:"Surgical care for head and spine injuries and conditions, backed by our intensive care unit.", img:"a94660_82da9ce9e1bd49b09a004b6408d1924d~mv2.png", t:["Head injury","Spine surgery","Trauma"]},
     {n:"Burn unit", d:"Dedicated care for burns, from dressing and infection control to recovery.", img:"a94660_c25df3c46fbc44b5a9d665b78ea7269b~mv2.png", t:["Burn dressing","Infection control","Plastic and reconstructive surgery"]}
   ],

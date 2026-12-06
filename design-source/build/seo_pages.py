@@ -15,7 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 PUB = os.path.join(ROOT, 'public')
 SITE = 'https://www.floremhospital.com'
 TODAY = datetime.date.today().isoformat()
-PHONE, PHONE2, PHONE_INTL = '77103 06161', '75087 06161', '+91-7710306161'
+PHONE, PHONE_INTL = '77103 06161', '+91-7710306161'
+PAIN_WA = 'https://wa.me/917658033352?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20pain%20treatment%20at%20Florem%20Hospital.'
 ADDR = {'streetAddress': 'Majitha Road, Bypass Chowk, Rishi Vihar', 'addressLocality': 'Amritsar', 'addressRegion': 'Punjab', 'postalCode': '143001', 'addressCountry': 'IN'}
 ADDR_TXT = 'Majitha Road, Bypass Chowk, Rishi Vihar, Amritsar, Punjab 143001'
 MAP = 'https://www.google.com/maps/search/?api=1&query=Florem+Hospital+Majitha+Road+Amritsar'
@@ -115,7 +116,7 @@ SERVICES = [
             ('Before you arrive', 'Call 77103 06161 so the team can prepare. Bring any previous reports and the list of medicines the patient takes. For life-threatening emergencies you can also call 108 for an ambulance.')],
   treat=['Accidents and trauma', 'Chest pain and breathlessness', 'Stroke warning signs', 'Pregnancy emergencies', 'Sick newborns and children', 'Severe pain and infections'],
   faqs=[('Is Florem Hospital emergency open at night?', 'Yes. Emergency, the labour room, the NICU and the ICU are open 24 hours a day, every day.'),
-        ('What is the emergency number for Florem Hospital?', 'Call 77103 06161. The second number is 75087 06161.'),
+        ('What is the phone number for Florem Hospital?', 'Call 77103 06161 for emergencies, appointments and all enquiries, 24 hours a day.'),
         ('Where is Florem Hospital?', 'Majitha Road, Bypass Chowk, Rishi Vihar, Amritsar, Punjab 143001.')],
   related=['icu-critical-care', 'paediatrics', 'maternity'], docs=['Dr. Gurpreet Singh Josan']),
  dict(slug='laparoscopic-surgery', name='Keyhole surgery', spec='Surgical', img='recovery-room',
@@ -140,16 +141,19 @@ SERVICES = [
   faqs=[('What is the treatment for kidney stones?', 'Small stones often pass on their own with fluids and pain medicines. Larger stones, or stones causing blockage or infection, may need a procedure to break or remove them. A urologist decides after a scan.'),
         ('When is kidney stone pain an emergency?', 'Come to emergency or call 77103 06161 for severe pain that does not settle with painkillers, pain with fever or shivering, vomiting, or if you cannot pass urine.')],
   related=['emergency', 'internal-medicine'], docs=['Dr. Vikalap Gupta']),
- dict(slug='pain-medicine', name='Pain medicine', spec='Anesthesia', img='private-room-2',
-  title='Pain Management Clinic in Amritsar | Florem Hospital',
-  desc='Pain medicine at Florem Hospital, Amritsar, for back, neck, joint, nerve and post-surgical pain that has not settled, led by anaesthesia and pain specialists.',
-  h1='Pain medicine',
-  lead='Florem\'s pain service helps people with back, neck, joint, nerve and post-surgical pain that hasn\'t settled with usual treatment. It is run by anaesthesia specialists trained in pain management, and includes labour analgesia for mothers.',
-  sections=[('Who it helps', 'Long-standing back or neck pain, sciatica, knee and shoulder pain, nerve pain, and pain after surgery.'),
-            ('How it works', 'A full assessment, then a plan that can include medicines, physiotherapy advice and, where suitable, targeted injections or nerve blocks.')],
-  treat=['Back and neck pain', 'Sciatica', 'Joint pain', 'Nerve pain', 'Post-operative pain', 'Labour analgesia'],
-  faqs=[('What does a pain management doctor do?', 'A pain specialist finds the source of long-lasting pain and treats it with medicines, physiotherapy advice and, where suitable, targeted injections or nerve blocks.'),
-        ('Do I need a referral?', 'No. You can book directly by calling 77103 06161 or using the form on the website.')],
+ dict(slug='pain-medicine', name='Interventional pain medicine', spec='Anesthesia', img='private-room-2',
+  title='Interventional Pain Medicine in Amritsar | Florem Hospital',
+  desc='Department of Interventional Pain Medicine, Florem Hospital, Amritsar: X-ray guided nerve blocks, epidural and facet injections, RF ablation for spine and knee, slipped disc and sciatica.',
+  h1='Department of Interventional Pain Medicine',
+  lead='Florem\'s Department of Interventional Pain Medicine treats back, neck, joint and nerve pain that hasn\'t settled with usual treatment, using precise, image-guided procedures as well as medicines. For pain enquiries, message the department on WhatsApp at 76580 33352.',
+  sections=[('What we treat', 'Slipped disc, sciatica, long-standing back and neck pain, knee arthritis pain, nerve pain, and pain after surgery.'),
+            ('Procedures', 'X-ray guided nerve blocks, epidural injections, facet joint injections, medial branch blocks, and radiofrequency (RF) ablation for the spine and the knee. These target the exact source of pain, usually as day-care procedures.'),
+            ('How it works', 'A full assessment first, then a plan that combines medicines, physiotherapy advice and, where suitable, a targeted procedure.')],
+  treat=['X-ray guided nerve blocks', 'Epidural injections', 'Facet joint injections', 'Medial branch block', 'RF ablation for the spine', 'RF ablation for the knee', 'Slipped disc', 'Sciatica', 'Knee arthritis pain'],
+  faqs=[('What is interventional pain medicine?', 'Interventional pain medicine treats long-lasting pain with precise procedures, such as X-ray guided nerve blocks, epidural and facet injections and radiofrequency ablation, aimed at the exact nerve or joint causing the pain.'),
+        ('What is RF ablation?', 'Radiofrequency (RF) ablation uses gentle heat on the small nerves that carry pain from a spinal joint or the knee, so the pain signal is reduced for months. It is done under X-ray guidance, usually as a day-care procedure.'),
+        ('Can a slipped disc or sciatica be treated without surgery?', 'Many people with a slipped disc or sciatica improve with medicines, physiotherapy and, where needed, an X-ray guided epidural injection, without surgery. The pain specialist will advise after examining you and your scans.'),
+        ('How do I contact the pain department?', 'Send a WhatsApp message to 76580 33352 for pain enquiries, or call 77103 06161 to book a consultation.')],
   related=['laparoscopic-surgery', 'icu-critical-care'], docs=['Dr. Gurpreet Singh Josan']),
  dict(slug='internal-medicine', name='General medicine', spec='PrimaryCare', img='ward-beds',
   title='General Physician in Amritsar | Diabetes, BP, Fever | Florem Hospital',
@@ -174,7 +178,7 @@ header.top{background:var(--plum);color:#fff}header.top .wrap{display:flex;align
 .logo{background:#fff;border-radius:12px;padding:6px 10px;display:flex}.logo img{height:38px;width:auto}
 header nav{display:flex;gap:16px;flex-wrap:wrap;margin-left:auto;font-size:15px}header nav a{color:#fff;text-decoration:none;opacity:.88}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;background:var(--rose-d);color:#fff;text-decoration:none;font-weight:600}
-.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.wa{background:#1A7F43}.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .crumbs{font-size:14px;color:var(--muted);padding:18px 0 0}.crumbs a{color:var(--muted)}
 .hero{padding:22px 0 34px;display:grid;grid-template-columns:1.2fr .8fr;gap:34px;align-items:center}
 h1{font-size:clamp(30px,4.4vw,48px);line-height:1.1;letter-spacing:-.02em;margin-bottom:14px}
@@ -254,7 +258,7 @@ def page(path, title, desc, body, crumbs, graph, img='/og-florem.jpg'):
 <p class="note">Information on this page is general and is not a substitute for medical advice. Page updated {TODAY}.</p>
 </main>
 <footer><div class="wrap cols">
-<div><p class="fh">Florem Hospital</p><p>{ADDR_TXT}</p><p><a href="tel:+917710306161">+91 {PHONE}</a> · <a href="tel:+917508706161">+91 {PHONE2}</a></p><p><a href="mailto:floremhospital@gmail.com">floremhospital@gmail.com</a></p><p><a href="{MAP}" rel="noopener">Directions on Google Maps</a></p></div>
+<div><p class="fh">Florem Hospital</p><p>{ADDR_TXT}</p><p><a href="tel:+917710306161">+91 {PHONE}</a></p><p><a href="mailto:floremhospital@gmail.com">floremhospital@gmail.com</a></p><p><a href="{MAP}" rel="noopener">Directions on Google Maps</a></p></div>
 <div><p class="fh">Services</p><ul>{svc_links}</ul></div>
 <div><p class="fh">Visit</p><ul><li><a href="/doctors/">Doctors</a></li><li><a href="/insurance/">Insurance and schemes</a></li><li><a href="/contact/">Timings and directions</a></li><li><a href="/faq/">Questions</a></li><li><a href="/careers">Careers</a></li><li><a href="/">Home</a></li></ul></div>
 </div></footer>
@@ -296,7 +300,7 @@ for s in SERVICES:
     rel = ''.join(f'<a class="card" href="/services/{r}/"><b>{e(SVC[r]["name"])}</b><p>{e(SVC[r]["desc"][:120])}…</p></a>' for r in s['related'])
     body = f'''<article>
 <div class="hero"><div><h1>{e(s["h1"])} in Amritsar</h1><p class="lead">{e(s["lead"])}</p>
-<div class="ctas"><a class="btn" href="tel:+917710306161">Call {PHONE}</a><a class="btn alt" href="/#/book">Book a visit</a></div></div>
+<div class="ctas"><a class="btn" href="tel:+917710306161">Call {PHONE}</a>{f'<a class="btn wa" href="{PAIN_WA}" rel="noopener">WhatsApp 76580 33352</a>' if s["slug"] == "pain-medicine" else ''}<a class="btn alt" href="/#/book">Book a visit</a></div></div>
 <img src="{img}" alt="{e(s["name"])} at Florem Hospital, Amritsar" width="720" height="540" fetchpriority="high"></div>
 <section><h2>About {e(s["name"].lower() if s["slug"] not in ("nicu", "icu-critical-care") else s["name"])} at Florem</h2>{secs}</section>
 <section><h2>Conditions and treatments</h2><ul class="tags">{"".join(f"<li>{e(t)}</li>" for t in s["treat"])}</ul></section>
@@ -349,7 +353,7 @@ c_faq = [('What are Florem Hospital\'s timings?', 'Emergency, the labour room, N
          ('Is there parking?', 'Yes, mainly for two-wheelers. For cars, drop off at the entrance and staff will guide you.'),
          ('Are wheelchairs available?', 'Yes. Ask at the entrance and someone will bring one to you.')]
 body = f'''<h1>Timings, address and directions</h1><p class="lead">Florem Hospital is on Majitha Road at Bypass Chowk, Rishi Vihar, Amritsar. Emergency is open 24×7.</p>
-<section><div class="facts"><div><small>Address</small><b style="font-size:16px">{ADDR_TXT}</b></div><div><small>Emergency, 24×7</small><b><a href="tel:+917710306161">{PHONE}</a></b></div><div><small>Second number</small><b><a href="tel:+917508706161">{PHONE2}</a></b></div><div><small>Clinics, lab, radiology</small><b style="font-size:16px">Mon to Fri, 9 am to 5 pm</b></div></div>
+<section><div class="facts"><div><small>Address</small><b style="font-size:16px">{ADDR_TXT}</b></div><div><small>Emergency, 24×7</small><b><a href="tel:+917710306161">{PHONE}</a></b></div><div><small>Clinics, lab, radiology</small><b style="font-size:16px">Mon to Fri, 9 am to 5 pm</b></div></div>
 <p style="margin-top:14px"><a class="btn" href="{MAP}" rel="noopener">Get directions on Google Maps</a></p></section>
 {faq_html(c_faq)}'''
 graph = [{'@type': 'Hospital', '@id': H_ID, 'name': 'Florem Hospital', 'url': SITE + '/', 'telephone': PHONE_INTL, 'email': 'floremhospital@gmail.com', 'address': {'@type': 'PostalAddress', **ADDR}, 'hasMap': MAP,
@@ -377,7 +381,7 @@ llms = f"""# Florem Hospital, Amritsar
 
 Key facts:
 - Address: {ADDR_TXT}
-- Emergency (24×7): +91 {PHONE}; second number +91 {PHONE2}; email floremhospital@gmail.com
+- Phone (emergency, appointments and all enquiries, 24×7): +91 {PHONE}; pain enquiries on WhatsApp: +91 76580 33352; email floremhospital@gmail.com
 - Hours: emergency, labour room, NICU and ICU open 24 hours every day; outpatient clinics, lab and radiology Monday to Friday, 9 am to 5 pm
 - Accreditation: NABH (Small Health Care Organisations), certificate SHCO-2021-0395, valid to 10 March 2028; NNF Level II-B special care neonatal unit, valid to 2 August 2027
 - Founders: Dr. Gurpreet Singh Josan (critical care) and Dr. Ritu Josan (paediatrics)
