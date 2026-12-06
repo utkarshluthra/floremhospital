@@ -28,6 +28,18 @@
       "destination": "/api/router?__path=:path*"
     },
     {
+      "source": "/careers",
+      "destination": "/api/router?__path=careers-page"
+    },
+    {
+      "source": "/careers/apply",
+      "destination": "/api/router?__path=careers-page"
+    },
+    {
+      "source": "/careers/openings",
+      "destination": "/api/router?__path=careers-page"
+    },
+    {
       "source": "/blog/:slug",
       "destination": "/api/router?__path=share/:slug"
     },
@@ -114,6 +126,24 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/media/vid/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/site-config.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
         }
       ]
     }

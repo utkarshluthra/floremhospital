@@ -3,6 +3,8 @@
 const pathPost = location.pathname.match(/^(\/(?:hi|pa))?\/blog\/([a-z0-9-]+)\/?$/);
 if (pathPost) history.replaceState(null, '', (pathPost[1] || '') + '/' + location.search + '#/blog/' + pathPost[2]);
 if (/^\/privacy\/?$/.test(location.pathname)) history.replaceState(null, '', '/#/privacy');
+const pathCareers = location.pathname.match(/^\/careers(?:\/(apply|openings))?\/?$/);
+if (pathCareers) history.replaceState(null, '', '/' + location.search + '#/careers' + (pathCareers[1] ? '/' + pathCareers[1] : ''));
 const API = /^https?:$/.test(location.protocol) ? '/api' : null;
 /* Language: the /hi/ and /pa/ builds set <html lang> and inline an I18N dictionary. */
 const LANG = ['hi', 'pa'].includes(document.documentElement.lang) ? document.documentElement.lang : 'en';
@@ -60,7 +62,8 @@ function show(id) {
   nav.classList.toggle('light-page', id !== 'home');
   prog.style.width = 0;
   $('#crail').classList.toggle('hide', id !== 'home');
-  if (id !== 'home') { $('#dock').classList.add('show'); $('#dockName').textContent = T(id === 'privacy' ? 'Privacy policy' : 'Health library'); $('#dockNum').textContent = id === 'privacy' ? 'PP' : 'HL'; setWorld(id === 'post' ? (curPost?.world === 'care' ? 'care' : 'lib') : 'lib'); }
+  if (id === 'careers') { $('#dock').classList.add('show'); $('#dockName').textContent = T('Careers'); $('#dockNum').textContent = 'JB'; setWorld('jobs'); }
+  else if (id !== 'home') { $('#dock').classList.add('show'); $('#dockName').textContent = T(id === 'privacy' ? 'Privacy policy' : 'Health library'); $('#dockNum').textContent = id === 'privacy' ? 'PP' : 'HL'; setWorld(id === 'post' ? (curPost?.world === 'care' ? 'care' : 'lib') : 'lib'); }
   else curCh = -1;
 }
 function route() {
@@ -68,6 +71,13 @@ function route() {
   const [a, b] = location.hash.replace(/^#\/?/, '').split('/');
   if (a === 'blog' && b) { renderPost(decodeURIComponent(b)); show('post'); scrollTo(0, 0); }
   else if (a === 'privacy') { show('privacy'); scrollTo(0, 0); privacyToc(); }
+  else if (a === 'careers') {
+    const was = page === 'careers';
+    show('careers'); loadJobs();
+    document.title = 'Careers at Florem Hospital, Amritsar | Nursing, doctor and staff jobs';
+    const t = b === 'apply' ? $('#apply') : b === 'openings' ? $('#openings') : null;
+    if (t) requestAnimationFrame(() => t.scrollIntoView({behavior: was && !RM ? 'smooth' : 'auto'})); else if (!was) scrollTo(0, 0);
+  }
   else if (a === 'blog' || a === 'topic') { blogState.label = a === 'topic' && b ? b : null; if (a === 'topic') blogState.w = 'all', blogState.cat = 'All'; renderAll(); show('blog'); scrollTo(0, 0); }
   else {
     const wasHome = page === 'home';
@@ -86,205 +96,86 @@ document.addEventListener('click', e => {
 addEventListener('hashchange', route);
 
 /* ---------- Hero: every heartbeat, watched ---------- */
-const cv = $('#bloom'), cx = cv.getContext('2d'), heroEl = $('.hero'), hstatus = $('#hstatus');
-let W = 0, H = 0, heroOn = true;
-const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
-size(); addEventListener('resize', size);
-const g = (x, m, s) => Math.exp(-((x - m) ** 2) / (2 * s * s));
-const ecg = x => .12 * g(x, -.2, .035) - .22 * g(x, -.045, .012) + 1 * g(x, 0, .014) - .35 * g(x, .04, .014) + .28 * g(x, .17, .045);
-const TAU = Math.PI * 2;
-const frac = v => ((v % 1) + 1) % 1;
-const env = p => g(p, .03, .035) + .55 * g(p, .2, .045);
-// the people Florem is watching over right now
+const heroEl = $('.hero');
+const hg = (x, m, s) => Math.exp(-((x - m) ** 2) / (2 * s * s));
+const hecg = x => .12 * hg(x, -.2, .035) - .22 * hg(x, -.045, .012) + 1 * hg(x, 0, .014) - .35 * hg(x, .04, .014) + .28 * hg(x, .17, .045);
 const LIVES = [
-  {who: T('A newborn'), where: T('Level 2B NICU'), bpm: 142, s: .40, rgb: '255,205,230', ox: .32, oy: -.18, link: '#/ch-first', baby: true},
-  {who: T('A mother in labour'), where: T('Labour room'), bpm: 84, s: .62, rgb: '238,40,140', ox: -.42, oy: -.42, link: '#/ch-day'},
-  {who: T('An adult in intensive care'), where: T('Critical care unit'), bpm: 96, s: .66, rgb: '120,165,255', ox: 1.02, oy: -.62, link: '#/ch-critical'},
-  {who: T('Someone with back pain'), where: T('Pain medicine'), bpm: 72, s: .5, rgb: '245,170,70', ox: 1.08, oy: .62, link: '#/ch-pain'},
-  {who: T('A child with a fever'), where: T('Paediatrics'), bpm: 118, s: .44, rgb: '70,215,180', ox: -.78, oy: .66, link: '#/ch-anyhour'},
-  {who: T('A grandfather after surgery'), where: T('Keyhole surgery recovery'), bpm: 64, s: .54, rgb: '196,184,255', ox: .2, oy: 1.02, link: '#/ch-surgery'},
-  {who: T('Someone with a kidney stone'), where: T('Kidney care'), bpm: 102, s: .42, rgb: '110,220,255', ox: -1.12, oy: .0, link: '#/ch-kidney'}
+  {who: T('A newborn'), where: T('Level II-B NICU'), bpm: 142, lo: 120, hi: 160, rgb: '255,122,192', img: 'nicu-nurse', link: '#/ch-first', tab: T('Newborn'), note: T('Healthy newborns beat 120 to 160 times a minute. Our NICU nurses watch the trend, not just the moment.')},
+  {who: T('A mother in labour'), where: T('Labour room'), bpm: 88, lo: 60, hi: 100, rgb: '238,13,135', img: 'deluxe-suite', link: '#/ch-day', tab: T('Mother'), note: T("In labour we watch two heartbeats at once, the mother's and her baby's, with the NICU on the same floor.")},
+  {who: T('A child with a fever'), where: T('Paediatrics'), bpm: 112, lo: 80, hi: 120, rgb: '70,215,180', img: 'paediatric-care', link: '#/ch-anyhour', tab: T('Child'), note: T('A fever makes a small heart race. Our paediatricians know when that is normal and when it is not.')},
+  {who: T('An adult in intensive care'), where: T('Critical care unit'), bpm: 96, lo: 60, hi: 100, rgb: '120,165,255', img: 'icu-bay', link: '#/ch-critical', tab: T('ICU'), note: T('Every ICU bed is monitored day and night. If a rhythm drifts, a nurse is at the bedside in moments.')},
+  {who: T('A grandfather after surgery'), where: T('Recovery'), bpm: 68, lo: 60, hi: 100, rgb: '196,184,255', img: 'recovery-room', link: '#/ch-surgery', tab: T('Recovery'), note: T('After an operation a steady heartbeat is the first sign of a good recovery, and we check it every hour.')},
 ];
-LIVES.forEach((l, i) => { l.f = l.bpm / 60; l.k = -1; l.beatT = -9; l.focus = 0; l.x = 0; l.y = 0; l.r = 0; l.ph = i * 1.7; l.cur = l.bpm; });
-let ptr = null, holding = false, holdK = 0, hLastT = 0, focusI = 0, hoverI = -1, tourT = 0, ripples = [], spread = 0;
-const team = Array.from({length: 14}, (_, i) => ({a: i / 14 * TAU, sp: (.18 + Math.random() * .2) * (i % 2 ? 1 : -1), rr: .7 + Math.random() * .5, x: null, y: null, s: 1.6 + Math.random() * 1.2}));
-const hbI = $('#hbI'), hbWho = $('#hbWho'), hbWhere = $('#hbWhere'), hbBpm = $('#hbBpm'), hbLink = $('#hbLink'), hbHint = $('#hbHint');
-$('#hbList').innerHTML = LIVES.map(l => `<li><a href="${l.link}">${l.who}, ${l.where}</a></li>`).join('');
-if (matchMedia('(pointer:coarse)').matches) hbHint.textContent = T('Tap a heartbeat to see whose it is. Touch and hold to call the team.');
-function setFocus(i) {
-  if (i === focusI) return; focusI = i; const l = LIVES[i];
-  hbWho.textContent = l.who; hbWhere.textContent = l.where; hbBpm.textContent = l.cur; hbLink.href = l.link;
-  hbI.style.background = `rgb(${l.rgb})`; hbI.style.boxShadow = `0 0 12px rgb(${l.rgb})`;
-  if (sndOn) restartSound();
+const hmTrace = $('#hmTrace'), hmCtx = hmTrace.getContext('2d'), hbBg = $('#hbBg'), bgCtx = hbBg.getContext('2d');
+$('#hmPhotos').innerHTML = LIVES.map((l, i) => `<img src="/assets/media/img/${l.img}-sm.webp" alt="" class="${i ? '' : 'on'}" loading="${i ? 'lazy' : 'eager'}">`).join('');
+$('#hbList').innerHTML = LIVES.map(l => `<li>${l.who}, ${l.where}: ${l.bpm} ${T('bpm')}</li>`).join('');
+$('#hLives').innerHTML = LIVES.map((l, i) => `<button role="tab" aria-selected="${!i}" data-i="${i}" style="--c:rgb(${l.rgb})"><svg viewBox="0 0 60 18" aria-hidden="true"><path d="M0 11h18l3-7 4 12 3-14 4 15 2-6h26"/></svg><span><b>${l.tab}</b><small>${l.bpm} ${T('bpm')}</small></span><i class="prog"></i></button>`).join('');
+let hb_cur = 0, hb_beatAt = 0, hb_lastT = 0, hb_sweep = 0, hb_auto = true, hb_switchAt = 0, hb_W2 = 0, hb_H2 = 0, hb_BW = 0, hb_BH = 0, hb_onHero = true;
+const hb_DWELL = 6000;
+const hb_fit = () => {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  hb_W2 = hmTrace.clientWidth; hb_H2 = hmTrace.clientHeight; hmTrace.width = hb_W2 * d; hmTrace.height = hb_H2 * d; hmCtx.setTransform(d, 0, 0, d, 0, 0); hmCtx.clearRect(0, 0, hb_W2, hb_H2);
+  hb_BW = hbBg.clientWidth; hb_BH = hbBg.clientHeight; hbBg.width = hb_BW * d; hbBg.height = hb_BH * d; bgCtx.setTransform(d, 0, 0, d, 0, 0);
+};
+hb_fit(); addEventListener('resize', hb_fit);
+function hb_setLife(i, byUser) {
+  hb_cur = i; const l = LIVES[i];
+  $('#hmWho').textContent = l.who; $('#hmWhere').textContent = l.where; $('#hmBpm').textContent = l.bpm;
+  $('#hmNote').textContent = l.note; $('#hmLink').href = l.link;
+  $('#hmon').style.setProperty('--c', `rgb(${l.rgb})`); heroEl.style.setProperty('--c', `rgb(${l.rgb})`);
+  $$('#hmPhotos img').forEach((im, k) => im.classList.toggle('on', k === i));
+  $$('#hLives button').forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.classList.remove('run'); if (k === i && hb_auto) { void b.offsetWidth; b.classList.add('run'); } });
+  hb_switchAt = performance.now() + hb_DWELL;
+  if (byUser) { hb_auto = false; $('#hLives').classList.add('manual'); }
 }
-function hCenter() {
-  const r = hstatus.getBoundingClientRect(), c = cv.getBoundingClientRect(), mob = innerWidth < 1020;
-  return [r.left - c.left + r.width / 2, r.top - c.top + r.height * (mob ? .44 : .42)];
-}
-function ring(x, y, R, amp, f, t, lapBeats, dir, rgb, width, alpha) {
-  const w = f / lapBeats * TAU, head = dir * t * w, span = TAU * .86, M = 120, pts = [];
-  for (let i = 0; i <= M; i++) {
-    const da = span * i / M, p = frac((t - da / w) * f), a = head - dir * da, r = R + amp * ecg((p - .35) * .9);
-    pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r]);
+$$('#hLives button').forEach(b => b.onclick = () => hb_setLife(+b.dataset.i, true));
+new IntersectionObserver(([e]) => hb_onHero = e.isIntersecting).observe(heroEl);
+function hb_frame(t) {
+  requestAnimationFrame(hb_frame);
+  if (!hb_onHero || page !== 'home') { hb_lastT = t; return; }
+  const dt = Math.min(50, t - (hb_lastT || t)); hb_lastT = t;
+  if (hb_auto && t > hb_switchAt) hb_setLife((hb_cur + 1) % LIVES.length);
+  const l = LIVES[hb_cur], period = 60000 / l.bpm, ph = (t % period) / period;
+  if (t - hb_beatAt > period * .9 && ph < .08) { hb_beatAt = t; const h = $('#hmHeart'); h.classList.remove('beat'); void h.offsetWidth; h.classList.add('beat'); }
+  // bedside monitor hb_sweep
+  const speed = hb_W2 / (hb_W2 < 500 ? 2000 : 3200), step = speed * dt;
+  hmCtx.clearRect(hb_sweep, 0, 24, hb_H2);
+  hmCtx.strokeStyle = `rgb(${l.rgb})`; hmCtx.lineWidth = 2.4; hmCtx.lineJoin = 'round'; hmCtx.shadowColor = `rgba(${l.rgb},.8)`; hmCtx.shadowBlur = 8;
+  hmCtx.beginPath();
+  const n = Math.max(1, Math.ceil(step));
+  for (let k = 0; k <= n; k++) {
+    const x = hb_sweep - step + step * k / n, tt = t - dt + dt * k / n, p = ((tt % period) / period);
+    const y = hb_H2 * .62 - hecg((p - .3) * Math.min(1.1, 130 / l.bpm + .2)) * hb_H2 * .42;
+    k ? hmCtx.lineTo(x, y) : hmCtx.moveTo(x, y);
   }
-  cx.beginPath(); cx.arc(x, y, R, 0, TAU); cx.strokeStyle = `rgba(${rgb},${.12 * alpha})`; cx.lineWidth = 1; cx.stroke();
-  cx.lineWidth = width; cx.lineCap = 'round'; cx.lineJoin = 'round';
-  const B = 8;
-  for (let b = 0; b < B; b++) {
-    const i0 = Math.floor(b * M / B), i1 = Math.floor((b + 1) * M / B);
-    cx.beginPath(); cx.moveTo(pts[i0][0], pts[i0][1]);
-    for (let i = i0 + 1; i <= i1; i++) cx.lineTo(pts[i][0], pts[i][1]);
-    cx.strokeStyle = `rgba(${rgb},${(Math.pow(1 - b / B, 1.6) * alpha).toFixed(3)})`; cx.stroke();
-  }
-  const [hx, hy] = pts[0];
-  const gl = cx.createRadialGradient(hx, hy, 0, hx, hy, width * 8);
-  gl.addColorStop(0, `rgba(${rgb},${.9 * alpha})`); gl.addColorStop(1, `rgba(${rgb},0)`);
-  cx.fillStyle = gl; cx.beginPath(); cx.arc(hx, hy, width * 8, 0, TAU); cx.fill();
-  cx.fillStyle = `rgba(255,255,255,${alpha})`; cx.beginPath(); cx.arc(hx, hy, width * 1.2, 0, TAU); cx.fill();
+  hmCtx.stroke(); hmCtx.shadowBlur = 0;
+  hb_sweep += step; if (hb_sweep > hb_W2) hb_sweep = 0;
+  // faint full-width heartbeat behind the headline
+  bgCtx.clearRect(0, 0, hb_BW, hb_BH);
+  bgCtx.strokeStyle = `rgba(${l.rgb},.16)`; bgCtx.lineWidth = 2; bgCtx.beginPath();
+  const base = hb_BH * .52, amp = Math.min(120, hb_BH * .14), off = t / 9;
+  for (let x = 0; x <= hb_BW; x += 3) { const p = (((x + off) / 360) % 1); const y = base - hecg((p - .5) * .9) * amp; x ? bgCtx.lineTo(x, y) : bgCtx.moveTo(x, y); }
+  bgCtx.stroke();
 }
-function glow(x, y, R, rgb, a) {
-  const gr = cx.createRadialGradient(x, y, R * .05, x, y, R);
-  gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(.7, `rgba(${rgb},${a * .3})`); gr.addColorStop(1, `rgba(${rgb},0)`);
-  cx.fillStyle = gr; cx.beginPath(); cx.arc(x, y, R, 0, TAU); cx.fill();
-}
-const flash = el => { el.classList.add('beat'); setTimeout(() => el.classList.remove('beat'), 160); };
-function heartbeats(t) {
-  const dt = Math.min(.05, t - hLastT || .016); hLastT = t;
-  cx.clearRect(0, 0, W, H);
-  const mob = innerWidth < 1020;
-  const [ccx, ccy] = hCenter();
-  const U = mob ? Math.min(W * .24, W > 600 ? 150 : 110) : Math.min(W * .115, H * .19, 170);
-  spread += ((RM ? 0 : Math.min(1, scrollY / (innerHeight * .8)) * (mob ? .35 : 1)) - spread) * .15;
-  holdK += ((holding ? 1 : 0) - holdK) * .08;
-  // gentle auto-tour when nobody is pointing
-  if (hoverI < 0 && !holding) { tourT += dt; if (tourT > 3.4) { tourT = 0; setFocus((focusI + 1) % LIVES.length); } } else tourT = 0;
-  // place every life, drifting slowly; they drift apart as you scroll on
-  LIVES.forEach((l, i) => {
-    const sp = 1 + spread * .9;
-    l.x = ccx + (l.ox + Math.sin(t * .23 + l.ph) * .05) * U * sp;
-    l.y = ccy + (l.oy + Math.cos(t * .19 + l.ph) * .05) * U * sp;
-    l.focus += ((i === focusI ? 1 : 0) - l.focus) * .1;
-    l.r = l.s * U * .62 * (1 + l.focus * .14);
-  });
-  const core = [ccx + .12 * U, ccy + .12 * U];
-  // room light
-  const fl = LIVES[focusI], room = cx.createRadialGradient(core[0], core[1], 0, core[0], core[1], U * 3);
-  room.addColorStop(0, `rgba(${fl.rgb},${.1 + .08 * holdK})`); room.addColorStop(.55, 'rgba(70,40,170,.10)'); room.addColorStop(1, 'rgba(0,0,0,0)');
-  cx.fillStyle = room; cx.fillRect(0, 0, W, H);
-  cx.globalCompositeOperation = 'lighter';
-  // threads from each life to the care team at the centre, with a signal travelling inward on every beat
-  LIVES.forEach((l, i) => {
-    const k = Math.floor(t * l.f);
-    if (k !== l.k) {
-      l.k = k; l.beatT = t;
-      if (i === focusI) { ripples.push({t0: t, i}); flash(hbI); if (k % 4 === 0) { l.cur = l.bpm - 2 + Math.round(Math.random() * 4); hbBpm.textContent = l.cur; } if (holding && navigator.vibrate) navigator.vibrate(12); }
-    }
-    const a = .1 + .25 * l.focus + .2 * holdK * l.focus;
-    cx.beginPath(); cx.moveTo(l.x, l.y); cx.lineTo(core[0], core[1]);
-    cx.strokeStyle = `rgba(${l.rgb},${a})`; cx.lineWidth = 1; cx.stroke();
-    const age = t - l.beatT;
-    if (age < .7) {
-      const p = age / .7, d = Math.hypot(core[0] - l.x, core[1] - l.y) || 1, sx = l.x + (core[0] - l.x) * (l.r / d), sy = l.y + (core[1] - l.y) * (l.r / d);
-      const qx = sx + (core[0] - sx) * p, qy = sy + (core[1] - sy) * p;
-      glow(qx, qy, 7 + 5 * l.focus, l.rgb, (1 - p) * (.6 + .4 * l.focus));
-    }
-  });
-  ripples = ripples.filter(r => t - r.t0 < 1.8);
-  for (const r of ripples) {
-    const l = LIVES[r.i], age = t - r.t0, rad = l.r + age * l.r * .7 * (1 + holdK * .5), al = Math.max(0, 1 - age / 1.8) * .32 * (1 + holdK);
-    cx.beginPath(); cx.arc(l.x, l.y, rad, 0, TAU); cx.strokeStyle = `rgba(${l.rgb},${al})`; cx.lineWidth = 1.4; cx.stroke();
-  }
-  LIVES.forEach(l => {
-    const e = env(frac(t * l.f)), al = .5 + .5 * l.focus;
-    glow(l.x, l.y, l.r * 1.15 * (1 + .05 * e), l.rgb, (.12 + .1 * e) * (.6 + .7 * l.focus));
-    ring(l.x, l.y, l.r * (1 + .03 * e), l.r * (l.baby ? .3 : .22), l.f, t, 5, l.baby ? -1 : 1, l.rgb, (mob ? 1.4 : 1.8) + l.focus * .6, al);
-    if (l.focus > .05) {
-      cx.globalCompositeOperation = 'source-over';
-      cx.font = `600 ${mob ? 12 : 13.5}px "Bricolage Grotesque", system-ui, sans-serif`; cx.textAlign = 'center';
-      cx.fillStyle = `rgba(255,255,255,${l.focus * .95})`; cx.fillText(l.who, l.x, l.y + l.r + 24);
-      cx.fillStyle = `rgba(255,255,255,${l.focus * .55})`; cx.font = `500 ${mob ? 11 : 12}px "Bricolage Grotesque", system-ui, sans-serif`; cx.fillText(l.where, l.x, l.y + l.r + 41);
-      cx.globalCompositeOperation = 'lighter';
-    }
-  });
-  // the care team: a small constellation at the centre that rushes to whoever needs it when you hold
-  const tgt = holdK > .05 ? LIVES[focusI] : null;
-  for (const d of team) {
-    d.a += d.sp * dt * (1 + holdK);
-    let px, py;
-    if (tgt) { const rr = tgt.r * (1.25 + d.rr * .3); px = tgt.x + Math.cos(d.a) * rr; py = tgt.y + Math.sin(d.a) * rr; }
-    else { const rr = U * .22 * d.rr; px = core[0] + Math.cos(d.a) * rr; py = core[1] + Math.sin(d.a) * rr; }
-    if (ptr && !tgt) { const dd = Math.hypot(ptr[0] - px, ptr[1] - py), k = Math.max(0, 1 - dd / (U * 1.2)) * .3; px += (ptr[0] - px) * k; py += (ptr[1] - py) * k; }
-    const ease = tgt ? .06 + holdK * .06 : .1;
-    d.x = d.x == null ? px : d.x + (px - d.x) * ease; d.y = d.y == null ? py : d.y + (py - d.y) * ease;
-    glow(d.x, d.y, d.s * 5, '60,203,168', .55);
-    cx.fillStyle = 'rgba(215,255,242,.95)'; cx.beginPath(); cx.arc(d.x, d.y, d.s, 0, TAU); cx.fill();
-  }
-  glow(core[0], core[1], U * .16, '255,240,248', .5 + .2 * (1 - holdK));
-  cx.globalCompositeOperation = 'source-over';
-}
-const toCanvas = e => { const c = cv.getBoundingClientRect(); return [e.clientX - c.left, e.clientY - c.top]; };
-const hitLife = p => LIVES.findIndex(l => Math.hypot(p[0] - l.x, p[1] - l.y) < l.r * 1.15 + 6);
-heroEl.addEventListener('pointermove', e => {
-  if (e.pointerType !== 'mouse') return;
-  ptr = toCanvas(e); const i = e.target.closest('a,button,.hb,.chip') ? -1 : hitLife(ptr);
-  hoverI = i; if (i >= 0) setFocus(i);
-  heroEl.classList.toggle('on-life', i >= 0);
-}, {passive: true});
-heroEl.addEventListener('pointerleave', () => { ptr = null; hoverI = -1; holding = false; heroEl.classList.remove('on-life'); });
-let downAt = 0, downI = -1;
-heroEl.addEventListener('pointerdown', e => {
-  if (e.target.closest('a,button,.hb')) return;
-  const p = toCanvas(e); downI = hitLife(p); downAt = performance.now();
-  if (downI >= 0) setFocus(downI);
-  holding = true; ptr = e.pointerType === 'mouse' ? p : null;
-});
-addEventListener('pointerup', e => {
-  if (holding && downI >= 0 && performance.now() - downAt < 260 && e.pointerType === 'mouse') location.hash = LIVES[downI].link;
-  holding = false; downI = -1;
-});
-addEventListener('pointercancel', () => { holding = false; downI = -1; });
-heroEl.addEventListener('contextmenu', e => { if (holding) e.preventDefault(); });
+hb_setLife(0);
+if (RM) { hb_auto = false; } requestAnimationFrame(hb_frame);
 
-/* heartbeat sound for the life in focus: synthesised, off until asked for */
-let actx = null, master = null, noiseBuf = null, sndOn = false, schedT = null, nextK = 0;
-function thump(time, f0, gain, dur) {
-  const o = actx.createOscillator(), gn = actx.createGain();
-  o.type = 'sine'; o.frequency.setValueAtTime(f0, time); o.frequency.exponentialRampToValueAtTime(f0 * .55, time + dur);
-  gn.gain.setValueAtTime(.0001, time); gn.gain.exponentialRampToValueAtTime(gain, time + .012); gn.gain.exponentialRampToValueAtTime(.0001, time + dur);
-  o.connect(gn).connect(master); o.start(time); o.stop(time + dur + .05);
-}
-function whoosh(time, gain, dur) {
-  const s = actx.createBufferSource(), f = actx.createBiquadFilter(), gn = actx.createGain();
-  s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = 1.4;
-  gn.gain.setValueAtTime(.0001, time); gn.gain.exponentialRampToValueAtTime(gain, time + .02); gn.gain.exponentialRampToValueAtTime(.0001, time + dur);
-  s.connect(f).connect(gn).connect(master); s.start(time); s.stop(time + dur + .05);
-}
-function schedule() {
-  const l = LIVES[focusI], now = performance.now() / 1000, off = actx.currentTime - now;
-  while (nextK / l.f < now + .15) {
-    const tt = nextK / l.f + off;
-    if (tt > actx.currentTime) {
-      if (l.baby) { whoosh(tt, .24, .12); thump(tt, 95, .22, .08); }
-      else { const f0 = 70 - l.s * 25; thump(tt, f0, .5, .16); thump(tt + .17, f0 * .85, .3, .14); }
-    }
-    nextK++;
-  }
-}
-function restartSound() { clearInterval(schedT); nextK = Math.ceil(performance.now() / 1000 * LIVES[focusI].f); schedT = setInterval(schedule, 25); }
-$('#hbSound').addEventListener('click', e => {
-  const b = e.currentTarget;
-  if (!actx) {
-    actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = .8; master.connect(actx.destination);
-    noiseBuf = actx.createBuffer(1, actx.sampleRate * .5, actx.sampleRate); const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
-  }
-  sndOn = !sndOn; b.setAttribute('aria-pressed', sndOn); $('span', b).textContent = sndOn ? T('Sound on') : T('Hear it');
-  if (sndOn) { actx.resume(); restartSound(); } else clearInterval(schedT);
+/* ---------- Videos: play only while on screen ---------- */
+const reelIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+  const v = e.target;
+  if (e.isIntersecting && !RM) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+}), {rootMargin: '120px 0px', threshold: .2}) : null;
+$$('video.reel').forEach(v => reelIO ? reelIO.observe(v) : (v.preload = 'auto'));
+
+/* ---------- Measurement (Meta Pixel / Google tag, only if configured) ---------- */
+const flTrack = (name, data = {}) => { try { window.florTrack?.(name, data); } catch {} };
+document.addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a) return;
+  const h = a.getAttribute('href') || '';
+  if (h.startsWith('tel:')) flTrack('Contact', {method: 'call'});
+  else if (h.includes('wa.me')) flTrack('Contact', {method: 'whatsapp'});
+  else if (h.includes('google.com/maps')) flTrack('FindLocation');
 });
-new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; if (!heroOn && sndOn) $('#hbSound').click(); }).observe(heroEl);
-focusI = -1; setFocus(0);
-const loopHB = ms => { if (heroOn && page === 'home') heartbeats(ms / 1000); if (!RM) requestAnimationFrame(loopHB); };
-requestAnimationFrame(loopHB);
-if (RM) setTimeout(() => heartbeats(1.25), 50);
 
 /* ---------- OPD status + clock (IST) ---------- */
 const ist = () => new Date(new Date().toLocaleString('en-US', {timeZone: 'Asia/Kolkata'}));
@@ -349,6 +240,9 @@ function answer(o) {
 }
 
 /* ---------- Monitor waves ---------- */
+const g = (x, m, s) => Math.exp(-((x - m) ** 2) / (2 * s * s));
+const ecg = x => .12 * g(x, -.2, .035) - .22 * g(x, -.045, .012) + 1 * g(x, 0, .014) - .35 * g(x, .04, .014) + .28 * g(x, .17, .045);
+const TAU = Math.PI * 2;
 const WAVES = {
   ecg: t => { const p = (t / 420) % 1; return ecg((p - .35) * .9); },
   pleth: t => { const p = (t / 420) % 1; return .9 * g(p, .25, .08) + .35 * g(p, .5, .07); },
@@ -593,6 +487,88 @@ async function renderPost(slug) {
 }
 addEventListener('hashchange', () => { if (!location.hash.startsWith('#/blog/')) document.title = T('Florem Hospital, Amritsar | Mother, newborn and critical care'); });
 
+/* ---------- Careers ---------- */
+let JOBS = null, jobDep = 'All';
+const escC = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+async function loadJobs() {
+  if (JOBS) return;
+  const list = $('#jobList');
+  if (!API) { list.innerHTML = '<p class="jobs-empty">Open roles load on the live site. Email your resume to <a href="mailto:floremhospital@gmail.com">floremhospital@gmail.com</a>.</p>'; captchaInit(); return; }
+  try { const r = await fetch(API + '/jobs'); JOBS = (await r.json()).jobs || []; }
+  catch { JOBS = []; }
+  paintJobs(); captchaInit();
+}
+function paintJobs() {
+  const deps = ['All', ...new Set(JOBS.map(j => j.department).filter(Boolean))];
+  $('#jobDeps').innerHTML = deps.length > 2 ? deps.map(d => `<button role="tab" aria-selected="${d === jobDep}" data-d="${escC(d)}">${escC(d)}</button>`).join('') : '';
+  $$('#jobDeps button').forEach(b => b.onclick = () => { jobDep = b.dataset.d; paintJobs(); });
+  const shown = JOBS.filter(j => jobDep === 'All' || j.department === jobDep);
+  $('#jobList').innerHTML = shown.length ? shown.map(j => `<article class="job">
+      <div class="jmain"><p class="jdep">${escC(j.department)}</p><h3>${escC(j.title)}</h3>
+        <p class="jmeta"><span>${escC(j.jobType)}</span><span>${escC(j.location)}</span>${j.experience ? `<span>${escC(j.experience)}</span>` : ''}${j.openings > 1 ? `<span>${j.openings} openings</span>` : ''}</p>
+        <details><summary>Role details</summary>${j.summary ? `<p>${escC(j.summary)}</p>` : ''}${j.requirements ? `<p><b>You'll need:</b> ${escC(j.requirements)}</p>` : ''}</details></div>
+      <a class="btn btn-rose" href="#/careers/apply" data-job="${j.id}">Apply</a></article>`).join('')
+    : '<p class="jobs-empty">No open roles right now. Send a general application below and we\'ll contact you when something opens up.</p>';
+  const sel = $('#cJob'), cur = sel.value;
+  sel.innerHTML = '<option value="">General application</option>' + JOBS.map(j => `<option value="${j.id}">${escC(j.title)}</option>`).join('');
+  sel.value = cur; syncRole();
+}
+const syncRole = () => { const g = !$('#cJob').value; $('#cRoleWrap').style.display = g ? '' : 'none'; $('#cRoleWrap input').required = g; };
+$('#cJob').addEventListener('change', syncRole);
+document.addEventListener('click', e => { const a = e.target.closest('[data-job]'); if (a) { $('#cJob').value = a.dataset.job; syncRole(); } });
+
+let CAP = null, capStarted = 0;
+async function captchaInit(force) {
+  const box = $('#captcha');
+  if (CAP && !force) return;
+  if (!API) { box.innerHTML = ''; return; }
+  try { CAP = await (await fetch(API + '/careers/challenge')).json(); } catch { box.innerHTML = '<span>Could not load the check. Reload the page.</span>'; return; }
+  capStarted = Date.now();
+  if (CAP.provider === 'turnstile') {
+    box.innerHTML = '<div id="tsBox"></div>';
+    const go = () => window.turnstile.render('#tsBox', {sitekey: CAP.siteKey, callback: t => (CAP.answer = t)});
+    if (window.turnstile) go(); else { const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'; sc.async = true; sc.onload = go; document.head.appendChild(sc); }
+  } else {
+    box.innerHTML = `<label class="fl capq"><span>Quick check: what is ${escC(CAP.question)}? *</span><span class="caprow"><input name="captchaAnswer" inputmode="numeric" maxlength="3" required autocomplete="off"><button type="button" class="capnew" aria-label="New question">↻</button></span></label>`;
+    $('.capnew', box).onclick = () => captchaInit(true);
+  }
+}
+const cDrop = $('#cDrop'), cRes = $('#cResume');
+cRes.addEventListener('change', () => { const f = cRes.files[0]; $('#cResName').textContent = f ? `${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB)` : 'PDF or Word, up to 3 MB.'; cDrop.classList.toggle('has', !!f); });
+['dragover', 'dragenter'].forEach(ev => cDrop.addEventListener(ev, e => { e.preventDefault(); cDrop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => cDrop.addEventListener(ev, e => { e.preventDefault(); cDrop.classList.remove('over'); }));
+cDrop.addEventListener('drop', e => { if (e.dataTransfer.files[0]) { cRes.files = e.dataTransfer.files; cRes.dispatchEvent(new Event('change')); } });
+$('#cform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, err = $('#cErr'), btn = $('#cSubmit');
+  const bad = m => { err.textContent = m; err.hidden = false; };
+  err.hidden = true;
+  $$('.invalid', f).forEach(x => x.classList.remove('invalid'));
+  const miss = $$('[required]', f).filter(x => x.offsetParent !== null && (x.type === 'checkbox' ? !x.checked : x.type === 'file' ? !x.files.length : !x.value.trim()));
+  if (miss.length) { miss.forEach(x => x.classList.add('invalid')); miss[0].focus(); return bad('Please fill in the highlighted fields.'); }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim())) return bad('Check your email address.');
+  if (f.phone.value.replace(/\D/g, '').length < 10) return bad('Enter a 10-digit mobile number.');
+  const file = cRes.files[0];
+  if (!/\.(pdf|docx?)$/i.test(file.name)) return bad('Attach your resume as a PDF or Word file.');
+  if (file.size > 3 * 1024 * 1024) return bad('Your resume is over 3 MB. Please attach a smaller file.');
+  if (!API) return bad('Applications work on the live site. Please email your resume to floremhospital@gmail.com.');
+  if (CAP?.provider === 'turnstile' && !CAP.answer) return bad('Please complete the check above the button.');
+  const fd = new FormData(f);
+  fd.set('captchaToken', CAP?.token || ''); if (CAP?.provider === 'turnstile') fd.set('captchaAnswer', CAP.answer);
+  fd.set('elapsed', String(Date.now() - capStarted));
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const r = await fetch(API + '/careers/apply', {method: 'POST', body: fd, headers: {'x-florem-form': 'careers'}});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { if (d.code === 'captcha') captchaInit(true); throw new Error(d.error || 'Something went wrong. Please try again.'); }
+    f.hidden = true; $('#cDone').hidden = false;
+    $('#cDoneText').textContent = `Your reference number is FL-${String(d.id).padStart(5, '0')}. We've received your application for ${d.role}. If your profile fits, our HR team will call you on ${f.phone.value.trim()}.`;
+    flTrack('SubmitApplication', {role: d.role});
+    $('#cDone').scrollIntoView({behavior: RM ? 'auto' : 'smooth', block: 'center'});
+  } catch (ex) { bad(ex.message); }
+  finally { btn.disabled = false; btn.textContent = 'Send application'; }
+});
+
 /* ---------- FAQ ---------- */
 $('#faqList').innerHTML = FAQ.map(([q, a]) => `<div class="qa"><button aria-expanded="false">${q}</button><div class="a"><div><p>${a}</p></div></div></div>`).join('');
 $$('.qa button').forEach(b => b.onclick = () => { const o = b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
@@ -663,7 +639,7 @@ form.addEventListener('submit', async e => {
     $('#formBody').innerHTML = `<div class="sent"><svg viewBox="0 0 52 52"><path d="M14 27l8 8 16-17"/></svg><h3>${dup ? T('We already have your request') : T('Request received')}</h3>
       <p class="perk" style="margin:10px auto 0;max-width:34ch">${dup ? F('Our desk will call {name} on {phone} soon.', v) : F(callTime === 'any' ? 'Our desk will call {name} on {phone} about {need}.' : `Our desk will call {name} on {phone} about {need}, in the ${callTime}.`, v)}</p>
       <p style="font-size:13.5px;color:var(--muted);margin-top:18px">${T('Need help sooner? Call')} <a href="tel:+917710306161">77103 06161</a>.</p></div>`;
-    if (!dup) beacon('e', {n: 'form_submit', p: pagePath()});
+    if (!dup) { beacon('e', {n: 'form_submit', p: pagePath()}); flTrack('Lead', {need: $('#fNeed').value}); }
   };
   if (!API) { done(false); return; }
   const btn = $('button[type=submit]', form); btn.disabled = true; btn.textContent = T('Sending…');
@@ -868,11 +844,11 @@ function hTick() {
 /* hero scroll-out */
 const herocopy = $('#herocopy');
 function heroOut(y) {
+  if (innerWidth < 1020) { herocopy.style.transform = ''; herocopy.style.opacity = ''; return; }
   if (RM || y > innerHeight * 1.3) return;
   const k = y / innerHeight;
-  herocopy.style.transform = `translate3d(0,${(y * .32).toFixed(1)}px,0)`;
-  herocopy.style.opacity = Math.max(0, 1 - k * 1.25).toFixed(3);
-  cv.style.opacity = Math.max(0, 1 - Math.max(0, k - .55) * 2.2).toFixed(3);
+  herocopy.style.transform = `translate3d(0,${(y * .18).toFixed(1)}px,0)`;
+  herocopy.style.opacity = Math.max(0, 1 - k * .9).toFixed(3);
 }
 
 /* ticker velocity skew */
