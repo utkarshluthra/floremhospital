@@ -45,6 +45,8 @@ Everything runs as one Vercel project:
    |---|---|
    | `SESSION_SECRET` | A long random string. Generate one with `openssl rand -hex 32` |
    | `ADMIN_EMAIL` | Email for the first admin account |
+   | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional. Cloudflare Turnstile for the careers form |
+   | `RESEND_API_KEY`, `HR_EMAIL`, `HR_FROM` | Optional. Email HR on every new application |
    | `ADMIN_PASSWORD` | That admin's starting password, at least 10 characters |
    | `ADMIN_NAME` | Optional, for example `Dr. Josan` |
    | `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` | Recommended. Cloudflare Turnstile protects the call-back form from bots. It's free: in Cloudflare, open Turnstile, add a widget for `floremhospital.com`, and copy the two keys. Without them, the form asks a simple "What is 3 + 4?" question instead |
@@ -119,6 +121,68 @@ BASE=http://localhost:3000 ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=changeme12
 ```
 
 To work against the real Vercel database and storage, run `vercel env pull .env.local`, load it into your shell, then run `npm run dev`.
+
+## Careers page and Hiring dashboard (December 2026)
+
+**Public side.** `/careers` lists open roles and takes applications: personal details, qualification, council registration, experience, notice period, expected salary, a cover note and a resume (PDF or Word, up to 3 MB). The page carries Google for Jobs data for every open role, so roles can appear in Google job search.
+
+**Spam protection.** Every application passes a quick check before it is accepted. Out of the box this is a built-in signed arithmetic question (no third party), plus a hidden honeypot field, a minimum fill time and a limit of 5 applications per hour per connection. To switch to Cloudflare Turnstile, add `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` (free at dash.cloudflare.com, Turnstile) and redeploy. Nothing else changes.
+
+**Hiring dashboard.** Sign in at `/admin` and open **Applications**. You get:
+- headline numbers (new, this week, total, open positions, average days to first action, target 2 days);
+- a pipeline bar by stage, a 30-day chart and counts per role;
+- a list view and a drag-and-drop board across eight stages: New, Screening, Shortlisted, Interview, Offer made, Hired, On hold, Not selected;
+- filters by stage, role, department, owner, rating and date, plus search and sorting, and CSV export of whatever is filtered;
+- bulk stage moves and, for admins, bulk delete;
+- a candidate page with call, WhatsApp and email buttons, a resume viewer and download, a stage picker, a star rating, an owner, an interview time (with a ready WhatsApp confirmation), notes and a full history, and their other applications.
+
+Opening a new application moves it to Screening automatically, so "New" always means "nobody has looked yet".
+
+**Open roles.** Under **Open roles** HR adds, edits, pauses, closes or deletes roles. Only Open roles show on the site. A role with applications can't be deleted, only closed, so the history stays.
+
+**Who can see it.** Admins always can. Under **Team**, tick **Hiring** for HR staff (it sits with the other permissions: call-back requests, doctors, insights). Resumes are stored in the database and are only served to signed-in hiring users; they are never public links.
+
+**Optional HR email alert.** Add `RESEND_API_KEY` (resend.com) and `HR_EMAIL` (comma-separated) to get an email for every new application. `HR_FROM` sets the sender once your domain is verified in Resend.
+
+**Data requests.** If a candidate asks for their data to be removed, an admin opens the application and uses **Delete application and resume**. The resume is erased at once.
+
+## Google Business Profile and Meta
+
+The site is set up so Google, Facebook, Instagram and WhatsApp read it correctly:
+- **Structured data** (schema.org Hospital): name, address, phones, 24×7 hours, map link, specialities, services, all 8 doctors, NABH and NNF credentials, and social profiles. Keep the name, address and phone identical to the Google Business Profile, character for character.
+- **Share previews**: Open Graph and Twitter tags with a new 1200×630 preview image (`og-florem.jpg`), plus business contact tags Meta reads.
+- **Careers** carries JobPosting data; `/careers` is in `sitemap.xml`.
+- **Tracking (optional)**: in `public/site-config.js`, add the Meta Pixel ID and/or Google tag ID. The site then records page views and these events: Lead (booking form), Contact (call or WhatsApp tap), SubmitApplication (job application), FindLocation (map tap). Leave them blank and nothing loads.
+- **Domain verification**: paste Meta's code into the empty `facebook-domain-verification` tag in `design-source/index.tpl.html` (and `public/index.html`), or verify by DNS, which needs no code. Do the same for `google-site-verification`, or verify Search Console by DNS.
+
+After launch: in the Google Business Profile, set the website to `https://www.floremhospital.com/`, add the appointment link `https://www.floremhospital.com/#/book`, and submit `https://www.floremhospital.com/sitemap.xml` in Search Console. Refresh the preview in Meta's Sharing Debugger.
+
+Ready-to-upload media for the Google Business Profile and Meta are in the separate **Florem edited media** folder: 28 enhanced facility photos and the two certificates as JPG, a 720×720 logo, a 1080×608 cover and five edited vertical videos (11 to 23 seconds, no sound) that suit Reels, Stories and Google profile videos.
+
+## Photos and videos on the site
+
+The originals from Florem were colour-corrected (white balance, contrast, saturation, sharpening) and saved as WebP in `public/assets/media/img` (1600 px and 720 px). The 32 phone clips were trimmed to their steadiest moments, colour-graded, cropped to vertical and joined with cross-fades into five reels in `public/assets/media/vid`, each with a poster image:
+
+| Reel | Where | Length |
+|---|---|---|
+| hero | Not on the site; for Google, Instagram and Facebook | 14 s |
+| nicu | Newborn intensive care section | 18 s |
+| critical | Intensive care section | 16 s |
+| rooms | "Built for the hours that matter most" | 23 s |
+| paediatric | Photo gallery | 12 s |
+
+Videos are muted, loop, and only play while on screen.
+
+**Hero.** "Every heartbeat. Watched. Every hour." A live bedside monitor traces the heartbeat of five people Florem cares for: a newborn in the NICU (142 bpm), a mother in labour (88), a child with a fever (112), an adult in the ICU (96) and a grandfather after surgery (68). Each shows the normal range in plain words, a real Florem photo and a link to that care. It changes every 6 seconds; tapping a person holds it there. The heart pulses with each beat and the colour of the page follows the person. The consultation photo of the doctor who has left has been removed from every place it appeared.
+
+The build now reuses images already in `public/assets/img`, so `FLOREM_RAW` is only needed for images that are not there yet. New strings from this update are translated in `design-source/i18n/hi.json` and `pa.json`; have a native speaker check them.
+
+## Before launch, Florem should confirm
+
+- **Patient consent** for the people visible in the photos and videos, especially babies in the NICU and paediatric clips and patients in the ICU clip.
+- **NABH wording.** The certificate is NABH accreditation for Small Health Care Organisations (SHCO), valid to 10 March 2028. The TPA list says "NABH accredited (Pre.)". The site says "NABH accredited"; confirm that is the wording Florem wants.
+- **Doctor photos** for the six doctors who show initials, and Dr. Gurpreet's qualification line (the panel list says MBBS, MD, FCCS). On first start after this update, the Doctors list in the admin is updated once to the 8-doctor panel; edit it there afterwards.
+- **The four starter roles** on the careers page are examples; HR should edit or close them before launch.
 
 ## Changing the public site's design
 

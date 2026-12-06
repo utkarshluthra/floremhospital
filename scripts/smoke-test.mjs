@@ -224,7 +224,7 @@ r = await desk('DELETE', `/api/admin/queries/${inbox[0].id}`);
 ok(r.status === 403, 'only admins can delete requests');
 
 r = await admin('GET', '/api/admin/doctors');
-ok(r.status === 200 && r.data.doctors.length === 4, 'four doctors seeded');
+ok(r.status === 200 && r.data.doctors.length === 8, 'eight doctors from the December 2026 panel');
 const docs = r.data.doctors;
 r = await admin('POST', '/api/admin/doctors', { name: 'Dr. Test Nephro', role: 'Nephrology', world: 'care', timings: 'Mon to Sat, 10 am to 2 pm', bio: 'Kidney care and dialysis.' });
 ok(r.status === 201 && r.data.doctor.sortOrder > docs[3].sortOrder, 'add a doctor');

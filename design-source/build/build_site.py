@@ -10,6 +10,7 @@ RAW=os.environ.get('FLOREM_RAW','/path/to/original-images')
 OUT=os.path.dirname(sys.argv[1]) if LANG=='en' else os.path.dirname(os.path.dirname(os.path.abspath(sys.argv[1])))
 LOGOS=set(l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'logos.txt')))
 def enc(key):
+    if os.path.exists(f'{OUT}/assets/img/{key}.webp'): return f'assets/img/{key}.webp'
     fn=[f for f in os.listdir(RAW) if f.startswith(key+'.')][0]
     im=Image.open(os.path.join(RAW,fn)); im.load()
     has_a = im.mode in ('RGBA','LA','P')
@@ -78,10 +79,11 @@ if LANG!='en':
     fam={'hi':'Noto+Sans+Devanagari:wght@400..700&family=Noto+Serif+Devanagari:wght@400..600','pa':'Noto+Sans+Gurmukhi:wght@400..700&family=Noto+Serif+Gurmukhi:wght@400..600'}[LANG]
     t=t.replace('&display=swap" rel="stylesheet">',f'&family={fam}&display=swap" rel="stylesheet">',1)
     t=t.replace('<script>const IMG=','<script>const I18N='+json.dumps(i18n.runtime_dict(D),ensure_ascii=False)+';\nconst IMG=',1)
-    t=re.sub(r'(["(\'])assets/', r'\1/assets/', t)
     junk={'en','mc','care','any','captcha'}
     real=sorted(k for k in MISSING if k not in junk and re.search('[A-Za-z]{2,}',k))
     print('missing translations:',len(real))
     for k in real[:40]: print('  -',k[:90])
+    if os.environ.get('FLOREM_MISSING'): json.dump(real,open(os.environ['FLOREM_MISSING'],'w'),ensure_ascii=False,indent=0)
+t=re.sub(r'(["(\'])assets/', r'\1/assets/', t)
 assert '{{' not in t, re.findall(r'\{\{[^}]+\}\}',t)
 open(sys.argv[1],'w').write(t); print(len(t)//1024,'KB')

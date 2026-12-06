@@ -49,6 +49,12 @@ const I = {
   edit: svg('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>'),
   power: svg('<path d="M12 3v9M6.4 6.4a8 8 0 1 0 11.2 0"/>'),
   move: svg('<path d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"/>'),
+  brief: svg('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'),
+  mail: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+  star: svg('<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>'),
+  cal: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  board: svg('<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>'),
+  list: svg('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),
   phone: svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
   chat: svg('<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/>'),
   inbox: svg('<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/>'),
@@ -326,10 +332,11 @@ function renderShell() {
         <a href="#" data-view="labels">${I.tag}Labels</a>
         <a href="#" data-view="images">${I.image}Images</a>
         <a href="#" data-view="trash">${I.trash}Trash<em data-trash></em></a>
-        ${can('queries') || can('doctors') || can('insights') ? '<hr>' : ''}
+        ${can('queries') || can('doctors') || can('insights') || can('hiring') ? '<hr>' : ''}
         ${can('queries') ? `<a href="#" data-view="queries">${I.inbox}Call-back requests<em data-qnew></em></a>` : ''}
         ${can('doctors') ? `<a href="#" data-view="doctors">${I.doctor}Doctors</a>` : ''}
         ${can('insights') ? `<a href="#" data-view="insights">${I.chart}Insights</a>` : ''}
+        ${can('hiring') ? `<a href="#" data-view="hiring">${I.users}Job applications<em data-newapps></em></a><a href="#" data-view="jobs">${I.brief}Open roles</a>` : ''}
         ${u.role === 'admin' ? `<hr><a href="#" data-view="team">${I.users}Team</a>` : ''}
         <hr><a href="/#/blog" target="_blank" rel="noopener">${I.globe}View health library</a>
       </nav>
@@ -389,10 +396,12 @@ addEventListener('beforeunload', e => { if (state.dirty) { e.preventDefault(); e
 
 async function route() {
   const [, w, view = 'articles', id] = location.hash.split('?')[0].split('/');
+  const vk = view;
   if (!W[w] || !allowed(w)) return go(`#/${state.world}/articles`, true);
   setWorld(w);
   state.lastHash = location.hash;
   $$('.rnav a[data-view]').forEach(a => a.setAttribute('aria-current', a.dataset.view === (view === 'edit' ? 'articles' : view) ? 'page' : 'false'));
+  document.body.classList.toggle('hiring-mode', ['hiring', 'jobs'].includes(view));
   const main = $('#main');
   clearInterval(viewTimer);
   main.innerHTML = '';
@@ -408,6 +417,9 @@ async function route() {
     else if (view === 'queries' && can('queries')) await viewQueries(main);
     else if (view === 'doctors' && can('doctors')) await viewDoctors(main);
     else if (view === 'insights' && can('insights')) await viewInsights(main);
+    else if (view === 'hiring' && id && can('hiring')) await viewApplication(main, Number(id));
+    else if (view === 'hiring' && can('hiring')) await viewHiring(main);
+    else if (view === 'jobs' && can('hiring')) await viewJobs(main);
     else go(`#/${w}/articles`, true);
   } catch (e) {
     if (e.status !== 401) { main.innerHTML = `<div class="notice bad">${esc(e.message)}</div><button class="btn btn-line" id="reload">Reload</button>`; $('#reload').onclick = () => location.reload(); }
@@ -420,6 +432,7 @@ async function refreshStats() {
     state.stats = r.stats; state.activity = r.activity; state.queriesNew = r.queriesNew;
     paintCounts();
   } catch { /* counts are optional */ }
+  if (can('hiring')) api('GET', 'admin/hiring/summary', undefined, { quiet: true }).then(r => { const el = $('[data-newapps]'); if (el) el.textContent = r.totals.unread || ''; }).catch(() => {});
 }
 
 function paintCounts() {
@@ -1480,7 +1493,7 @@ async function viewTrash(main) {
 async function viewTeam(main) {
   const { users } = await api('GET', 'admin/users');
   const access = u => u.worlds.map(w => `<span class="chip"><i class="dot ${w}"></i>${W[w].name}</span>`).join('') +
-    (u.role !== 'admin' ? (u.perms || []).map(p => `<span class="chip">${({ queries: 'Requests', doctors: 'Doctors', insights: 'Insights' })[p]}</span>`).join('') : '');
+    (u.role !== 'admin' ? (u.perms || []).map(p => `<span class="chip">${({ queries: 'Requests', doctors: 'Doctors', insights: 'Insights', hiring: 'Hiring' })[p]}</span>`).join('') : '');
   main.innerHTML = `<div class="topline"><div><h1>Team</h1><p>Who can sign in to the editor. Editors only see the workspaces you give them. Admins see everything and manage the team.</p></div>
     <button class="btn btn-primary" id="addU">${I.plus}Add a person</button></div>
     <div class="list"><div class="trow head"><span>Person</span><span class="role">Role</span><span class="acc">Access</span><span class="seen">Last sign-in</span><span></span></div>
@@ -1522,7 +1535,8 @@ function userDialog(u, after) {
       <span style="margin-top:10px">Front desk</span>
       <label class="check"><input type="checkbox" name="p" value="queries" ${u?.perms?.includes('queries') ? 'checked' : ''}><span><b>Call-back requests</b>. They will see patients' names and phone numbers</span></label>
       <label class="check"><input type="checkbox" name="p" value="doctors" ${u?.perms?.includes('doctors') ? 'checked' : ''}><span><b>Doctors list</b>, add and edit doctors on the website</span></label>
-      <label class="check"><input type="checkbox" name="p" value="insights" ${u?.perms?.includes('insights') ? 'checked' : ''}><span><b>Insights</b>, website visits and how people contact the hospital</span></label></fieldset>
+      <label class="check"><input type="checkbox" name="p" value="insights" ${u?.perms?.includes('insights') ? 'checked' : ''}><span><b>Insights</b>, website visits and how people contact the hospital</span></label>
+      <label class="check"><input type="checkbox" name="p" value="hiring" ${u?.perms?.includes('hiring') ? 'checked' : ''}><span><b>Hiring</b>, job applications, resumes and open roles (for HR)</span></label></fieldset>
     <div class="notice bad" id="uErr" hidden></div>
     <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">${u ? 'Save' : 'Add and create password'}</button></div></form>`);
   const f = d.querySelector('#uf');
@@ -1811,3 +1825,232 @@ function accountDialog() {
 }
 
 boot();
+
+/* ================= hiring ================= */
+const STAGES = [
+  ['new', 'New'], ['screening', 'Screening'], ['shortlisted', 'Shortlisted'], ['interview', 'Interview'],
+  ['offer', 'Offer made'], ['hired', 'Hired'], ['on_hold', 'On hold'], ['rejected', 'Not selected'],
+];
+const STAGE = Object.fromEntries(STAGES);
+const stagePill = s => `<em class="stage s-${s}">${STAGE[s] || s}</em>`;
+const stars = (n, edit = false) => `<span class="stars${edit ? ' edit' : ''}" ${edit ? 'role="radiogroup" aria-label="Rating"' : `aria-label="${n} of 5"`}>${[1, 2, 3, 4, 5].map(i => edit
+  ? `<button type="button" data-r="${i}" aria-label="${i} star${i > 1 ? 's' : ''}" class="${i <= n ? 'on' : ''}">${I.star}</button>` : `<i class="${i <= n ? 'on' : ''}">${I.star}</i>`).join('')}</span>`;
+const hireState = { view: store.get('fl_hview') || 'list', team: null, jobs: null };
+async function hiringTeam() { return (hireState.team ??= (await api('GET', 'admin/hiring/team')).team); }
+async function hiringJobs(force) { if (force || !hireState.jobs) hireState.jobs = (await api('GET', 'admin/jobs')).jobs; return hireState.jobs; }
+const hWa = (phone, text = '') => { let d = String(phone).replace(/\D/g, ''); if (d.length === 10) d = '91' + d; return `https://wa.me/${d}${text ? `?text=${encodeURIComponent(text)}` : ''}`; };
+
+async function viewHiring(main) {
+  const params = new URLSearchParams(location.hash.split('?')[1] || '');
+  const f = { status: params.get('status') || 'active', job: params.get('job') || '', dept: '', assigned: params.get('assigned') || '', minRating: '', from: '', to: '', q: params.get('q') || '', sort: 'new', page: 1 };
+  const [sum, jobs, team] = await Promise.all([api('GET', 'admin/hiring/summary'), hiringJobs(true), hiringTeam()]);
+  const t = sum.totals, maxDay = Math.max(1, ...sum.daily.map(d => d.n));
+  const pipe = sum.statuses.filter(s => s.n);
+  const pipeTotal = pipe.reduce((a, b) => a + b.n, 0) || 1;
+  const depts = [...new Set(jobs.map(j => j.department).filter(Boolean))];
+  main.innerHTML = `<div class="topline"><div><h1>Applications</h1><p>Every application from the careers page lands here. Move people through the stages, rate them, assign an owner and keep notes.</p></div>
+    <div class="tl-acts"><a class="btn btn-line" href="/careers" target="_blank" rel="noopener">${I.globe}Careers page</a><a class="btn btn-primary" href="#/${state.world}/jobs">${I.brief}Open roles</a></div></div>
+    <div class="kpis">
+      <button class="kpi" data-k="new"><small>New, not yet looked at</small><b>${t.unread}</b></button>
+      <div class="kpi"><small>Received this week</small><b>${t.week}</b></div>
+      <div class="kpi"><small>All applications</small><b>${t.total}</b></div>
+      <div class="kpi"><small>Open roles</small><b>${jobs.filter(j => j.status === 'open').length}</b><em>${jobs.filter(j => j.status === 'open').reduce((a, j) => a + j.openings, 0)} positions</em></div>
+      <div class="kpi"><small>Average days to first action</small><b>${t.days_to_first_action ?? '–'}</b><em>Target: 2 days</em></div>
+    </div>
+    <div class="hgrid">
+      <section class="box"><h3>Pipeline</h3>
+        <div class="pipebar">${pipe.length ? pipe.map(s => `<button class="pseg s-${s.key}" style="flex:${s.n}" data-s="${s.key}" title="${s.name}: ${s.n}"><span>${s.n}</span></button>`).join('') : '<span class="muted">No applications yet.</span>'}</div>
+        <div class="pipekey">${sum.statuses.map(s => `<button data-s="${s.key}"><i class="sd s-${s.key}"></i>${s.name} <b>${s.n}</b></button>`).join('')}</div>
+        <h3 style="margin-top:22px">Last 30 days</h3>
+        <div class="spark" aria-label="Applications per day, last 30 days">${sum.daily.map(d => `<i style="height:${Math.max(3, d.n / maxDay * 100)}%" title="${fmtDate(d.day)}: ${d.n}"></i>`).join('')}</div>
+      </section>
+      <section class="box"><h3>By role</h3>
+        <div class="byrole">${sum.jobs.filter(j => j.status !== 'closed' || j.n).map(j => `<button data-job="${j.id}"><span><b>${esc(j.title)}</b><small>${j.status === 'open' ? `${j.openings} opening${j.openings > 1 ? 's' : ''}` : j.status === 'paused' ? 'Paused' : 'Closed'}${j.hired ? `, ${j.hired} hired` : ''}</small></span><em>${j.n}${j.fresh ? ` <i>${j.fresh} new</i>` : ''}</em></button>`).join('')}
+          <button data-job="general"><span><b>General applications</b><small>No specific role</small></span><em>${sum.generalCount}</em></button></div>
+        ${sum.upcoming.length ? `<h3 style="margin-top:20px">Upcoming interviews</h3><ul class="upc">${sum.upcoming.map(u => `<li><a href="#/${state.world}/hiring/${u.id}"><b>${esc(u.name)}</b> ${esc(u.role_text)}</a><small>${fmtDateTime(u.interview_at)}</small></li>`).join('')}</ul>` : ''}
+      </section>
+    </div>
+    <div class="filters hfilters">
+      <div class="search">${I.search}<input class="input" id="hq" placeholder="Search name, phone, email, role, qualification" value="${esc(f.q)}"></div>
+      <select class="select" id="hs"><option value="active">Active (not hired or rejected)</option><option value="">All stages</option>${STAGES.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>
+      <select class="select" id="hj"><option value="">All roles</option>${jobs.map(j => `<option value="${j.id}">${esc(j.title)}${j.status !== 'open' ? ` (${j.status})` : ''}</option>`).join('')}<option value="general">General applications</option></select>
+      ${depts.length > 1 ? `<select class="select" id="hd"><option value="">All departments</option>${depts.map(d => `<option>${esc(d)}</option>`).join('')}</select>` : ''}
+      <select class="select" id="ha"><option value="">Anyone</option><option value="none">Unassigned</option>${team.map(m => `<option value="${m.id}">${esc(m.name)}${m.id === state.user.id ? ' (me)' : ''}</option>`).join('')}</select>
+      <select class="select" id="hr"><option value="">Any rating</option><option value="3">3★ and up</option><option value="4">4★ and up</option><option value="5">5★</option></select>
+      <label class="dt"><span>From</span><input class="input" type="date" id="hf"></label><label class="dt"><span>To</span><input class="input" type="date" id="ht"></label>
+      <select class="select" id="hso"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="rating">Highest rated</option><option value="exp">Most experience</option><option value="name">Name A–Z</option></select>
+      <div class="seg" id="hv"><button data-v="list" aria-label="List view">${I.list}</button><button data-v="board" aria-label="Board view">${I.board}</button></div>
+      <button class="btn btn-line btn-sm" id="hx">${I.download}Export CSV</button>
+    </div>
+    <div class="bulkbar" id="bulk" hidden><b id="bulkN"></b><select class="select" id="bulkS"><option value="">Move to…</option>${STAGES.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>
+      ${state.user.role === 'admin' ? `<button class="btn btn-danger btn-sm" id="bulkD">${I.trash}Delete</button>` : ''}<button class="btn btn-quiet btn-sm" id="bulkC">Clear</button></div>
+    <div id="hlist"></div>`;
+  const sel = id => $(id, main);
+  sel('#hs').value = f.status; sel('#hj').value = f.job; sel('#ha').value = f.assigned;
+  const qs = () => { const p = new URLSearchParams(); for (const [k, v] of Object.entries(f)) if (v !== '' && v !== null && k !== 'page') p.set(k, v); return p; };
+  const checked = new Set();
+  const paintBulk = () => { sel('#bulk').hidden = !checked.size; sel('#bulkN').textContent = `${checked.size} selected`; };
+  async function load() {
+    const box = sel('#hlist');
+    const p = qs(); p.set('page', f.page);
+    const r = await api('GET', `admin/applications?${p}`);
+    hireState.lastIds = r.applications.map(a => a.id);
+    if (!r.applications.length) { box.innerHTML = `<div class="list"><div class="empty-state">${I.inbox}<p>No applications match these filters.</p></div></div>`; return; }
+    if (hireState.view === 'board') return paintBoard(box, r.applications);
+    box.innerHTML = `<div class="list"><div class="arow head"><span><input type="checkbox" id="all" aria-label="Select all"></span><span>Candidate</span><span>Role</span><span class="hide-s">Experience</span><span>Stage</span><span class="hide-s">Rating</span><span class="hide-s">Applied</span></div>
+      ${r.applications.map(a => `<div class="arow ${a.status === 'new' ? 'unread' : ''}" data-id="${a.id}" tabindex="0">
+        <span><input type="checkbox" data-c="${a.id}" ${checked.has(a.id) ? 'checked' : ''} aria-label="Select ${esc(a.name)}"></span>
+        <span class="person"><span class="avatar">${esc(initials(a.name))}</span><span><b>${esc(a.name)}</b><small>${esc(a.phone)}${a.city ? `, ${esc(a.city)}` : ''}</small></span></span>
+        <span><b class="rl">${esc(a.role)}</b><small>${esc(a.qualification || '')}</small></span>
+        <span class="hide-s">${a.experience === null ? '–' : `${a.experience} yr${a.experience === 1 ? '' : 's'}`}</span>
+        <span>${stagePill(a.status)}${a.assignedName ? `<small>${esc(a.assignedName)}</small>` : ''}</span>
+        <span class="hide-s">${stars(a.rating)}</span>
+        <span class="when hide-s">${ago(a.createdAt)}<small>${a.ref}</small></span></div>`).join('')}</div>
+      ${r.total > r.pageSize ? `<div class="pager"><button class="btn btn-line btn-sm" ${f.page <= 1 ? 'disabled' : ''} data-p="-1">Previous</button><span>Page ${f.page} of ${Math.ceil(r.total / r.pageSize)}, ${r.total} applications</span><button class="btn btn-line btn-sm" ${f.page * r.pageSize >= r.total ? 'disabled' : ''} data-p="1">Next</button></div>` : `<p class="count">${r.total} application${r.total === 1 ? '' : 's'}</p>`}`;
+    $$('.arow[data-id]', box).forEach(row => {
+      row.onclick = e => { if (e.target.closest('input')) return; go(`#/${state.world}/hiring/${row.dataset.id}`); };
+      row.onkeydown = e => { if (e.key === 'Enter' && e.target === row) go(`#/${state.world}/hiring/${row.dataset.id}`); };
+    });
+    $$('[data-c]', box).forEach(c => (c.onchange = () => { c.checked ? checked.add(+c.dataset.c) : checked.delete(+c.dataset.c); paintBulk(); }));
+    $('#all', box).onchange = e => { $$('[data-c]', box).forEach(c => { c.checked = e.target.checked; c.checked ? checked.add(+c.dataset.c) : checked.delete(+c.dataset.c); }); paintBulk(); };
+    $$('[data-p]', box).forEach(b => (b.onclick = () => { f.page += Number(b.dataset.p); load(); scrollTo({ top: sel('.hfilters').offsetTop - 20 }); }));
+  }
+  function paintBoard(box, apps) {
+    const cols = STAGES.filter(([k]) => f.status === 'active' ? !['hired', 'rejected'].includes(k) : !f.status || f.status === k);
+    box.innerHTML = `<div class="board">${cols.map(([k, n]) => { const list = apps.filter(a => a.status === k); return `<section class="bcol" data-s="${k}"><h4><i class="sd s-${k}"></i>${n}<em>${list.length}</em></h4>
+      <div class="bdrop">${list.map(a => `<article class="bcard" draggable="true" data-id="${a.id}"><b>${esc(a.name)}</b><small>${esc(a.role)}</small><span>${stars(a.rating)}<em>${ago(a.createdAt)}</em></span></article>`).join('')}</div></section>`; }).join('')}</div>
+      <p class="count">Drag a card to another column to move it. Showing up to 50; use filters to narrow down.</p>`;
+    $$('.bcard', box).forEach(c => {
+      c.ondragstart = e => { e.dataTransfer.setData('text/plain', c.dataset.id); c.classList.add('drag'); };
+      c.ondragend = () => c.classList.remove('drag');
+      c.onclick = () => go(`#/${state.world}/hiring/${c.dataset.id}`);
+    });
+    $$('.bcol', box).forEach(col => {
+      col.ondragover = e => { e.preventDefault(); col.classList.add('over'); };
+      col.ondragleave = () => col.classList.remove('over');
+      col.ondrop = async e => {
+        e.preventDefault(); col.classList.remove('over');
+        const id = e.dataTransfer.getData('text/plain');
+        try { await api('PUT', `admin/applications/${id}`, { status: col.dataset.s }); toast(`Moved to ${STAGE[col.dataset.s]}.`); load(); refreshStats(); } catch (ex) { toast(ex.message, { bad: true }); }
+      };
+    });
+  }
+  const reload = () => { f.page = 1; checked.clear(); paintBulk(); history.replaceState(null, '', `#/${state.world}/hiring${qs().toString() ? '?' + qs() : ''}`); state.lastHash = location.hash; load(); };
+  sel('#hq').oninput = debounce(e => { f.q = e.target.value.trim(); reload(); }, 300);
+  for (const [id, k] of [['#hs', 'status'], ['#hj', 'job'], ['#hd', 'dept'], ['#ha', 'assigned'], ['#hr', 'minRating'], ['#hf', 'from'], ['#ht', 'to'], ['#hso', 'sort']]) { const el = sel(id); if (el) el.onchange = () => { f[k] = el.value; reload(); }; }
+  const paintView = () => $$('#hv button', main).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === hireState.view));
+  $$('#hv button', main).forEach(b => (b.onclick = () => { hireState.view = b.dataset.v; store.set('fl_hview', hireState.view); paintView(); load(); }));
+  paintView();
+  $$('[data-s]', main.querySelector('.hgrid')).forEach(b => (b.onclick = () => { f.status = b.dataset.s; sel('#hs').value = f.status; reload(); sel('.hfilters').scrollIntoView({ behavior: 'smooth' }); }));
+  $$('[data-job]', main).forEach(b => (b.onclick = () => { f.job = b.dataset.job; sel('#hj').value = f.job; f.status = ''; sel('#hs').value = ''; reload(); sel('.hfilters').scrollIntoView({ behavior: 'smooth' }); }));
+  $('.kpi[data-k]', main).onclick = () => { f.status = 'new'; sel('#hs').value = 'new'; reload(); sel('.hfilters').scrollIntoView({ behavior: 'smooth' }); };
+  sel('#hx').onclick = () => { location.href = `/api/admin/applications.csv?${qs()}`; };
+  sel('#bulkC').onclick = () => { checked.clear(); $$('[data-c]', main).forEach(c => (c.checked = false)); paintBulk(); };
+  sel('#bulkS').onchange = async e => {
+    if (!e.target.value) return;
+    try { const r = await api('POST', 'admin/applications/bulk', { ids: [...checked], status: e.target.value }); toast(`${r.n} moved to ${STAGE[e.target.value]}.`); e.target.value = ''; checked.clear(); paintBulk(); load(); refreshStats(); }
+    catch (ex) { toast(ex.message, { bad: true }); }
+  };
+  if (sel('#bulkD')) sel('#bulkD').onclick = async () => {
+    if (!(await confirmDialog({ title: `Delete ${checked.size} application${checked.size > 1 ? 's' : ''}?`, body: 'Their resumes are erased for good. Use this when a candidate asks for their data to be removed.', ok: 'Delete', danger: true }))) return;
+    try { await api('POST', 'admin/applications/bulk', { ids: [...checked], action: 'delete' }); toast('Deleted.'); checked.clear(); paintBulk(); load(); refreshStats(); } catch (ex) { toast(ex.message, { bad: true }); }
+  };
+  await load();
+}
+
+async function viewApplication(main, id) {
+  const [{ application: a, events, others }, team] = await Promise.all([api('GET', `admin/applications/${id}`), hiringTeam()]);
+  if (a.status === 'new') { api('PUT', `admin/applications/${id}`, { status: 'screening' }).then(() => refreshStats()).catch(() => {}); a.status = 'screening'; }
+  const ids = hireState.lastIds || [], at = ids.indexOf(id);
+  const first = a.name.split(' ')[0];
+  const field = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
+  main.innerHTML = `<div class="ed-top cand-top"><a class="icon-btn" href="#/${state.world}/hiring" aria-label="Back to applications">${I.back}</a>
+      <div class="ct-name"><span class="avatar lg">${esc(initials(a.name))}</span><div><h1>${esc(a.name)}</h1><p>${esc(a.role)}${a.department ? `, ${esc(a.department)}` : ''} <span class="muted">${a.ref}, applied ${fmtDateTime(a.createdAt)}</span></p></div></div>
+      <div class="ct-nav">${at > 0 ? `<a class="btn btn-line btn-sm" href="#/${state.world}/hiring/${ids[at - 1]}">Previous</a>` : ''}${at >= 0 && at < ids.length - 1 ? `<a class="btn btn-line btn-sm" href="#/${state.world}/hiring/${ids[at + 1]}">Next</a>` : ''}</div></div>
+    <div class="cgrid">
+      <div class="cmain">
+        <section class="box"><div class="cacts">
+          <a class="btn btn-primary" href="tel:${esc(a.phone.replace(/[^\d+]/g, ''))}">${I.phone}Call ${esc(a.phone)}</a>
+          <a class="btn btn-line" target="_blank" rel="noopener" href="${hWa(a.phone, `Hello ${first}, this is the HR team at Florem Hospital, Amritsar, about your application for ${a.role}.`)}">WhatsApp</a>
+          <a class="btn btn-line" href="mailto:${esc(a.email)}?subject=${encodeURIComponent(`Your application to Florem Hospital: ${a.role}`)}">${I.mail}Email</a>
+          ${a.resumeName ? `<a class="btn btn-line" target="_blank" rel="noopener" href="/api/admin/applications/${a.id}/resume?view=1">${I.eye}View resume</a><a class="btn btn-quiet" href="/api/admin/applications/${a.id}/resume">${I.download}Download</a>` : '<span class="muted">No resume on file</span>'}
+        </div>
+        <dl class="cfields">${field('Email', esc(a.email))}${field('Phone', esc(a.phone))}${field('City', esc(a.city))}${field('Qualification', esc(a.qualification))}${field('Council registration', esc(a.registration))}
+          ${field('Experience', a.experience === null ? '' : `${a.experience} years`)}${field('Current or last workplace', esc(a.currentOrg))}${field('Notice period', esc(a.notice))}${field('Expected salary', a.expectedCtc ? `₹${esc(a.expectedCtc)}` : '')}
+          ${field('Link', a.linkedin ? `<a href="${esc(a.linkedin)}" target="_blank" rel="noopener noreferrer">${esc(a.linkedin.replace(/^https?:\/\//, '').slice(0, 48))}</a>` : '')}${field('Resume', a.resumeName ? `${esc(a.resumeName)} (${Math.max(1, Math.round(a.resumeBytes / 1024))} KB)` : '')}</dl>
+        ${a.cover ? `<h3>In their words</h3><p class="cover">${esc(a.cover)}</p>` : ''}</section>
+        <section class="box"><h3>Notes and history</h3>
+          <form id="nf" class="notef"><textarea class="input textarea" name="body" rows="3" placeholder="Add a note: call outcome, interview feedback, salary discussion…" required maxlength="4000"></textarea><button class="btn btn-primary btn-sm">Add note</button></form>
+          <ul class="tl">${events.map(e => `<li class="k-${e.kind}"><i></i><div><p>${e.kind === 'note' ? esc(e.body).replace(/\n/g, '<br>') : esc(e.body)}</p><small>${esc(e.user_name || (e.kind === 'created' ? 'Careers page' : 'Someone'))}, ${fmtDateTime(e.at)}</small></div></li>`).join('')}</ul>
+        </section>
+      </div>
+      <aside class="side cside">
+        <section class="box"><h3>Stage</h3><div class="stagepick">${STAGES.map(([k, n]) => `<button data-s="${k}" class="s-${k}" aria-pressed="${a.status === k}">${n}</button>`).join('')}</div></section>
+        <section class="box"><h3>Rating</h3>${stars(a.rating, true)}</section>
+        <section class="box"><h3>Owner</h3><select class="select" id="own"><option value="">Unassigned</option>${team.map(m => `<option value="${m.id}" ${a.assignedTo === m.id ? 'selected' : ''}>${esc(m.name)}${m.id === state.user.id ? ' (me)' : ''}</option>`).join('')}</select></section>
+        <section class="box"><h3>Interview</h3><input class="input" type="datetime-local" id="iv" value="${toLocalInput(a.interviewAt)}">
+          <div class="ivacts"><button class="btn btn-line btn-sm" id="ivSave">${I.cal}Save time</button>${a.interviewAt ? `<a class="btn btn-quiet btn-sm" target="_blank" rel="noopener" href="${hWa(a.phone, `Hello ${first}, your interview at Florem Hospital, Majitha Road, Amritsar is on ${new Date(a.interviewAt).toLocaleString('en-IN', { dateStyle: 'full', timeStyle: 'short' })}. Please bring your resume and certificates. Reply to confirm.`)}">Send on WhatsApp</a>` : ''}</div></section>
+        ${others.length ? `<section class="box"><h3>Other applications</h3><ul class="upc">${others.map(o => `<li><a href="#/${state.world}/hiring/${o.id}">${esc(o.role)}</a><small>${STAGE[o.status]}, ${fmtDate(o.createdAt)}</small></li>`).join('')}</ul></section>` : ''}
+        ${state.user.role === 'admin' ? `<section class="box"><button class="btn btn-danger btn-sm" id="del">${I.trash}Delete application and resume</button><p class="muted" style="font-size:12.5px;margin-top:8px">For data-removal requests. This cannot be undone.</p></section>` : ''}
+      </aside>
+    </div>`;
+  const save = async (body, msg) => { try { await api('PUT', `admin/applications/${id}`, body); toast(msg); refreshStats(); viewApplication(main, id); } catch (ex) { toast(ex.message, { bad: true }); } };
+  $$('.stagepick button', main).forEach(b => (b.onclick = () => b.getAttribute('aria-pressed') !== 'true' && save({ status: b.dataset.s }, `Moved to ${STAGE[b.dataset.s]}.`)));
+  $$('.stars.edit button', main).forEach(b => (b.onclick = () => save({ rating: Number(b.dataset.r) === a.rating ? 0 : Number(b.dataset.r) }, 'Rating saved.')));
+  $('#own', main).onchange = e => save({ assignedTo: e.target.value ? Number(e.target.value) : null }, 'Owner updated.');
+  $('#ivSave', main).onclick = () => { const v = $('#iv', main).value; save({ interviewAt: v ? new Date(v).toISOString() : null }, v ? 'Interview time saved.' : 'Interview time cleared.'); };
+  $('#nf', main).onsubmit = async e => { e.preventDefault(); const v = e.target.body.value.trim(); if (!v) return; try { await api('POST', `admin/applications/${id}/notes`, { body: v }); toast('Note added.'); viewApplication(main, id); } catch (ex) { toast(ex.message, { bad: true }); } };
+  if ($('#del', main)) $('#del', main).onclick = async () => {
+    if (!(await confirmDialog({ title: `Delete ${esc(a.name)}'s application?`, body: 'The application and resume are erased for good.', ok: 'Delete', danger: true }))) return;
+    try { await api('DELETE', `admin/applications/${id}`); toast('Deleted.'); go(`#/${state.world}/hiring`); } catch (ex) { toast(ex.message, { bad: true }); }
+  };
+}
+
+async function viewJobs(main) {
+  const jobs = await hiringJobs(true);
+  const ST = { open: 'Open, shown on the site', paused: 'Paused, hidden', closed: 'Closed' };
+  main.innerHTML = `<div class="topline"><div><h1>Open roles</h1><p>Roles marked Open appear on the careers page and in Google job search. Pause a role to hide it for a while; close it when it's filled.</p></div>
+    <button class="btn btn-primary" id="addJ">${I.plus}Add a role</button></div>
+    <div class="list">${jobs.length ? `<div class="jrow head"><span>Role</span><span class="hide-s">Department</span><span>Status</span><span class="hide-s">Applicants</span><span></span></div>` + jobs.map(j => `<div class="jrow" data-id="${j.id}">
+      <span><b>${esc(j.title)}</b><small>${esc(j.jobType)}, ${j.openings} opening${j.openings > 1 ? 's' : ''}${j.experience ? `, ${esc(j.experience)}` : ''}</small></span>
+      <span class="hide-s">${esc(j.department)}</span><span><em class="jst j-${j.status}">${ST[j.status]}</em></span>
+      <span class="hide-s"><a href="#/${state.world}/hiring?job=${j.id}&status=">${j.applicants}${j.fresh ? ` <i class="newb">${j.fresh} new</i>` : ''}</a></span>
+      <div class="menu"><button class="icon-btn" data-menu aria-label="Actions for ${esc(j.title)}">${I.more}</button><div class="menu-pop">
+        <button data-act="edit">${I.edit}Edit</button>
+        ${j.status !== 'open' ? `<button data-act="open">${I.eye}Open on site</button>` : `<button data-act="pause">${I.eyeoff}Pause</button>`}
+        ${j.status !== 'closed' ? `<button data-act="close">${I.power}Close role</button>` : ''}
+        <button data-act="del" class="bad">${I.trash}Delete</button></div></div></div>`).join('') : `<div class="empty-state">${I.brief}<p>No roles yet. Add one to start receiving applications for it.</p></div>`}</div>`;
+  $('#addJ').onclick = () => jobDialog(null, () => viewJobs(main));
+  $$('.jrow[data-id]', main).forEach(row => {
+    const j = jobs.find(x => x.id === Number(row.dataset.id));
+    const setStatus = async s => { await api('PUT', `admin/jobs/${j.id}`, { status: s }); toast({ open: 'Role is live on the careers page.', paused: 'Role paused and hidden.', closed: 'Role closed.' }[s]); viewJobs(main); };
+    bindMenu(row, {
+      edit: () => jobDialog(j, () => viewJobs(main)), open: () => setStatus('open'), pause: () => setStatus('paused'), close: () => setStatus('closed'),
+      del: async () => { if (!(await confirmDialog({ title: `Delete ${esc(j.title)}?`, ok: 'Delete', danger: true }))) return; await api('DELETE', `admin/jobs/${j.id}`); toast('Role deleted.'); viewJobs(main); },
+    });
+  });
+}
+
+function jobDialog(j, after) {
+  const d = openDialog(`<h2>${j ? 'Edit role' : 'Add a role'}</h2>
+    <form id="jf"><label class="field"><span>Job title</span><input class="input" name="title" required maxlength="140" value="${esc(j?.title || '')}" placeholder="For example, ICU Staff Nurse"></label>
+    <div class="two"><label class="field"><span>Department</span><input class="input" name="department" maxlength="80" value="${esc(j?.department || '')}" list="deps" placeholder="Nursing"></label>
+      <label class="field"><span>Type</span><select class="select" name="jobType">${['Full time', 'Part time', 'Contract', 'Internship', 'Visiting consultant'].map(t => `<option ${j?.jobType === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
+    <div class="two"><label class="field"><span>Experience needed</span><input class="input" name="experience" maxlength="80" value="${esc(j?.experience || '')}" placeholder="1–3 years"></label>
+      <label class="field"><span>Openings</span><input class="input" type="number" min="1" max="99" name="openings" value="${j?.openings || 1}"></label></div>
+    <label class="field"><span>Location</span><input class="input" name="location" maxlength="80" value="${esc(j?.location || 'Amritsar')}"></label>
+    <label class="field"><span>What the job involves</span><textarea class="input textarea" name="summary" rows="3" maxlength="2000">${esc(j?.summary || '')}</textarea></label>
+    <label class="field"><span>Requirements</span><textarea class="input textarea" name="requirements" rows="3" maxlength="2000" placeholder="Qualifications, registration, skills">${esc(j?.requirements || '')}</textarea></label>
+    <label class="field"><span>Status</span><select class="select" name="status">${[['open', 'Open, show on the careers page'], ['paused', 'Paused, hidden for now'], ['closed', 'Closed']].map(([k, n]) => `<option value="${k}" ${(j?.status || 'open') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <datalist id="deps">${['Nursing', 'Neonatology', 'Critical care', 'Obstetrics and Gynaecology', 'Paediatrics', 'Operation theatre', 'Laboratory', 'Radiology', 'Pharmacy', 'Patient services', 'Accounts', 'Housekeeping'].map(x => `<option>${x}</option>`).join('')}</datalist>
+    <div class="notice bad" id="jErr" hidden></div>
+    <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">${j ? 'Save' : 'Add role'}</button></div></form>`, { wide: true });
+  d.querySelectorAll('[data-close]').forEach(b => (b.onclick = () => d.close()));
+  const f = d.querySelector('#jf');
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(f));
+    try { if (j) await api('PUT', `admin/jobs/${j.id}`, data); else await api('POST', 'admin/jobs', data); d.close(); toast(j ? 'Saved.' : 'Role added.'); after(); }
+    catch (ex) { const el = d.querySelector('#jErr'); el.textContent = ex.message; el.hidden = false; }
+  };
+}
