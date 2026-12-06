@@ -148,7 +148,9 @@ Opening a new application moves it to Screening automatically, so "New" always m
 
 ## Photos and videos (admin)
 
-Every photo and video on the public site can be changed in the admin under **Photos & videos**, without a developer:
+Every photo and video on the public site can be changed in the admin under **Photos & videos**, without a developer. It opens in the **Visual editor**: the real website inside the dashboard. Point at any photo or video and a small toolbar appears with Replace, Hide, Describe and Original. Hidden items show faded there, so they can be brought back. Choose the page (home, careers, any service page) and switch between computer and phone view. The **List** tab shows every place as cards instead.
+
+What you can do:
 - **Replace** any photo or video with a new photo or video. Photos are resized and compressed in the browser; videos get a cover image made automatically.
 - **Hide** an item, or go back to the **Original** at any time.
 - **Edit the photo gallery:** add, remove, reorder and caption items, then press Save gallery.

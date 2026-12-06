@@ -1290,3 +1290,4 @@ a.badge:hover strong{color:var(--rose-deep)}
 .worlds{flex:0 1 auto;min-width:0}
 @media (max-width:2199px){#worlds a[data-w="jobs"]{display:none}}
 .idxbtn .lbl{display:none}.nav .wrap{gap:16px}
+@media (max-width:1260px){#worlds a[data-w="lib"]{display:none}}

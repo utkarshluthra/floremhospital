@@ -105,7 +105,7 @@ def slotify(t):
         in_gallery = m.start() < gal_end
         slots.append({'key': key, 'section': chap or sec_label, 'area': sec, 'kind': kind, 'label': alt or caption or key, 'caption': caption,
                       'src': resolve(src), 'poster': resolve(poster), 'alt': alt, 'gallery': bool(in_gallery)})
-        out.append(whole.replace('<' + m.group(4), f'<{m.group(4)} data-slot="{key}"', 1))
+        out.append(whole if in_gallery else whole.replace('<' + m.group(4), f'<{m.group(4)} data-slot="{key}"', 1))
     out.append(t[pos:])
     return ''.join(out), slots, galleries
 
