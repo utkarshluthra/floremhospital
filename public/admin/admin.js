@@ -1,4 +1,4 @@
-// Florem health library editor. Plain JavaScript, no build step.
+// Florem Health Guides editor. Plain JavaScript, no build step.
 // Routes: #/<world>/<view>[/<id>]   world = mc (Ob/Gyn) | care (Blue)
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -338,7 +338,7 @@ function renderShell() {
         ${can('insights') ? `<a href="#" data-view="insights">${I.chart}Insights</a>` : ''}
         ${can('hiring') ? `<a href="#" data-view="hiring">${I.users}Job applications<em data-newapps></em></a><a href="#" data-view="jobs">${I.brief}Open roles</a>` : ''}
         ${u.role === 'admin' ? `<hr><a href="#" data-view="team">${I.users}Team</a>` : ''}
-        <hr><a href="/#/blog" target="_blank" rel="noopener">${I.globe}View health library</a>
+        <hr><a href="/#/blog" target="_blank" rel="noopener">${I.globe}View Health Guides</a>
       </nav>
       <div class="rfoot">
         <button class="who" id="whoBtn"><span class="avatar">${esc(initials(u.name))}</span><span><b>${esc(u.name)}</b><small>${u.role === 'admin' ? 'Admin' : 'Editor'}, account settings</small></span></button>
@@ -510,7 +510,7 @@ async function viewArticles(main) {
     list.innerHTML = `<div class="row head"><span></span><span>Article</span><span class="lab">Labels</span><span class="st">Status</span><span class="upd">Last change</span><span></span></div>` +
       posts.map(p => `<div class="row" data-id="${p.id}" tabindex="0">
         ${thumbHtml(p)}
-        <div class="ttl"><b>${esc(p.title || 'Untitled article')}${p.featured ? ' <span class="chip" title="Pinned to the top of the library">Pinned</span>' : ''}</b><span>${esc(p.excerpt || 'No summary yet')}</span>
+        <div class="ttl"><b>${esc(p.title || 'Untitled article')}${p.featured ? ' <span class="chip" title="Pinned to the top of Health Guides">Pinned</span>' : ''}</b><span>${esc(p.excerpt || 'No summary yet')}</span>
           <span class="mstate"><i class="state ${p.state}">${STATE_NAME[p.state]}</i>${ago(p.updatedAt)}</span></div>
         <div class="chips lab">${labelChips(p, 1)}</div>
         <span class="st"><i class="state ${p.state}">${STATE_NAME[p.state]}</i>${p.state === 'scheduled' ? `<div class="when">${fmtDateTime(p.publishedAt)}</div>` : ''}</span>
@@ -654,7 +654,7 @@ async function viewEditor(main, id) {
       <div class="box en-only"><h3>Publishing</h3>
         <label class="field"><span>Publish date and time</span><input class="input" type="datetime-local" id="pubAt" value="${toLocalInput(post.publishedAt)}">
           <small>Leave empty to publish now. Pick a future time to schedule it.</small></label>
-        <label class="toggle"><span>Pin to the top of the library</span><input type="checkbox" id="featured" ${post.featured ? 'checked' : ''}></label>
+        <label class="toggle"><span>Pin to the top of Health Guides</span><input type="checkbox" id="featured" ${post.featured ? 'checked' : ''}></label>
       </div>
       <div class="box en-only"><h3>Labels <button class="btn btn-quiet btn-sm" id="suggestBtn" type="button">${I.sparkle}Suggest</button></h3>
         <label class="field"><span>Category</span><select class="select" id="category"><option value="">Choose a category</option>
@@ -1385,7 +1385,7 @@ async function viewLabels(main) {
       <label class="field kwf"><span>Keywords, separated by commas</span><input class="input" name="keywords" maxlength="600" placeholder="${world === 'mc' ? 'ivf, embryo, egg retrieval' : 'potassium, fluid limit, dialysis diet'}"></label>
       <button class="btn btn-primary">${I.plus}Add</button>
     </form>
-    <div class="lgrid">${section('category', 'Categories', 'The main topic. Shown on article cards and used for the library filters.')}${section('tag', 'Labels', 'Smaller topics that link related articles together.')}</div>`;
+    <div class="lgrid">${section('category', 'Categories', 'The main topic. Shown on article cards and used for the Health Guides filters.')}${section('tag', 'Labels', 'Smaller topics that link related articles together.')}</div>`;
   $('#addL').onsubmit = async e => {
     e.preventDefault();
     const f = e.target, btn = f.querySelector('button');

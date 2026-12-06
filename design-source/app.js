@@ -63,7 +63,7 @@ function show(id) {
   prog.style.width = 0;
   $('#crail').classList.toggle('hide', id !== 'home');
   if (id === 'careers') { $('#dock').classList.add('show'); $('#dockName').textContent = T('Careers'); $('#dockNum').textContent = 'JB'; setWorld('jobs'); }
-  else if (id !== 'home') { $('#dock').classList.add('show'); $('#dockName').textContent = T(id === 'privacy' ? 'Privacy policy' : 'Health library'); $('#dockNum').textContent = id === 'privacy' ? 'PP' : 'HL'; setWorld(id === 'post' ? (curPost?.world === 'care' ? 'care' : 'lib') : 'lib'); }
+  else if (id !== 'home') { $('#dock').classList.add('show'); $('#dockName').textContent = T(id === 'privacy' ? 'Privacy policy' : 'Health Guides'); $('#dockNum').textContent = id === 'privacy' ? 'PP' : 'HL'; setWorld(id === 'post' ? (curPost?.world === 'care' ? 'care' : 'lib') : 'lib'); }
   else curCh = -1;
 }
 function route() {
@@ -335,7 +335,7 @@ $$('.spot2').forEach(b => b.addEventListener('click', () => {
   $$('.spot2').forEach(x => x.classList.toggle('on', x === b));
   const p = PAIN[b.dataset.p];
   painOut.classList.remove('show'); void painOut.offsetWidth;
-  painOut.innerHTML = `<h3>${p.h}</h3><p class="pof">${p.often}</p><h4>${T('How we help')}</h4><p>${p.help}</p>${p.flag ? `<p class="pflag">${p.flag}</p>` : ''}<a class="btn btn-rose" href="#/book" data-need="${p.need || 'Pain medicine'}">${p.need ? T('Plan your delivery') : T('Book a pain consultation')}</a>`;
+  painOut.innerHTML = `<h3>${p.h}</h3><p class="pof">${p.often}</p><h4>${T('How we help')}</h4><p>${p.help}</p>${p.flag ? `<p class="pflag">${p.flag}</p>` : ''}<a class="btn btn-rose" href="#/book" data-need="${p.need || 'Pain medicine'}">${p.need ? T('Plan your delivery') : T('Book a pain consultation')}</a>${p.need ? '' : `<a class="btn btn-wa" href="https://wa.me/917658033352?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20pain%20treatment%20at%20Florem%20Hospital." target="_blank" rel="noopener">${T('WhatsApp pain enquiries')}</a>`}`;
   painOut.classList.add('show');
 }));
 
@@ -388,7 +388,7 @@ const normalize = a => ({
   isNew: Date.now() - Date.parse(a.publishedAt) < 21 * DAY, body: a.body, translated: a.translated, authorRole: a.authorRole || '',
 });
 const imgOf = (p, w, h) => (w <= 900 ? p.thumb || p.cover : p.cover || p.thumb) || (p.img ? WIX(p.img, w, h) : '');
-const catName = p => T(CATL[p.cat] || p.cat || 'Health library');
+const catName = p => T(CATL[p.cat] || p.cat || 'Health Guides');
 const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 const card = (p, feat) => `<a class="post tilt w-${p.world}${feat === true ? ' feat' : ''}" data-cursor="Read" href="#/blog/${p.slug}">
   <div class="im"><img src="${escH(imgOf(p, 900, 600))}" alt="" loading="lazy"></div>
@@ -429,7 +429,7 @@ function renderBlog() {
   $$('.readnext[data-post]').forEach(el => {
     const p = POSTS.find(x => x.slug === el.dataset.post);
     el.hidden = !p; if (!p) return;
-    el.innerHTML = `<a href="#/blog/${p.slug}" class="rn w-${p.world}" data-cursor="Read"><span class="rnimg"><img src="${escH(imgOf(p, 300, 300))}" alt=""></span><span class="rntx"><small><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>${T('From the health library')}</small><b>${escH(p.title)}</b><em>${escH(catName(p))}, ${F('{n} min read', {n: p.read})}</em></span></a>`;
+    el.innerHTML = `<a href="#/blog/${p.slug}" class="rn w-${p.world}" data-cursor="Read"><span class="rnimg"><img src="${escH(imgOf(p, 300, 300))}" alt=""></span><span class="rntx"><small><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>${T('From our Health Guides')}</small><b>${escH(p.title)}</b><em>${escH(catName(p))}, ${F('{n} min read', {n: p.read})}</em></span></a>`;
   });
   renderAll();
   const ix = $('#ixLib');
@@ -767,7 +767,7 @@ function storyTick() {
     $('#nowNum').textContent = pad2(c); $('#nowName').textContent = ch.dataset.name;
     $('#dockNum').textContent = pad2(c); $('#dockName').textContent = ch.dataset.name;
     $$('#ixlist a').forEach((a, i) => a.classList.toggle('cur', i === c));
-    setWorld(ch.dataset.world);
+    setWorld(ch.id === 'ch-pain' ? 'pain' : ch.dataset.world);
   }
   nodes.forEach((n, i) => n.classList.toggle('done', i <= c));
   crail.classList.toggle('hide', y < innerHeight * .6);
@@ -789,8 +789,8 @@ function setWorld(w) {
   if (w === 'all') w = null;
   if (w === world) return; world = w;
   const was = document.body.classList.contains('world-care');
-  document.body.classList.toggle('world-care', w === 'care');
-  $('#dock').dataset.w = w || 'all';
+  document.body.classList.toggle('world-care', w === 'care' || w === 'pain');
+  $('#dock').dataset.w = w === 'pain' ? 'care' : (w || 'all');
   const msg = {mc: T('Part one. Mother and child'), care: T('Part two. Advanced care')}[w];
   if (msg && page === 'home' && toastReady) { const tt = $('#wtoast'); tt.textContent = msg; tt.dataset.w = w; tt.classList.remove('show'); void tt.offsetWidth; tt.classList.add('show'); }
   $$('#worlds a').forEach(x => x.classList.toggle('on', x.dataset.w === w));

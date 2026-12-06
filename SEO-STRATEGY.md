@@ -41,7 +41,7 @@ These matter more than any code change for local search.
 2. **Reviews.** Ask every discharged family for a Google review, using a QR code at billing and a WhatsApp message after discharge. Reply to every review within 48 hours. Target: 25 new reviews a month.
 3. **Same name, address and phone everywhere.** Use exactly "Florem Hospital, Majitha Road, Bypass Chowk, Rishi Vihar, Amritsar, Punjab 143001, +91 77103 06161" on Google, Facebook, Instagram, Justdial, Practo, Lybrate, Sulekha and insurer and TPA hospital lists.
 4. **Search Console.** Verify the domain, submit `sitemap.xml`, then check Pages and Performance every month.
-5. **Health library.** Two articles a month, each answering one real question patients ask the desk, such as "Is painless delivery safe?", "When does a newborn need the NICU?" or "Kidney stone pain: when to go to emergency". Each article should link to the matching service page.
+5. **Health Guides.** Two articles a month, each answering one real question patients ask the desk, such as "Is painless delivery safe?", "When does a newborn need the NICU?" or "Kidney stone pain: when to go to emergency". Each article should link to the matching service page.
 6. **Doctor photos and reviewer.** Add photos for the six doctors without one. Have a doctor review each service page and add "Medically reviewed by Dr. ___" for stronger trust signals.
 
 ## 4. Measuring it (KPIs)
