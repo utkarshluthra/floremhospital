@@ -524,6 +524,7 @@ async function renderPost(slug) {
   $('#pBy').innerHTML = `<span>${escH(catName(p))}</span><span>${fmtDate(p.date)}</span><span>${F('{n} min read', {n: p.read})}</span><span>${p.author ? `${T('By')} ${escH(p.author)}${p.authorRole ? `, ${escH(T(p.authorRole))}` : ''}` : escH(T('Florem care team'))}</span>${p.reviewer ? `<span>${T('Medically reviewed by')} ${escH(p.reviewer)}</span>` : ''}${LANG !== 'en' && API && p.translated === false ? `<span class="notr">${T('This article is not yet available in your language.')}</span>` : ''}`;
   $('#pImg').src = imgOf(p, 1600, 686); $('#pImg').alt = p.coverAlt || '';
   const body = $('#pBody'); body.innerHTML = p.body || '';
+  if (/back|spine|spinal|sciatica|slipped|lumbar|disc/i.test([p.slug, p.title, ...(p.labels || []).map(l => l.slug)].join(' '))) body.insertAdjacentHTML('beforeend', `<p class="bpcta"><a class="btn btn-rose" href="/back-pain-check" data-ev="back_pain_check">${T('Check your back pain')}</a><span>${T('A 3-minute self-check you can send to our pain clinic.')}</span></p>`);
   const hs = $$('h2', body); hs.forEach((h, i) => h.id = 's' + i);
   $('#toc').innerHTML = hs.length ? `<b>${T('In this article')}</b>` + hs.map(h => `<a href="javascript:void 0" data-t="${h.id}">${escH(h.textContent)}</a>`).join('') : '';
   $$('#toc a').forEach(a => a.onclick = () => document.getElementById(a.dataset.t).scrollIntoView({behavior: 'smooth'}));

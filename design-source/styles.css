@@ -1291,3 +1291,6 @@ a.badge:hover strong{color:var(--rose-deep)}
 @media (max-width:2199px){#worlds a[data-w="jobs"]{display:none}}
 .idxbtn .lbl{display:none}.nav .wrap{gap:16px}
 @media (max-width:1260px){#worlds a[data-w="lib"]{display:none}}
+
+/* back pain check CTA */
+.bpcta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:28px 0 0;padding:18px;border-radius:16px;background:#fdeef5}.bpcta span{font-size:15px;color:#6b6178}
