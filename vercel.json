@@ -24,6 +24,10 @@
   ],
   "rewrites": [
     {
+      "source": "/back-pain-check",
+      "destination": "/back-pain-check/index.html"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api/router?__path=:path*"
     },
@@ -144,6 +148,19 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=300"
+        }
+      ]
+    },
+    {
+      "source": "/back-pain-check(/.*)?",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
         }
       ]
     }

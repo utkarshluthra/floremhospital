@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Back Pain Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Gurmukhi:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, exact, calm — a pain physician's history sheet
+   IDEA: the OPD history pro-forma that sorts itself into a differential as you fill it
+   PICTURE: the form, with a live ranked differential beside it
+   COLOUR+TYPE: Florem plum + magenta on white; Poppins headings, Inter body
+   LAYOUT: one column of questions, sticky differential on wide screens, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16101f);--ink:light-dark(#1f1630,#f1ecf7);--soft:light-dark(#6b6178,#b6abc4);--line:light-dark(#e7e1ee,#33284a);--card:light-dark(#faf7fc,#1f172c);--plum:light-dark(#3a1a5e,#cdb6ef);--mag:#d81f6f;--red:light-dark(#b3261e,#ff8a80);--amb:light-dark(#9a5b00,#ffc266);--grn:light-dark(#1f7a4d,#7fd9a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--plum);color:light-dark(#fff,#16101f)}
+.top .wrap{max-width:1220px;margin:auto}
+.brand{font:600 14px Poppins,sans-serif;opacity:.85}
+.top h1{font-size:clamp(28px,4.4vw,44px);margin:6px 0 8px}
+.top p{margin:0;max-width:66ch;opacity:.92}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="brand">Florem Hospital, Amritsar · Department of Interventional Pain Medicine</div>
+  <h1>Low back pain assessment</h1>
+  <p>A history-based tool that sorts the answers into the most likely pain generator — from 19 possible causes including discogenic, facet, sacroiliac, piriformis, radicular, stenosis, coccydynia, fracture, spondylolisthesis, cluneal nerve, Maigne, Baastrup and meralgia — with the tests to confirm and the treatment options. Patients can fill it before the visit; the doctor reviews the result.</p>
+</div></header>
+
+<style>
+.grid{max-width:1220px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:36px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+.q{border:0;margin:0 0 22px;padding:0 0 20px;border-bottom:1px solid var(--line)}
+.q legend{font:600 17px Poppins,sans-serif;margin-bottom:4px;padding:0}
+.hint{color:var(--soft);font-size:14px;margin:0 0 10px}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--mag);color:#fff;font:600 13px Poppins;margin-right:8px;vertical-align:2px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 13px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:var(--card);font-size:15px}
+.opts input{accent-color:var(--mag);width:18px;height:18px;margin:0;flex:none}
+.opts label:has(input:checked){border-color:var(--mag);background:light-dark(#fdeef5,#3a1530)}
+.opts label:focus-within{outline:2px solid var(--mag);outline-offset:2px}
+.yn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+@media(max-width:600px){.yn{grid-template-columns:minmax(0,1fr)}}
+.slider{display:flex;align-items:center;gap:16px}
+.slider input{flex:1;accent-color:var(--mag);height:44px}
+.slider output{font:700 32px Poppins;min-width:2.2ch;text-align:right;color:var(--mag)}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+input[type=text],input[type=number]{font:16px Inter;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+.mode2{display:none!important}body.staff .mode2{display:flex!important}
+.mode2{display:flex;gap:10px;align-items:center;min-height:48px;padding:10px 14px;margin-bottom:22px;border-radius:12px;background:light-dark(#f1eaf8,#251b35);font-weight:600;cursor:pointer}.mode input{width:20px;height:20px;accent-color:var(--mag)}
+.pa{display:none;font:16px/1.5 'Noto Sans Gurmukhi',sans-serif;color:var(--plum);margin:0 0 10px}body.nm .pa{display:block}
+.tell{display:none;margin:14px 0 4px;padding:14px;border-radius:14px;background:light-dark(#f1eaf8,#251b35);font:16px/1.6 'Noto Sans Gurmukhi',sans-serif}body.nm .tell{display:block}.tell b{display:block;font:600 13px Inter;color:var(--soft);margin-bottom:4px}
+.pa-box{display:none;padding:16px;border:1.5px solid var(--mag);border-radius:16px;margin-bottom:24px}body.nm .pa-box{display:block}.pa-box>b{display:block;font:600 15px Poppins;margin:10px 0 4px}.pa-box>b:first-child{margin-top:0}.pa-box p{margin:0 0 8px;font-size:15px}.lab2{display:block;font-weight:600;margin:8px 0 4px}textarea{width:100%;font:16px Inter;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.reset{min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:500 15px Inter;cursor:pointer}
+</style>
+<main class="band"><div class="grid">
+<form id="f" autocomplete="off">
+  <label class="mode mode2"><input type="checkbox" id="nurse"> Nurse phone mode — show Punjabi questions to read out and a script to tell the patient</label>
+  <div class="open pa-box">
+    <b>1. Open the call (read aloud)</b>
+    <p class="pa" style="display:block">ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ, ਮੈਂ ਫਲੋਰਮ ਹਸਪਤਾਲ ਦੇ ਪੇਨ ਕਲੀਨਿਕ ਤੋਂ ਬੋਲ ਰਹੀ ਹਾਂ। ਡਾ. ਗੁਰਪ੍ਰੀਤ ਸਿੰਘ ਜੋਸਨ ਚਾਹੁੰਦੇ ਹਨ ਕਿ ਮੈਂ ਤੁਹਾਡੇ ਦਰਦ ਦੀ ਪੂਰੀ ਗੱਲ ਸੁਣ ਕੇ ਉਹਨਾਂ ਨੂੰ ਦੱਸਾਂ, ਤਾਂ ਜੋ ਉਹ ਪਹਿਲਾਂ ਹੀ ਤਿਆਰ ਰਹਿਣ। ਤੁਸੀਂ ਆਰਾਮ ਨਾਲ ਆਪਣੇ ਦਰਦ ਬਾਰੇ ਦੱਸੋ — ਕਿੱਥੇ ਹੁੰਦਾ ਹੈ, ਕਦੋਂ ਤੋਂ ਹੈ, ਅਤੇ ਤੁਹਾਨੂੰ ਸਭ ਤੋਂ ਵੱਧ ਤਕਲੀਫ਼ ਕਿਸ ਗੱਲ ਦੀ ਹੈ?</p>
+    <b>2. Listen first</b>
+    <p>Let the patient talk for 1–2 minutes without interrupting. Tick answers below as they come up, then ask only what is left. Show you are listening:</p>
+    <p class="pa" style="display:block">"ਅੱਛਾ ਜੀ, ਮੈਂ ਸਮਝ ਗਈ।" · "ਇਹ ਤਾਂ ਬਹੁਤ ਤਕਲੀਫ਼ ਵਾਲੀ ਗੱਲ ਹੈ।" · "ਹੋਰ ਕੁਝ ਦੱਸਣਾ ਚਾਹੋਗੇ?"</p>
+    <label class="lab2" for="story">Patient's own words (short notes)</label>
+    <textarea id="story" rows="3" placeholder="e.g. Pain in left side of back for 4 months, worse getting up from chair, cannot sit in gurdwara"></textarea>
+    <b>3. Then go through the questions below</b>
+  </div>
+  <div id="qs"></div>
+  <fieldset class="q"><legend><span class="num">✓</span>A few important checks</legend>
+    <p class="hint">Almost everyone answers "No" here. These just make sure nothing needs a doctor urgently.</p><p class="pa">ਕੀ ਪਿਸ਼ਾਬ ਜਾਂ ਪਖਾਨੇ ਤੇ ਕਾਬੂ ਘਟਿਆ ਹੈ? ਲੱਤ ਕਮਜ਼ੋਰ ਹੋ ਰਹੀ ਹੈ? ਬੁਖ਼ਾਰ, ਭਾਰ ਘਟਣਾ, ਕੈਂਸਰ, ਸੱਟ, ਰਾਤ ਨੂੰ ਨਾ ਹਟਣ ਵਾਲਾ ਦਰਦ? (ਇੱਕ-ਇੱਕ ਕਰਕੇ ਪੁੱਛੋ)</p><div id="flags"></div></fieldset>
+  <div class="q"><legend style="font:600 17px Poppins"><span class="num">#</span>Pain score and details</legend>
+    <p class="hint">Pain right now, 0–10</p><p class="pa">0 ਤੋਂ 10 ਵਿੱਚੋਂ, ਹੁਣ ਦਰਦ ਕਿੰਨਾ ਹੈ? 0 ਮਤਲਬ ਕੋਈ ਦਰਦ ਨਹੀਂ, 10 ਮਤਲਬ ਸਭ ਤੋਂ ਵੱਧ।</p>
+    <div class="slider"><input type="range" id="nrs" min="0" max="10" value="5" aria-label="Pain score 0 to 10"><output id="nrsO">5</output></div>
+    <p class="hint" style="margin-top:12px">Name and age (optional, used only in the summary)</p>
+    <div class="two"><input type="text" id="nm" placeholder="Name" aria-label="Name"><input type="number" id="age" placeholder="Age" min="1" max="110" aria-label="Age"></div>
+  </div>
+  <button type="reset" class="reset" id="rs">Clear all answers</button>
+</form>
+
+<style>
+.res{position:sticky;top:18px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;max-height:calc(100vh - 36px);overflow:auto}
+@media(max-width:960px){.res{position:static;max-height:none}}
+.res h2{font-size:20px}
+.sub{color:var(--soft);font-size:13px;margin:2px 0 14px}
+.alert{padding:12px 14px;border-radius:12px;border-left:5px solid var(--red);background:light-dark(#fdecea,#2e1514);margin-bottom:14px;font-size:14px}
+.alert b{display:block;font:600 15px Poppins;margin-bottom:2px}
+.alert.amb{border-color:var(--amb);background:light-dark(#fff6e6,#2b2110)}
+.dx{border-top:1px solid var(--line);padding:12px 0}
+.dx:first-of-type{border-top:0}
+.dxh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.dxh h3{font-size:16px}
+.dxh b{font:700 18px Poppins;color:var(--mag);white-space:nowrap}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f3a6c6,var(--mag));transition:width .35s}
+.dx.lead{background:light-dark(#fff,#241a33);border:1.5px solid var(--mag);border-radius:14px;padding:12px 14px;margin-bottom:6px}
+.why{font-size:13px;color:var(--soft);margin:0 0 6px}
+.dx dl{margin:0;font-size:13.5px;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:3px 8px}
+.dx dt{color:var(--soft)}.dx dd{margin:0}
+.empty{color:var(--soft);font-size:15px;padding:10px 0}
+.wa{display:flex;justify-content:center;align-items:center;margin-top:14px;min-height:48px;border-radius:12px;background:#1f9d55;color:#fff;font:600 16px Poppins;text-decoration:none}
+.cp{width:100%;margin-top:8px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:500 15px Inter;cursor:pointer}
+.wa:focus-visible,.cp:focus-visible,.reset:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.small{font-size:12.5px;color:var(--soft);margin:12px 0 0}
+</style>
+<aside class="res" aria-live="polite">
+  <h2>Likely pain generator</h2>
+  <p class="sub" id="cnt">Answer the questions to build the differential.</p>
+  <div id="alerts"></div>
+  <div class="tell" id="tell"></div>
+  <div id="dxs"><p class="empty">The ranking appears after a few answers.</p></div>
+  <a class="wa" id="wa" href="#" target="_blank" rel="noopener">Send to pain clinic on WhatsApp</a>
+  <button class="cp" id="cp" type="button">Copy summary for case notes</button>
+  <p class="small">Pain clinic WhatsApp 76580 33352 · Hospital 24×7 77103 06161 · Dr Gurpreet Singh Josan, Interventional Pain Medicine.</p>
+  <p class="small">History-based probability only. The pain generator is confirmed by examination, imaging and, where indicated, diagnostic blocks. Not a substitute for a clinical assessment.</p>
+</aside>
+</div></main>
+
+<script>
+{
+const DX={
+ disc:{n:'Discogenic pain',exam:'Midline tenderness; pain on forward flexion and sitting; centralisation on repeated movements.',img:'MRI: annular fissure / high-intensity zone, disc degeneration; Modic 1–2 change suggests vertebrogenic pain.',tx:'Core physiotherapy, caudal or transforaminal epidural; basivertebral nerve ablation if Modic 1–2 (vertebrogenic).'},
+ facet:{n:'Facet joint pain',exam:'Paraspinal tenderness; pain on extension-rotation (Kemp test); no root signs.',img:'X-ray / MRI: facet arthropathy (supportive, not diagnostic).',tx:'Two diagnostic medial branch blocks, then radiofrequency ablation if ≥80% relief.'},
+ sij:{n:'Sacroiliac joint pain',exam:'Fortin finger sign at PSIS; ≥3 of 5 provocation tests positive (distraction, thigh thrust, compression, FABER, Gaenslen).',img:'Imaging usually unhelpful; MRI SIJ if inflammatory picture.',tx:'Image-guided SIJ injection; lateral branch radiofrequency if relief is short-lived.'},
+ pirif:{n:'Piriformis syndrome',exam:'Tenderness over piriformis; FAIR, Freiberg and Pace tests; SLR often negative.',img:'MRI spine to exclude root compression; USG for guidance.',tx:'Stretching programme; ultrasound-guided piriformis injection (steroid or botulinum toxin).'},
+ rad:{n:'Radicular pain (sciatica)',exam:'Straight leg raise / crossed SLR; dermatomal sensory loss, myotomal weakness, reflexes.',img:'MRI lumbar spine: disc herniation or foraminal stenosis at the matching level.',tx:'Transforaminal epidural steroid; pulsed RF of the DRG; surgical opinion if progressive deficit.'},
+ sten:{n:'Lumbar canal stenosis (neurogenic claudication)',exam:'Walking tolerance, flexed posture, check foot pulses to exclude vascular claudication.',img:'MRI lumbar spine: central / lateral recess stenosis.',tx:'Flexion-based physio; interlaminar or caudal epidural; surgical opinion if walking distance keeps falling.'},
+ cocc:{n:'Coccydynia',exam:'Point tenderness of coccyx; pain on sitting and on rising from sitting.',img:'Dynamic sitting/standing lateral coccyx X-ray.',tx:'Cushion, posture; ganglion impar block, then radiofrequency if needed.'},
+ myo:{n:'Myofascial / ligament strain',exam:'Trigger points and taut bands in paraspinals or quadratus lumborum; no root signs.',img:'Usually not needed.',tx:'Physiotherapy, dry needling or trigger-point injection; activity advice.'},
+ infl:{n:'Inflammatory back pain (rule out spondyloarthritis)',exam:'Spinal mobility (Schober), enthesitis; family history.',img:'ESR, CRP, HLA-B27; MRI SIJ with STIR.',tx:'Rheumatology referral; do not treat as mechanical pain alone.'},
+ hip:{n:'Hip joint / gluteal tendon (non-spinal)',exam:'Hip rotation (FADIR, FABER), greater trochanter tenderness, single-leg stance.',img:'X-ray pelvis with both hips; USG for gluteal tendons.',tx:'Trochanteric or hip joint injection; hip articular branch RF for arthritic hip.'},
+ frac:{n:'Osteoporotic vertebral compression fracture',exam:'Spinous process percussion tenderness; pain on lying flat and turning; height loss.',img:'X-ray / MRI with STIR (oedema = recent fracture); DEXA scan.',tx:'Bracing, bone-health treatment; vertebroplasty / kyphoplasty for painful recent fracture.'},
+ spl:{n:'Spondylolisthesis / segmental instability',exam:'Painful arc or "catch" on return from flexion; step-off on palpation; prone instability test.',img:'Standing flexion-extension X-rays; oblique views or CT for pars defect.',tx:'Core stabilisation; facet or pars injection; surgical opinion if slip progresses or neurology.'},
+ clun:{n:'Superior cluneal nerve entrapment',exam:'Point tenderness over the iliac crest about 7 cm from midline reproducing pain; Tinel sign.',img:'Diagnosis by ultrasound-guided nerve block.',tx:'USG-guided cluneal nerve block; pulsed RF or neurolysis if recurrent.'},
+ tlj:{n:'Thoracolumbar junction syndrome (Maigne)',exam:'Tenderness at T11–L1 facets; pinch-roll test over buttock / iliac crest skin.',img:'Usually normal; X-ray of thoracolumbar junction.',tx:'T11–L1 facet / medial branch block; manual therapy.'},
+ baas:{n:'Baastrup disease (kissing spinous processes)',exam:'Midline tenderness between spinous processes; pain on extension, relief on flexion.',img:'X-ray / MRI: contact and oedema between spinous processes, interspinous bursitis.',tx:'Interspinous ligament / bursa injection under image guidance.'},
+ mer:{n:'Meralgia paresthetica (lateral femoral cutaneous nerve)',exam:'Sensory change over antero-lateral thigh; tenderness medial to ASIS; normal power and reflexes.',img:'Clinical; ultrasound of the nerve; nerve conduction if unclear.',tx:'Loosen tight clothing, weight loss; USG-guided LFCN block, pulsed RF.'},
+ cs:{n:'Widespread pain / central sensitisation (fibromyalgia)',exam:'Widespread tenderness; screen sleep, mood and fatigue (FSQ / ACR criteria).',img:'Not imaging-led; basic blood tests to exclude thyroid, vitamin D deficiency.',tx:'Graded exercise, sleep care, neuromodulator medicines; interventions alone rarely help.'},
+ fbss:{n:'Persistent spinal pain after surgery (FBSS)',exam:'Compare current pain with pre-op pattern; neuropathic features; new level involvement.',img:'MRI with contrast: scar vs recurrent disc; X-ray for implant position.',tx:'Epidural adhesiolysis, transforaminal epidural; spinal cord stimulation for refractory leg pain.'}};
+
+const PN={"disc": "ਰੀੜ੍ਹ ਦੀ ਗੱਦੀ (ਡਿਸਕ) ਤੋਂ ਦਰਦ", "facet": "ਰੀੜ੍ਹ ਦੇ ਛੋਟੇ ਜੋੜਾਂ (ਫੇਸੇਟ ਜੋੜ) ਤੋਂ ਦਰਦ", "sij": "ਕੁੱਲ੍ਹੇ ਅਤੇ ਰੀੜ੍ਹ ਦੇ ਜੋੜ (ਐਸ.ਆਈ. ਜੋੜ) ਤੋਂ ਦਰਦ", "pirif": "ਚਿੱਤੜ ਦੀ ਮਾਸਪੇਸ਼ੀ (ਪਿਰੀਫੋਰਮਿਸ) ਹੇਠ ਨਸ ਦਬਣਾ", "rad": "ਲੱਤ ਵਾਲੀ ਨਸ ਦਬਣਾ (ਸਾਇਟਿਕਾ)", "sten": "ਰੀੜ੍ਹ ਦੀ ਨਾਲੀ ਤੰਗ ਹੋਣਾ (ਸਟੇਨੋਸਿਸ)", "cocc": "ਪੂਛ ਵਾਲੀ ਹੱਡੀ ਦਾ ਦਰਦ", "myo": "ਪੱਠਿਆਂ ਜਾਂ ਲਿਗਾਮੈਂਟ ਦਾ ਖਿਚਾਅ", "infl": "ਸੋਜ ਵਾਲਾ ਗਠੀਆ, ਜਿਸ ਲਈ ਖ਼ੂਨ ਦੇ ਟੈਸਟ ਲੋੜੀਂਦੇ ਹਨ", "hip": "ਕੁੱਲ੍ਹੇ ਦੇ ਜੋੜ ਜਾਂ ਨਸਾਂ ਤੋਂ ਦਰਦ", "frac": "ਕਮਜ਼ੋਰ ਹੱਡੀ ਦੇ ਮਣਕੇ ਵਿੱਚ ਤਰੇੜ", "spl": "ਮਣਕਾ ਖਿਸਕਣਾ", "clun": "ਕਮਰ ਦੀ ਹੱਡੀ ਉੱਤੇ ਛੋਟੀ ਨਸ ਦਬਣਾ", "tlj": "ਕਮਰ ਦੇ ਉੱਪਰਲੇ ਜੋੜਾਂ ਤੋਂ ਦਰਦ", "baas": "ਮਣਕਿਆਂ ਦੀਆਂ ਪਿਛਲੀਆਂ ਹੱਡੀਆਂ ਦਾ ਆਪਸ ਵਿੱਚ ਰਗੜਨਾ", "mer": "ਪੱਟ ਦੀ ਚਮੜੀ ਵਾਲੀ ਨਸ ਦਬਣਾ", "cs": "ਸਾਰੇ ਸਰੀਰ ਵਿੱਚ ਦਰਦ (ਨਸਾਂ ਦਾ ਜ਼ਿਆਦਾ ਸੰਵੇਦਨਸ਼ੀਲ ਹੋਣਾ)", "fbss": "ਆਪ੍ਰੇਸ਼ਨ ਤੋਂ ਬਾਅਦ ਰਹਿ ਗਿਆ ਦਰਦ"};
+const FLAGS=[['bb','Loss of bladder/bowel control or saddle numbness','r'],['wk','Progressive leg weakness / foot drop','r'],['aaa','Sudden tearing pain with a throbbing feeling in the belly','r'],['uri','Colicky pain with burning or blood in urine (possible kidney cause)','a'],['gyn','Pain that changes with periods or vaginal discharge (possible pelvic cause)','a'],['fv','Fever or chills','a'],['ca','History of cancer','a'],['tr','Significant trauma or fall','a'],['wl','Unexplained weight loss','a'],['nt','Night pain not eased by rest or position','a']];
+
+const Q=[
+ {id:'site',pa:'ਦਰਦ ਜ਼ਿਆਦਾ ਕਿੱਥੇ ਹੁੰਦਾ ਹੈ?',t:'Where is the pain mainly?',h:'Tick all that apply.',m:1,o:[
+  ['mid','In the middle of the spine',{disc:3,infl:1}],
+  ['para','Beside the spine, one or both sides',{facet:3,myo:2}],
+  ['dimple','Over the dimple at the back of the pelvis',{sij:4}],
+  ['butt','Deep in the middle of the buttock',{pirif:4,sij:1}],
+  ['tail','At the tailbone',{cocc:5}],
+  ['lat','Outer side of hip / thigh',{hip:3}],
+  ['groin','In the groin',{hip:2,sij:1}]]},
+ {id:'point',pa:'ਇੱਕ ਉਂਗਲ ਨਾਲ ਦੱਸੋ, ਸਭ ਤੋਂ ਵੱਧ ਦਰਦ ਕਿੱਥੇ ਹੈ?',t:'If you point with one finger to where it hurts most, where is it?',o:[
+  ['mid','Centre of the lower spine',{disc:3}],['para','Just beside the spine',{facet:3,myo:1}],['psis','The dimple (top inner corner of the buttock)',{sij:4}],['butt','Middle of the buttock',{pirif:3}],['tail','Tailbone',{cocc:3}],['crest','On the pelvic bone at the waistline',{clun:3,tlj:1}],['none','Cannot point to one spot',{myo:1,disc:1}]]},
+ {id:'leg',pa:'ਕੀ ਦਰਦ ਲੱਤ ਵਿੱਚ ਜਾਂਦਾ ਹੈ? ਕਿੱਥੋਂ ਤੱਕ ਜਾਂਦਾ ਹੈ?',t:'Does pain go into the leg?',o:[
+  ['no','No, stays in back / buttock',{facet:1,disc:1,myo:1,cocc:1}],
+  ['thigh','Back of thigh, not below the knee',{facet:1,sij:2,disc:1,pirif:1}],
+  ['below','Below the knee along a line into the foot',{rad:4,pirif:1}],
+  ['both','Both legs heavy or tired on walking',{sten:4}],
+  ['latth','Only the outer front of the thigh, burning or numb',{mer:3}]]},
+ {id:'neuro',pa:'ਕੀ ਲੱਤ ਜਾਂ ਪੈਰ ਵਿੱਚ ਸੁੰਨਪਣ, ਝਰਨਾਹਟ ਜਾਂ ਕਮਜ਼ੋਰੀ ਹੈ?',t:'Numbness, tingling or weakness in the leg or foot?',m:1,o:[
+  ['ting','Tingling / numbness',{rad:3,sten:1,pirif:1}],['weak','Weakness of foot or toes',{rad:2,sten:1}]]},
+ {id:'worse',pa:'ਦਰਦ ਕਿਸ ਨਾਲ ਵਧਦਾ ਹੈ — ਬੈਠ ਕੇ, ਝੁਕ ਕੇ, ਪਿੱਛੇ ਮੁੜ ਕੇ, ਖੜ੍ਹੇ ਹੋ ਕੇ, ਤੁਰ ਕੇ, ਪਾਸਾ ਲੈਣ ਨਾਲ, ਕੁਰਸੀ ਤੋਂ ਉੱਠਣ ਨਾਲ?',t:'What makes it worse?',h:'Tick all that apply.',m:1,o:[
+  ['sit','Sitting for long',{disc:3,pirif:2,cocc:1}],
+  ['flex','Bending forward',{disc:3}],
+  ['lift','Lifting',{disc:2,myo:1}],
+  ['cough','Coughing or sneezing',{disc:2,rad:2}],
+  ['ext','Bending backward / looking up',{facet:3,sten:1}],
+  ['twist','Twisting',{facet:2,sij:1}],
+  ['stand','Standing for long',{facet:2,sten:2}],
+  ['walk','Walking — relieved by sitting or bending forward',{sten:4}],
+  ['roll','Turning over in bed',{sij:2,facet:1}],
+  ['s2s','Getting up from a chair',{sij:2,cocc:2,disc:1}],
+  ['stairs','Stairs / standing on one leg',{sij:2,hip:2}],
+  ['hard','Sitting on a hard surface',{cocc:3}],
+  ['cross','Crossing legs or sitting on a wallet',{pirif:2}],
+  ['side','Lying on the painful side',{hip:2,sij:1}]]},
+ {id:'better',pa:'ਦਰਦ ਕਿਸ ਨਾਲ ਘਟਦਾ ਹੈ — ਲੇਟ ਕੇ, ਤੁਰ ਕੇ, ਬੈਠ ਕੇ ਜਾਂ ਆਰਾਮ ਨਾਲ?',t:'What makes it better?',m:1,o:[
+  ['lie','Lying down',{disc:2,sten:1}],['move','Walking / moving around',{facet:1,infl:2}],['sitfwd','Sitting or bending forward',{sten:2,facet:1}],['rest','Rest',{myo:1,hip:1}],['nothing','Nothing helps',{}]]},
+ {id:'time',pa:'ਸਵੇਰੇ ਉੱਠ ਕੇ ਅਕੜਾਅ ਕਿੰਨੀ ਦੇਰ ਰਹਿੰਦਾ ਹੈ? ਦਿਨ ਵਿੱਚ ਦਰਦ ਕਦੋਂ ਵੱਧ ਹੁੰਦਾ ਹੈ?',t:'Time pattern',o:[
+  ['ms','Morning stiffness under 30 minutes',{facet:2,disc:1}],['ml','Morning stiffness over 30 minutes, better with exercise',{infl:4}],['eve','Worse by the end of the day',{myo:1,facet:1,sij:1}],['const','Same all day',{}]]},
+ {id:'onset',pa:'ਦਰਦ ਕਿਵੇਂ ਸ਼ੁਰੂ ਹੋਇਆ ਸੀ?',t:'How did it start?',o:[
+  ['lift','Lifting or bending',{disc:2,myo:2}],['fall','Fall on the buttocks',{cocc:2,sij:2}],['preg','During or after pregnancy',{sij:2,cocc:1}],['drive','After long sitting or driving',{pirif:1,disc:1,cocc:1}],['grad','Slowly, on its own',{facet:1,sten:1,infl:1,hip:1}]]},
+ {id:'dur',pa:'ਦਰਦ ਕਿੰਨੇ ਸਮੇਂ ਤੋਂ ਹੈ?',t:'Duration',o:[['a','Under 6 weeks',{myo:2}],['b','6 weeks – 3 months',{}],['c','Over 3 months',{facet:1,disc:1,sij:1,infl:1}]]},
+ {id:'other',pa:'ਇਹਨਾਂ ਵਿੱਚੋਂ ਕੋਈ ਗੱਲ ਤੁਹਾਡੇ ਨਾਲ ਹੈ? (ਇੱਕ-ਇੱਕ ਕਰਕੇ ਪੁੱਛੋ)',t:'Do any of these apply?',h:'Tick all that apply.',m:1,o:[
+  ['op','Known osteoporosis, long-term steroids, or past menopause',{frac:3}],
+  ['sudden','Sudden severe pain after a minor strain, cough or lift',{frac:4}],
+  ['catch','A "catch" or giving way when straightening up after bending',{spl:4,facet:1}],
+  ['sport','Young sportsperson — fast bowling, gymnastics, weight-lifting',{spl:3}],
+  ['crest','Pain over the top of the pelvic bone (waistline), worse bending or twisting',{clun:4,tlj:2}],
+  ['tlj','Pain at the waist and upper buttock, with tenderness near the lower ribs or groin',{tlj:3}],
+  ['extmid','Sharp central pain on bending backward that eases bending forward',{baas:3,facet:1}],
+  ['latnumb','Burning or numbness on the outer front of the thigh, not below the knee',{mer:5}],
+  ['tight','Worse with a tight belt or jeans, or after weight gain',{mer:2}],
+  ['all','Pain in many parts of the body, poor sleep and tiredness',{cs:5}],
+  ['surg','Had spine surgery before, and pain stayed or came back',{fbss:5}]]},
+ {id:'ageb',pa:'ਤੁਹਾਡੀ ਉਮਰ ਕਿੰਨੀ ਹੈ?',t:'Age group',o:[['y','Under 40',{disc:1,infl:2,myo:1,spl:1}],['m','40 – 60',{disc:1,facet:1,sij:1}],['o','Over 60',{facet:2,sten:3,hip:1,frac:2}]]}];
+
+const STAFF=/staff/.test(location.search+location.hash);if(STAFF)document.body.classList.add('staff');
+const MAX={};for(const k in DX)MAX[k]=0;
+for(const q of Q){if(q.m)q.o.forEach(o=>{for(const k in o[2])MAX[k]+=o[2][k]});else for(const k in DX)MAX[k]+=Math.max(0,...q.o.map(o=>o[2][k]||0))}
+
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#flags').innerHTML=FLAGS.map(([k,t])=>`<div class="yn"><span>${esc(t)}</span><div class="opts"><label><input type="radio" name="f_${k}" value="1">Yes</label><label><input type="radio" name="f_${k}" value="0">No</label></div></div>`).join('');
+$('#qs').innerHTML=Q.map((q,i)=>`<fieldset class="q"><legend><span class="num">${i+1}</span>${esc(q.t)}</legend><p class="pa">${esc(q.pa||'')}</p>${q.h?`<p class="hint">${esc(q.h)}</p>`:''}<div class="opts">${q.o.map(o=>`<label><input type="${q.m?'checkbox':'radio'}" name="${q.id}" value="${o[0]}">${esc(o[1])}</label>`).join('')}</div></fieldset>`).join('');
+
+function update(){
+ const nrs=+$('#nrs').value;$('#nrsO').textContent=nrs;
+ const sc={},why={};for(const k in DX){sc[k]=0;why[k]=[]}
+ let answered=0;const picked=[];
+ for(const q of Q){const ch=[...document.querySelectorAll(`input[name="${q.id}"]:checked`)].map(e=>e.value);if(ch.length)answered++;
+  for(const o of q.o)if(ch.includes(o[0])){picked.push([q,o]);for(const k in o[2]){sc[k]+=o[2][k];if(o[2][k]>=2)why[k].push(o[1])}}}
+ const red=FLAGS.filter(f=>f[2]==='r'&&document.querySelector(`input[name="f_${f[0]}"][value="1"]:checked`)),amb=FLAGS.filter(f=>f[2]==='a'&&document.querySelector(`input[name="f_${f[0]}"][value="1"]:checked`));
+ let al='';
+ if(red.length)al+=`<div class="alert"><b>Urgent — same-day emergency assessment</b>${esc(red.map(f=>f[1]).join('; '))}. Rule out cauda equina, progressive deficit or aortic cause before anything else.</div>`;
+ if(amb.length)al+=`<div class="alert amb"><b>Red flags present — exclude serious pathology first</b>${esc(amb.map(f=>f[1]).join('; '))}. Consider infection, fracture or malignancy work-up.</div>`;
+ $('#alerts').innerHTML=al;
+ $('#cnt').textContent=answered+' of '+Q.length+' questions answered';
+ const rank=Object.keys(DX).map(k=>({k,p:Math.round(sc[k]/MAX[k]*100)})).filter(r=>r.p>0).sort((a,b)=>b.p-a.p);
+ const top=rank.slice(0,5);
+ if(answered<3||!top.length){$('#dxs').innerHTML='<p class="empty">Answer at least 3 questions to see the ranking.</p>'}
+ else $('#dxs').innerHTML=top.map((r,i)=>{const d=DX[r.k];return `<div class="dx${i===0?' lead':''}"><div class="dxh"><h3>${esc(d.n)}</h3><b>${r.p}%</b></div><div class="bar"><i style="width:${r.p}%"></i></div>${why[r.k].length?`<p class="why">Fits: ${esc(why[r.k].join(' · '))}</p>`:''}${i<2&&STAFF?`<dl><dt>Confirm</dt><dd>${esc(d.exam)}</dd><dt>Imaging</dt><dd>${esc(d.img)}</dd><dt>Options</dt><dd>${esc(d.tx)}</dd></dl>`:''}</div>`}).join('');
+
+ let tl='';
+ if(red.length)tl='ਤੁਸੀਂ ਜੋ ਦੱਸਿਆ ਹੈ ਉਹ ਜ਼ਰੂਰੀ ਲੱਛਣ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਅੱਜ ਹੀ ਹਸਪਤਾਲ ਦੀ ਐਮਰਜੈਂਸੀ ਵਿੱਚ ਆ ਜਾਓ, ਉਡੀਕ ਨਾ ਕਰੋ। ਹਸਪਤਾਲ ਦਾ ਨੰਬਰ 77103 06161 ਹੈ।';
+ else if(answered>=3&&top.length){tl=`ਤੁਹਾਡਾ ਦਰਦ ਦਾ ਸਕੋਰ 10 ਵਿੱਚੋਂ ${nrs} ਹੈ। ਜੋ ਤੁਸੀਂ ਦੱਸਿਆ, ਉਸ ਤੋਂ ਸਭ ਤੋਂ ਵੱਧ ਸੰਭਾਵਨਾ ਹੈ ਕਿ ਇਹ ${PN[top[0].k]} ਹੈ`+(top[1]?`, ਅਤੇ ${PN[top[1].k]} ਵੀ ਹੋ ਸਕਦਾ ਹੈ`:'')+'। '+(amb.length?'ਕੁਝ ਗੱਲਾਂ ਡਾਕਟਰ ਨੂੰ ਜਲਦੀ ਦਿਖਾਉਣ ਵਾਲੀਆਂ ਹਨ, ਇਸ ਲਈ ਇੱਕ-ਦੋ ਦਿਨ ਵਿੱਚ ਆ ਜਾਓ। ':'')+'ਪੱਕਾ ਪਤਾ ਡਾ. ਗੁਰਪ੍ਰੀਤ ਸਿੰਘ ਜੋਸਨ ਦੀ ਜਾਂਚ ਨਾਲ ਹੀ ਲੱਗੇਗਾ, ਅਤੇ ਇਸ ਦਾ ਇਲਾਜ ਹੋ ਸਕਦਾ ਹੈ। ਕੀ ਮੈਂ ਤੁਹਾਡਾ ਸਮਾਂ ਬੁੱਕ ਕਰ ਦਿਆਂ?'}
+ $('#tell').innerHTML=tl?'<b>Tell the patient (read aloud)</b>'+esc(tl):'<b>Tell the patient</b>ਸਵਾਲ ਪੂਰੇ ਕਰੋ, ਫਿਰ ਇੱਥੇ ਮਰੀਜ਼ ਨੂੰ ਦੱਸਣ ਵਾਲੀ ਗੱਲ ਆਵੇਗੀ।';
+ const nm=$('#nm').value.trim(),age=$('#age').value.trim();
+ const L=['Low back pain assessment — Florem Pain Clinic'];
+ if(nm||age)L.push('Patient: '+[nm,age&&age+' yrs'].filter(Boolean).join(', '));
+ L.push('Pain score: '+nrs+'/10');
+ const st=$('#story').value.trim();if(st)L.push('In patient\'s words: '+st);
+ for(const q of Q){const v=picked.filter(p=>p[0]===q).map(p=>p[1][1]);if(v.length)L.push(q.t.replace('?','')+': '+v.join('; '))}
+ const fl=red.concat(amb);L.push('Red flags: '+(fl.length?fl.map(f=>f[1]).join('; '):'none ticked'));
+ if(answered>=3&&top.length)L.push('Probable causes (history match, not a diagnosis): '+top.slice(0,3).map(r=>DX[r.k].n+' '+r.p+'%').join(', '));
+ window.__msg=L.join('\n');
+ $('#wa').href='https://wa.me/917658033352?text='+encodeURIComponent(window.__msg);
+}
+$('#f').addEventListener('input',update);$('#story').addEventListener('input',update);$('#f').addEventListener('change',update);
+$('#nurse').addEventListener('change',e=>document.body.classList.toggle('nm',e.target.checked));
+$('#f').addEventListener('submit',e=>e.preventDefault());
+$('#f').addEventListener('reset',()=>setTimeout(update,0));
+$('#cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.__msg);$('#cp').textContent='Copied ✓'}catch(e){$('#cp').textContent='Copy not allowed here'}setTimeout(()=>$('#cp').textContent='Copy summary for case notes',2000)});
+update();
+}
+</script>
+</body>
+</html>
