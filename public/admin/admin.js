@@ -2091,11 +2091,23 @@ async function uploadSiteFile(file, directUpload, onStep = () => {}) {
   if (directUpload) {
     const { upload } = await import('/admin/vendor/blob-client.js');
     const ext = (file.name.match(/\.(mp4|mov|webm)$/i)?.[1] || 'mp4').toLowerCase();
-    const res = await upload(`site/videos/${slug(file.name)}.${ext}`, file, {
-      access: 'public', handleUploadUrl: '/api/admin/site-media/blob-token', contentType: file.type || 'video/mp4', multipart: file.size > 20 * 1024 * 1024,
-      onUploadProgress: e => onStep(`Uploading video… ${Math.round(e.percentage)}%`),
-    });
-    url = res.url;
+    const pathname = `site/videos/${slug(file.name)}.${ext}`;
+    const contentType = file.type || { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' }[ext];
+    try {
+      const res = await upload(pathname, file, {
+        access: 'public', handleUploadUrl: '/api/admin/site-media/blob-token', contentType, multipart: file.size > 20 * 1024 * 1024,
+        onUploadProgress: e => onStep(`Uploading video… ${Math.round(e.percentage)}%`),
+      });
+      url = res.url;
+    } catch (err) {
+      // The Blob client hides the server's reason; ask the server directly so the editor sees it.
+      if (/client token/i.test(err?.message || '')) {
+        await api('POST', 'admin/site-media/blob-token', { type: 'blob.generate-client-token', payload: { pathname, multipart: false } });
+      }
+      throw err;
+    }
+  } else if (file.size > 4 * 1024 * 1024) {
+    throw new Error('Video upload is not switched on for files over 4 MB yet. Ask your developer to connect the Blob store with a read-write token (BLOB_READ_WRITE_TOKEN) in Vercel.');
   } else {
     onStep('Uploading video…');
     url = (await api('POST', `admin/site-media/upload?name=${encodeURIComponent(slug(file.name))}`, file)).url;

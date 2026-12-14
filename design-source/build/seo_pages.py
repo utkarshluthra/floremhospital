@@ -38,33 +38,33 @@ INSURERS = ['Medi Assist TPA', 'Bajaj Allianz', 'Cholamandalam MS', 'HDFC ERGO',
 
 # --- services: slug, nav name, title, description, h1, lead, sections, treat list, faqs, related, specialty, img, doctors
 SERVICES = [
- dict(slug='nicu', name='NICU (Level II-B)', spec='Neonatal', img='nicu-wide',
-  title='Level II-B NICU in Amritsar | Newborn Intensive Care | Florem Hospital',
-  desc='NNF accredited Level II-B NICU in Amritsar for premature, low birth weight and unwell newborns. Neonatologists on site 24×7, on the same floor as the labour room.',
-  h1='Newborn intensive care (NICU), Level II-B',
-  lead='Florem Hospital on Majitha Road, Amritsar, has a Level II-B newborn intensive care unit accredited by the National Neonatology Forum (NNF). It cares for babies born early, small or unwell, with neonatologists and paediatric cover on site 24 hours a day, on the same floor as the labour room.',
+ dict(slug='nicu', name='NICU (Level III)', spec='Neonatal', img='nicu-wide',
+  title='Level III NICU in Amritsar | Newborn Intensive Care | Florem Hospital',
+  desc='Level III NICU in Amritsar for premature, low birth weight and unwell newborns. Neonatologists on site 24×7, on the same floor as the labour room.',
+  h1='Newborn intensive care (NICU), Level III',
+  lead='Florem Hospital on Majitha Road, Amritsar, has a Level III newborn intensive care unit (NICU). It cares for babies born early, small or unwell, with neonatologists and paediatric cover on site 24 hours a day, on the same floor as the labour room.',
   sections=[('Who the NICU is for', 'Babies who are born before 37 weeks, weigh less than expected, have breathing difficulty, jaundice that needs treatment, low blood sugar, infections, or any condition that needs close watching after birth. Babies born elsewhere can also be admitted.'),
             ('What the unit offers', 'Every cot has continuous monitoring of heart rate, oxygen, breathing and temperature, and is in view of a nurse. The unit offers bedside echocardiography, cranial Doppler, chest ultrasound, therapeutic cooling for birth asphyxia, EEG, phototherapy, and BERA and OAE newborn hearing tests.'),
             ('Why "same floor" matters', 'Because the NICU is next to the labour room, a baby who needs help is with the neonatal team in moments, with no ambulance transfer and no separation from the mother across the city.'),
-            ('Accreditation', 'The unit is accredited by the National Neonatology Forum as a Level II-B special care neonatal unit (valid to August 2027). The hospital is NABH accredited.')],
+            ('Accreditation', 'The NICU is a Level III unit. The hospital is NABH accredited.')],
   treat=['Prematurity and low birth weight', 'Breathing difficulty and ventilation', 'Newborn jaundice (phototherapy)', 'Birth asphyxia (therapeutic cooling)', 'Neonatal infections', 'Newborn hearing screening (OAE, BERA)'],
-  faqs=[('What is a Level II-B NICU?', 'A Level II-B NICU is a special care newborn unit that can look after premature and unwell babies who need continuous monitoring, oxygen and breathing support, beyond the basic care a regular nursery gives. Florem\'s unit is accredited at this level by the National Neonatology Forum.'),
+  faqs=[('What is a Level III NICU?', 'A Level III NICU is a newborn intensive care unit for premature, very small and seriously unwell babies who need continuous monitoring, oxygen and breathing support, well beyond the basic care a regular nursery gives.'),
         ('Can babies born at another hospital be admitted?', 'Yes. Call the emergency number, 77103 06161, and the team will guide you on bringing the baby in safely.'),
         ('Can parents stay with their baby?', 'Parents can visit and are encouraged to touch, feed and hold their baby when it is safe. The nurses will explain the visiting routine for your baby.'),
         ('Is NICU treatment cashless?', 'Florem is empanelled with more than 40 insurers, TPAs and schemes including CGHS, ECHS and ESIC. The insurance desk handles cashless approval where your policy allows it.')],
   related=['maternity', 'paediatrics', 'icu-critical-care'], docs=['Dr. Sourabh Sharma', 'Dr. Nahim', 'Dr. Ritu Josan']),
  dict(slug='maternity', name='Pregnancy and delivery', spec='Obstetric', img='deluxe-suite',
   title='Maternity Hospital in Amritsar | Normal and Painless Delivery',
-  desc='Pregnancy care and delivery in Amritsar: antenatal visits, high-risk pregnancy, normal, painless and caesarean delivery, with a Level II-B NICU on the same floor.',
+  desc='Pregnancy care and delivery in Amritsar: antenatal visits, high-risk pregnancy, normal, painless and caesarean delivery, with a Level III NICU on the same floor.',
   h1='Pregnancy care and delivery',
-  lead='Florem Hospital looks after mothers from the first scan to the weeks after birth. Normal, painless (epidural) and caesarean deliveries are done with anaesthesia specialists in the hospital and a Level II-B NICU on the same floor as the labour room.',
+  lead='Florem Hospital looks after mothers from the first scan to the weeks after birth. Normal, painless (epidural) and caesarean deliveries are done with anaesthesia specialists in the hospital and a Level III NICU on the same floor as the labour room.',
   sections=[('Antenatal care', 'Regular visits with an obstetrician, scans in the same building, blood tests at the on-site lab and a plan for your visits through all three trimesters. High-risk pregnancies, such as those with high blood pressure, diabetes, twins or a previous caesarean, are followed more closely.'),
             ('Delivery', 'The labour room is open 24 hours. Painless delivery with an epidural is available, and caesarean sections are done in the hospital\'s own operating theatre with anaesthesia specialists. If your baby needs help after birth, the neonatal team is next door.'),
             ('After the birth', 'Postnatal checks, breastfeeding support and newborn care advice before you go home, and follow-up visits for mother and baby.'),
             ('Rooms', 'Private rooms and family suites are available for recovery after delivery.')],
   treat=['Antenatal visits and scans', 'High-risk pregnancy care', 'Normal delivery', 'Painless delivery (epidural)', 'Caesarean section', 'Postnatal and breastfeeding support'],
   faqs=[('Does Florem offer painless delivery?', 'Yes. Painless delivery with an epidural is available, given by the hospital\'s anaesthesia specialists. Your doctor will discuss whether it suits you.'),
-        ('What happens if my baby needs intensive care?', 'The Level II-B NICU is on the same floor as the labour room, so the neonatal team can take over in moments, without transferring your baby to another hospital.'),
+        ('What happens if my baby needs intensive care?', 'The Level III NICU is on the same floor as the labour room, so the neonatal team can take over in moments, without transferring your baby to another hospital.'),
         ('When should I go to the hospital in pregnancy?', 'Come in or call 77103 06161 straight away for bleeding, leaking fluid, severe headache or blurred vision, reduced baby movements, fits, or regular painful contractions. The labour room is open 24 hours.'),
         ('Is delivery covered by insurance?', 'Many policies and schemes, including CGHS, ECHS and ESIC, cover delivery. The insurance desk checks your policy and arranges cashless approval where possible.')],
   related=['nicu', 'gynaecology', 'paediatrics'], docs=['Dr. Swarnima Singh', 'Dr. Roopsi Saluja']),
@@ -321,11 +321,11 @@ for s in SERVICES:
 
 # --- services hub
 cards = ''.join(f'<a class="card" href="/services/{s["slug"]}/"><b>{e(s["name"])}</b><p>{e(s["desc"])}</p></a>' for s in SERVICES)
-body = f'''<h1>Services at Florem Hospital, Amritsar</h1><p class="lead">A multi-speciality hospital on Majitha Road for mothers, newborns, children and adults: an NNF accredited Level II-B NICU, 24×7 emergency and ICU, maternity, gynaecology, paediatrics, surgery, urology, pain medicine and general medicine. NABH accredited, cashless with 40+ insurers and schemes.</p>
+body = f'''<h1>Services at Florem Hospital, Amritsar</h1><p class="lead">A multi-speciality hospital on Majitha Road for mothers, newborns, children and adults: a Level III NICU, 24×7 emergency and ICU, maternity, gynaecology, paediatrics, surgery, urology, pain medicine and general medicine. NABH accredited, cashless with 40+ insurers and schemes.</p>
 <section><div class="grid">{cards}</div></section>
 <section><h2>Also at Florem</h2><ul class="tags"><li>Neurology</li><li>Neurosurgery</li><li>Gastroenterology</li><li>Nephrology</li><li>Burn unit</li><li>Laboratory</li><li>Ultrasound and radiology</li><li>Pharmacy</li></ul></section>'''
 graph = [hospital_ref(), {'@type': 'CollectionPage', 'url': SITE + '/services/', 'name': 'Services at Florem Hospital', 'hasPart': [{'@type': 'MedicalWebPage', 'url': f'{SITE}/services/{s["slug"]}/', 'name': s['name']} for s in SERVICES]}]
-write('/services/', page('/services/', 'Hospital Services in Amritsar | NICU, Maternity, ICU | Florem', 'All services at Florem Hospital, Majitha Road, Amritsar: Level II-B NICU, maternity, gynaecology, paediatrics, 24×7 emergency and ICU, surgery, urology and pain medicine.', body, [('Home', '/'), ('Services', '/services/')], graph))
+write('/services/', page('/services/', 'Hospital Services in Amritsar | NICU, Maternity, ICU | Florem', 'All services at Florem Hospital, Majitha Road, Amritsar: Level III NICU, maternity, gynaecology, paediatrics, 24×7 emergency and ICU, surgery, urology and pain medicine.', body, [('Home', '/'), ('Services', '/services/')], graph))
 pages.insert(0, '/services/')
 
 # --- doctors
@@ -378,13 +378,13 @@ pages.append('/faq/')
 # --- llms.txt for AI answer engines
 llms = f"""# Florem Hospital, Amritsar
 
-> Multi-speciality hospital on Majitha Road, Amritsar, Punjab, India. Known for mother and child care with an NNF accredited Level II-B NICU, plus 24×7 emergency and ICU. NABH accredited (SHCO). Cashless with 40+ insurers and schemes including CGHS, ECHS, ESIC and CAPF.
+> Multi-speciality hospital on Majitha Road, Amritsar, Punjab, India. Known for mother and child care with a Level III NICU, plus 24×7 emergency and ICU. NABH accredited (SHCO). Cashless with 40+ insurers and schemes including CGHS, ECHS, ESIC and CAPF.
 
 Key facts:
 - Address: {ADDR_TXT}
 - Phone (emergency, appointments and all enquiries, 24×7): +91 {PHONE}; pain enquiries on WhatsApp: +91 76580 33352; email floremhospital@gmail.com
 - Hours: emergency, labour room, NICU and ICU open 24 hours every day; outpatient clinics, lab and radiology Monday to Friday, 9 am to 5 pm
-- Accreditation: NABH (Small Health Care Organisations), certificate SHCO-2021-0395, valid to 10 March 2028; NNF Level II-B special care neonatal unit, valid to 2 August 2027
+- Accreditation: NABH (Small Health Care Organisations), certificate SHCO-2021-0395, valid to 10 March 2028; NICU: Level III
 - Founders: Dr. Gurpreet Singh Josan (critical care) and Dr. Ritu Josan (paediatrics)
 - Doctors: {"; ".join(f"{d[0]}, {d[1]} ({d[2]})" for d in DOCTORS)}
 

@@ -142,8 +142,8 @@ t=re.sub(r'(["(\'])assets/', r'\1/assets/', t)
 if LANG=='en':
     # hero monitor photos are created by app.js from LIVES
     app=open(d+'app.js').read()
-    lives=re.findall(r"\{who: T\(['\"]([^'\"]+)['\"]\).*?img: '([a-z0-9-]+)'", app[app.find('const LIVES'):app.find('];', app.find('const LIVES'))])
-    hero=[{'key': f'hero-life-{i}', 'section': 'Prologue', 'area': 'hero', 'kind': 'image', 'label': f'Heartbeat monitor: {w}', 'caption': '', 'src': f'/assets/media/img/{im}-sm.webp', 'poster': '', 'alt': '', 'gallery': False} for i,(w,im) in enumerate(lives)]
+    lives=re.findall(r"\{who: T\(['\"]([^'\"]+)['\"]\).*?vid: '([a-z0-9-]+)'", app[app.find('const LIVES'):app.find('];', app.find('const LIVES'))])
+    hero=[{'key': f'hero-life-{i}', 'section': 'Prologue', 'area': 'hero', 'kind': 'video', 'label': f'Heartbeat monitor: {w}', 'caption': '', 'src': f'/assets/media/vid/life-{v}.mp4', 'poster': f'/assets/media/vid/life-{v}-poster.jpg', 'alt': '', 'gallery': False} for i,(w,v) in enumerate(lives)]
     for g in GALLERIES:
         g['items']=[{'kind': x['kind'], 'url': x['src'], 'poster': x['poster'], 'caption': x['caption'], 'alt': x['alt']} for x in SLOTS if x['gallery']]
     man={'slots': hero + [x for x in SLOTS if not x['gallery'] and x['src']], 'galleries': GALLERIES}

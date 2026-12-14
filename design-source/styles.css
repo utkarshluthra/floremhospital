@@ -1214,8 +1214,9 @@ a.badge:hover strong{color:var(--rose-deep)}
 .hmlive{display:inline-flex;align-items:center;gap:8px}
 .hmlive i{width:8px;height:8px;border-radius:50%;background:#FF3B6B;box-shadow:0 0 10px #FF3B6B;animation:blink 1.4s steps(1) infinite}
 .hmscreen{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/3.1;background:#07041A}
-.hmphotos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity 1.2s,transform 7s linear;filter:saturate(1.05)}
-.hmphotos img.on{opacity:.5;transform:scale(1)}
+.hmphotos>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity 1.2s,transform 7s linear;filter:saturate(1.05)}
+.hmphotos>.on{opacity:.5;transform:scale(1)}
+.hmphotos>video.on{opacity:.62}
 .hmscreen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,4,26,.35) 0%,rgba(7,4,26,.15) 35%,rgba(7,4,26,.85) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 22px);pointer-events:none}
 #hmTrace{position:absolute;left:0;right:0;top:12%;height:56%;width:100%;z-index:2}
 .hmread{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;padding:18px 20px}
@@ -1243,7 +1244,7 @@ a.badge:hover strong{color:var(--rose-deep)}
 @keyframes hprog{to{transform:scaleX(1)}}
 @media (max-width:1020px){.hmon{max-width:560px;margin:0 auto;width:100%}.hlives{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:560px){.hlives{grid-template-columns:repeat(2,1fr)}.hlives button:last-child{grid-column:span 2}.hmfoot{flex-direction:column;align-items:flex-start;gap:8px}.hmread{padding:14px}}
-@media (prefers-reduced-motion:reduce){.hmphotos img{transition:opacity .3s}}
+@media (prefers-reduced-motion:reduce){.hmphotos>*{transition:opacity .3s}}
 .hero .wrap:not(.herocopy){display:block}
 .hero .wrap > div.hlives:first-child{display:grid}
 @media (max-width:1500px){.nav .wrap{gap:14px}.idxbtn .lbl{display:none}.accmark{width:44px;height:44px}.accmark img{width:39px;height:39px}}
