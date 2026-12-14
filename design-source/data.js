@@ -6,7 +6,7 @@ const SPECS = {
   mc: [
     {n:"Maternity", d:"Normal, painless and caesarean delivery, with anaesthesia and newborn intensive care a few steps away.", img:"a94660_4dbcfef9cccc4c89856703ca670064f4~mv2.jpg", t:["Antenatal visits","High-risk pregnancy","Painless delivery","Caesarean section","Postnatal care","Breastfeeding support"]},
     {n:"Gynaecology", d:"Periods, PCOS, fibroids, infections and menopause, handled with privacy and without rush.", img:"a94660_7692eadc3085476e8815876873e3353f~mv2.jpg", t:["Laparoscopic surgery","PCOS and hormone care","Infertility consultation","IVF OPD","Menstrual disorders","Counselling"]},
-    {n:"Newborn intensive care", d:"Level II-B NICU for premature, low birth weight and unwell newborns, with round-the-clock neonatal cover.", img:"a94660_0facdc8740d548d6b02b774d3de3ed2d~mv2.jpg", t:["Bedside echocardiography","Cranial Doppler","Chest ultrasound","Therapeutic cooling","EEG","BERA and OAE hearing tests"]},
+    {n:"Newborn intensive care", d:"Level III NICU for premature, low birth weight and unwell newborns, with round-the-clock neonatal cover.", img:"a94660_0facdc8740d548d6b02b774d3de3ed2d~mv2.jpg", t:["Bedside echocardiography","Cranial Doppler","Chest ultrasound","Therapeutic cooling","EEG","BERA and OAE hearing tests"]},
     {n:"Paediatrics", d:"Fevers, coughs, tummy troubles, growth checks and vaccinations, from the first week to the teenage years.", img:"a94660_a51bb0c78f144be38c35748dc8877068~mv2.jpg", t:["Vaccinations","Growth and development","Paediatric ICU","Asthma and allergies","Childhood infections"]}
   ],
   cp: [
@@ -167,7 +167,7 @@ const POSTS = [
 <h2>When to come in the same day</h2><ul><li>Yellow skin in the first 24 hours of life</li><li>Yellow spreading to the tummy, arms or legs</li><li>A baby who is very sleepy or won't feed</li><li>Pale, chalky stools or dark urine</li><li>Jaundice lasting beyond two weeks</li></ul>
 <div class="callout">Don't put your baby in direct sunlight to treat jaundice. It's not reliable and risks sunburn and overheating. A simple blood or skin test tells us exactly what's needed.</div>
 <h2>How we check and treat it</h2><p>We measure bilirubin with a quick skin reading or a small heel-prick blood test, then compare it to safe levels for your baby's age in hours. Most babies need nothing more than good feeding. Some need phototherapy, a special blue light that helps break down bilirubin. It's painless, and your baby can stay close to you.</p>
-<p>For premature or unwell babies, our Level II-B NICU monitors bilirubin closely alongside breathing, oxygen and temperature.</p>`},
+<p>For premature or unwell babies, our Level III NICU monitors bilirubin closely alongside breathing, oxygen and temperature.</p>`},
 
 {slug:"fever-in-children", isNew:true, cat:"Pediatrics", date:"2026-11-12", read:5, img:"a94660_dd42cf0cc19b4bd4a90337b2a0d64006~mv2.jpg",
  title:"Fever in children: what to do at home, and when to come in",

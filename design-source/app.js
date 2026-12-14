@@ -100,14 +100,21 @@ const heroEl = $('.hero');
 const hg = (x, m, s) => Math.exp(-((x - m) ** 2) / (2 * s * s));
 const hecg = x => .12 * hg(x, -.2, .035) - .22 * hg(x, -.045, .012) + 1 * hg(x, 0, .014) - .35 * hg(x, .04, .014) + .28 * hg(x, .17, .045);
 const LIVES = [
-  {who: T('A newborn'), where: T('Level II-B NICU'), bpm: 142, lo: 120, hi: 160, rgb: '255,122,192', img: 'nicu-nurse', link: '#/ch-first', tab: T('Newborn'), note: T('Healthy newborns beat 120 to 160 times a minute. Our NICU nurses watch the trend, not just the moment.')},
-  {who: T('A mother in labour'), where: T('Labour room'), bpm: 88, lo: 60, hi: 100, rgb: '238,13,135', img: 'deluxe-suite', link: '#/ch-day', tab: T('Mother'), note: T("In labour we watch two heartbeats at once, the mother's and her baby's, with the NICU on the same floor.")},
-  {who: T('A child with a fever'), where: T('Paediatrics'), bpm: 112, lo: 80, hi: 120, rgb: '70,215,180', img: 'paediatric-care', link: '#/ch-anyhour', tab: T('Child'), note: T('A fever makes a small heart race. Our paediatricians know when that is normal and when it is not.')},
-  {who: T('An adult in intensive care'), where: T('Critical care unit'), bpm: 96, lo: 60, hi: 100, rgb: '120,165,255', img: 'icu-bay', link: '#/ch-critical', tab: T('ICU'), note: T('Every ICU bed is monitored day and night. If a rhythm drifts, a nurse is at the bedside in moments.')},
-  {who: T('A grandfather after surgery'), where: T('Recovery'), bpm: 68, lo: 60, hi: 100, rgb: '196,184,255', img: 'recovery-room', link: '#/ch-surgery', tab: T('Recovery'), note: T('After an operation a steady heartbeat is the first sign of a good recovery, and we check it every hour.')},
+  {who: T('A newborn'), where: T('Level III NICU'), bpm: 142, lo: 120, hi: 160, rgb: '255,122,192', img: 'nicu-nurse', vid: 'newborn', link: '#/ch-first', tab: T('Newborn'), note: T('Healthy newborns beat 120 to 160 times a minute. Our NICU nurses watch the trend, not just the moment.')},
+  {who: T('A mother in labour'), where: T('Labour room'), bpm: 88, lo: 60, hi: 100, rgb: '238,13,135', img: 'deluxe-suite', vid: 'mother', link: '#/ch-day', tab: T('Mother'), note: T("In labour we watch two heartbeats at once, the mother's and her baby's, with the NICU on the same floor.")},
+  {who: T('A child with a fever'), where: T('Paediatrics'), bpm: 112, lo: 80, hi: 120, rgb: '70,215,180', img: 'paediatric-care', vid: 'child', link: '#/ch-anyhour', tab: T('Child'), note: T('A fever makes a small heart race. Our paediatricians know when that is normal and when it is not.')},
+  {who: T('An adult in intensive care'), where: T('Critical care unit'), bpm: 96, lo: 60, hi: 100, rgb: '120,165,255', img: 'icu-bay', vid: 'icu', link: '#/ch-critical', tab: T('ICU'), note: T('Every ICU bed is monitored day and night. If a rhythm drifts, a nurse is at the bedside in moments.')},
+  {who: T('A grandfather after surgery'), where: T('Recovery'), bpm: 68, lo: 60, hi: 100, rgb: '196,184,255', img: 'recovery-room', vid: 'recovery', link: '#/ch-surgery', tab: T('Recovery'), note: T('After an operation a steady heartbeat is the first sign of a good recovery, and we check it every hour.')},
 ];
 const hmTrace = $('#hmTrace'), hmCtx = hmTrace.getContext('2d'), hbBg = $('#hbBg'), bgCtx = hbBg.getContext('2d');
-$('#hmPhotos').innerHTML = LIVES.map((l, i) => `<img data-slot="hero-life-${i}" src="/assets/media/img/${l.img}-sm.webp" alt="" class="${i ? '' : 'on'}" loading="${i ? 'lazy' : 'eager'}">`).join('');
+// Each person on the monitor has a short clip; they play one after another as the monitor moves on.
+$('#hmPhotos').innerHTML = LIVES.map((l, i) => `<video data-slot="hero-life-${i}" class="hmclip${i ? '' : ' on'}" muted playsinline preload="${i ? 'none' : 'auto'}" poster="/assets/media/vid/life-${l.vid}-poster.jpg" aria-hidden="true"><source src="/assets/media/vid/life-${l.vid}.mp4" type="video/mp4"></video>`).join('');
+const hb_play = i => $$('#hmPhotos > *').forEach((el, k) => {
+  if (el.tagName !== 'VIDEO') return;
+  el.loop = !hb_auto;
+  if (k === i && !RM && hb_onHero && page === 'home') { if (el.preload === 'none') el.preload = 'auto'; try { el.currentTime = 0; } catch {} el.play().catch(() => {}); }
+  else el.pause();
+});
 $('#hbList').innerHTML = LIVES.map(l => `<li>${l.who}, ${l.where}: ${l.bpm} ${T('bpm')}</li>`).join('');
 $('#hLives').innerHTML = LIVES.map((l, i) => `<button role="tab" aria-selected="${!i}" data-i="${i}" style="--c:rgb(${l.rgb})"><svg viewBox="0 0 60 18" aria-hidden="true"><path d="M0 11h18l3-7 4 12 3-14 4 15 2-6h26"/></svg><span><b>${l.tab}</b><small>${l.bpm} ${T('bpm')}</small></span><i class="prog"></i></button>`).join('');
 let hb_bgSkip = false, hb_cur = 0, hb_beatAt = 0, hb_lastT = 0, hb_sweep = 0, hb_auto = true, hb_switchAt = 0, hb_W2 = 0, hb_H2 = 0, hb_BW = 0, hb_BH = 0, hb_onHero = true;
@@ -123,13 +130,14 @@ function hb_setLife(i, byUser) {
   $('#hmWho').textContent = l.who; $('#hmWhere').textContent = l.where; $('#hmBpm').textContent = l.bpm;
   $('#hmNote').textContent = l.note; $('#hmLink').href = l.link;
   $('#hmon').style.setProperty('--c', `rgb(${l.rgb})`); heroEl.style.setProperty('--c', `rgb(${l.rgb})`);
-  $$('#hmPhotos img').forEach((im, k) => im.classList.toggle('on', k === i));
+  $$('#hmPhotos > *').forEach((im, k) => im.classList.toggle('on', k === i));
+  hb_play(i);
   $$('#hLives button').forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.classList.remove('run'); if (k === i && hb_auto) { void b.offsetWidth; b.classList.add('run'); } });
   hb_switchAt = performance.now() + hb_DWELL;
   if (byUser) { hb_auto = false; $('#hLives').classList.add('manual'); }
 }
 $$('#hLives button').forEach(b => b.onclick = () => hb_setLife(+b.dataset.i, true));
-new IntersectionObserver(([e]) => hb_onHero = e.isIntersecting).observe(heroEl);
+new IntersectionObserver(([e]) => { hb_onHero = e.isIntersecting; hb_play(hb_onHero ? hb_cur : -1); }).observe(heroEl);
 function hb_frame(t) {
   requestAnimationFrame(hb_frame);
   if (!hb_onHero || page !== 'home') { hb_lastT = t; return; }
@@ -177,6 +185,7 @@ const mediaVideo = (o, slot) => {
   if (o.alt || o.caption) v.setAttribute('aria-label', o.alt || o.caption);
   const src = document.createElement('source'); src.src = o.url; src.type = /\.webm(\?|$)/i.test(o.url) ? 'video/webm' : 'video/mp4';
   v.appendChild(src);
+  if (slot && slot.startsWith('hero-life-')) { v.className = ''; v.loop = false; v.preload = 'none'; return v; }
   reelIO ? reelIO.observe(v) : v.play().catch(() => {});
   return v;
 };
