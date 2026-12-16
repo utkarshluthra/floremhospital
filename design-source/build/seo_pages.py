@@ -233,6 +233,13 @@ def page(path, title, desc, body, crumbs, graph, img='/og-florem.jpg'):
     return f'''<!DOCTYPE html>
 <html lang="en-IN">
 <head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){{w[l]=w[l]||[];w[l].push({{'gtm.start':
+new Date().getTime(),event:'gtm.js'}});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+}})(window,document,'script','dataLayer','GTM-N644Q7TR');</script>
+<!-- End Google Tag Manager -->
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
@@ -249,6 +256,10 @@ def page(path, title, desc, body, crumbs, graph, img='/og-florem.jpg'):
 <script src="/site-media.js" defer></script>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N644Q7TR"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <header class="top"><div class="wrap"><a class="logo" href="/" aria-label="Florem Hospital home"><img src="/assets/img/florem-logo.webp" alt="Florem Hospital" width="116" height="38"></a>
 <nav aria-label="Main">{nav}</nav><a class="btn" href="tel:+917710306161">Emergency {PHONE}</a></div></header>
 <div class="wrap"><nav class="crumbs" aria-label="Breadcrumb">{cr}</nav></div>
