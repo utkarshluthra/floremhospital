@@ -14,20 +14,20 @@ Vercel deploys from GitHub: production from `main`, and a preview for any other 
 npm ci
 # Local site on a throwaway in-memory Postgres (PGlite), no accounts needed
 DEV_DB_MEMORY=1 PORT=3100 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=changeme1234 npm run dev
-# In another shell: 81 end-to-end API checks against that server
+# In another shell: all checks
 BASE=http://localhost:3100 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=changeme1234 npm test
 ```
 
 - Without `DEV_DB_MEMORY`, data persists in `.devdata/pg`; uploads always go to `.devdata/uploads`. Delete `.devdata/` to start fresh.
 - If `DATABASE_URL`/`POSTGRES_URL` or a `BLOB_*` variable is set, the dev server uses the **real** service. Leave them unset for local work.
-- `npm test` is one sequential script (`scripts/smoke-test.mjs`): no single-test option, and it writes data, so run it against a fresh server.
+- `npm test` runs two scripts, with no single-test option. `scripts/smoke-test.mjs` needs that server, writes data and wants a fresh one. `scripts/staff-test.mjs` (hospital roles) starts its own server and runs alone: `node scripts/staff-test.mjs`.
 - There is no lint, typecheck or build step and no CI workflow.
 
 ## Architecture
 
 **Request path.** `vercel.json` rewrites `/api/*`, `/careers`, `/blog/:slug` and `/sitemap.xml` to the single function `api/router.js` with the original path in `?__path=`. It loads `lib/routes.js`, whose `ROUTES` table (`[method, regex, handler, opts]`, plus `CAREER_ROUTES` and `MEDIA_ROUTES`) picks the handler. Handlers take `(request, url, params)`, return a web `Response` through `json()`, and throw `HttpError` for expected failures. Everything else in `public/` is static. `scripts/dev-server.mjs` reads the same `vercel.json`, so routing and headers match production.
 
-**Access control is per handler.** There is no middleware: every admin handler calls `requireUser(req, { admin | world | perm })` from `lib/auth.js`. That call also requires the `X-Florem: 1` header on writes (CSRF) and enforces the forced password change. Roles are only `admin` and `editor`; editors get workspaces (`worlds`: `mc` = Ob/Gyn, `care` = Blue) and `perms` (`PERMS` in `lib/auth.js`). `admin` passes every check. Changing someone's access bumps `token_version`, which signs them out.
+**Access control is per handler.** There is no middleware: every admin handler calls `requireUser(req, { admin | world | perm | screen })` from `lib/auth.js`. That call also requires the `X-Florem: 1` header on writes (CSRF) and enforces the forced password change. `users.role` is `admin` or `editor`. An `editor` row with a `staff_role` (nurse, front_desk, on_call, doctor, clinical_lead) is hospital staff: no articles, only the patient screens listed for that role in `STAFF_SCREENS`. Website editors get workspaces (`worlds`: `mc` = Ob/Gyn, `care` = Blue) and `perms` (`PERMS` in `lib/auth.js`). `admin` passes every check. Opening or acting on a patient case, and role changes, go to `access_log` through `logAccess()`: ids only, never patient details. Changing someone's access bumps `token_version`, which signs them out.
 
 **Database.** `lib/db.js` exposes `q()` and `one()`, one statement per call over Neon's HTTP driver, with no transactions. Prevent races with constraints or a single conditional statement. The dev server swaps in PGlite through `globalThis.__FLOREM_DEV_DB__`.
 

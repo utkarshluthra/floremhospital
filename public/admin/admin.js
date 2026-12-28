@@ -300,23 +300,29 @@ async function signOut() {
 }
 
 /* ================= shell and routing ================= */
-const allowed = w => state.user.worlds.includes(w);
+// Hospital staff have no article workspace; their screens use the Ob/Gyn colours.
+const writes = () => state.user.worlds.length > 0;
+const allowed = w => (writes() ? state.user.worlds.includes(w) : w === 'mc');
+const canOpen = s => (state.user.screens || []).includes(s);
+const STAFF_ROLE = { nurse: 'Nurse', front_desk: 'Front desk', on_call: 'On-call', doctor: 'Doctor', clinical_lead: 'Clinical lead' };
+const roleName = u => (u.role === 'admin' ? 'Admin' : STAFF_ROLE[u.staffRole] || 'Editor');
+const homeView = () => (writes() ? 'articles' : canOpen('emergencies') ? 'emergencies' : ['queries', 'doctors', 'insights', 'media', 'hiring'].find(can) || 'none');
 const can = p => state.user.role === 'admin' || (state.user.perms || []).includes(p);
 let viewTimer = null;
 
 function start() {
   const fromHash = location.hash.split('/')[1];
   const saved = store.get('fl_world');
-  state.world = [fromHash, saved, ...state.user.worlds].find(w => w && W[w] && allowed(w));
+  state.world = [fromHash, saved, ...state.user.worlds, 'mc'].find(w => w && W[w] && allowed(w));
   document.body.dataset.world = state.world;
   renderShell();
-  if (!location.hash || location.hash === '#' || location.hash === '#/') history.replaceState(null, '', `#/${state.world}/articles`);
+  if (!location.hash || location.hash === '#' || location.hash === '#/') history.replaceState(null, '', `#/${state.world}/${homeView()}`);
   refreshStats().finally(route);
 }
 
 function renderShell() {
   const u = state.user;
-  const tile = w => allowed(w) ? `<button class="wtile" data-world="${w}" aria-current="${state.world === w}">
+  const tile = w => u.worlds.includes(w) ? `<button class="wtile" data-world="${w}" aria-current="${state.world === w}">
       <i class="dot ${w}"></i><b>${W[w].name}</b><small>${w === 'mc' ? 'Mother and child' : 'Advanced care'}</small><em data-count="${w}">–</em></button>` : '';
   $('#app').innerHTML = `
   <div class="mbar"><button class="icon-btn" id="openRail" aria-label="Open menu">${I.menu}</button><img src="/assets/img/florem-logo.png" alt="Florem">
@@ -325,24 +331,24 @@ function renderShell() {
   <div class="shell">
     <aside class="rail" id="rail" aria-label="Editor navigation">
       <div class="logo"><img src="/assets/img/florem-logo.png" alt="Florem Hospital"><small>Website<br>editor</small></div>
-      <div class="wswitch"><p>Workspace</p>${tile('mc')}${tile('care')}</div>
+      ${writes() ? `<div class="wswitch"><p>Workspace</p>${tile('mc')}${tile('care')}</div>` : ''}
       <nav class="rnav">
-        <a href="#" data-view="articles">${I.doc}Articles</a>
+        ${writes() ? `<a href="#" data-view="articles">${I.doc}Articles</a>
         <a href="#" data-view="new">${I.plus}New article</a>
         <a href="#" data-view="labels">${I.tag}Labels</a>
         <a href="#" data-view="images">${I.image}Images</a>
-        <a href="#" data-view="trash">${I.trash}Trash<em data-trash></em></a>
+        <a href="#" data-view="trash">${I.trash}Trash<em data-trash></em></a>` : ''}
         ${can('queries') || can('doctors') || can('insights') || can('hiring') || can('media') ? '<hr>' : ''}
         ${can('queries') ? `<a href="#" data-view="queries">${I.inbox}Call-back requests<em data-qnew></em></a>` : ''}
         ${can('doctors') ? `<a href="#" data-view="doctors">${I.doctor}Doctors</a>` : ''}
         ${can('insights') ? `<a href="#" data-view="insights">${I.chart}Insights</a>` : ''}
         ${can('media') ? `<a href="#" data-view="media">${I.image}Photos &amp; videos</a>` : ''}
         ${can('hiring') ? `<a href="#" data-view="hiring">${I.users}Job applications<em data-newapps></em></a><a href="#" data-view="jobs">${I.brief}Open roles</a>` : ''}
-        ${u.role === 'admin' ? `<hr><a href="#" data-view="team">${I.users}Team</a>` : ''}
+        ${u.role === 'admin' ? `<hr><a href="#" data-view="team">${I.users}Team</a><a href="#" data-view="access">${I.eye}Access log</a>` : ''}
         <hr><a href="/#/blog" target="_blank" rel="noopener">${I.globe}View Health Guides</a>
       </nav>
       <div class="rfoot">
-        <button class="who" id="whoBtn"><span class="avatar">${esc(initials(u.name))}</span><span><b>${esc(u.name)}</b><small>${u.role === 'admin' ? 'Admin' : 'Editor'}, account settings</small></span></button>
+        <button class="who" id="whoBtn"><span class="avatar">${esc(initials(u.name))}</span><span><b>${esc(u.name)}</b><small>${roleName(u)}, account settings</small></span></button>
         <button class="who" id="outBtn" style="color:var(--rail-muted)">${I.logout}<span style="font-size:13.5px">Sign out</span></button>
       </div>
     </aside>
@@ -361,7 +367,7 @@ const closeRail = () => { $('#rail')?.classList.remove('open'); $('#scrim')?.cla
 
 function switchWorld(w) {
   if (!allowed(w) || w === state.world) return;
-  const view = location.hash.split('?')[0].split('/')[2] || 'articles';
+  const view = location.hash.split('?')[0].split('/')[2] || homeView();
   go(`#/${w}/${['edit', 'new'].includes(view) ? 'articles' : view}`);
   closeRail();
 }
@@ -396,9 +402,10 @@ addEventListener('hashchange', async () => {
 addEventListener('beforeunload', e => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 async function route() {
-  const [, w, view = 'articles', id] = location.hash.split('?')[0].split('/');
+  const [, w, view = homeView(), id] = location.hash.split('?')[0].split('/');
   const vk = view;
-  if (!W[w] || !allowed(w)) return go(`#/${state.world}/articles`, true);
+  if (!W[w] || !allowed(w)) return go(`#/${state.world}/${homeView()}`, true);
+  if (!writes() && ['articles', 'new', 'edit', 'labels', 'images', 'trash'].includes(view)) return go(`#/${w}/${homeView()}`, true);
   setWorld(w);
   state.lastHash = location.hash;
   $$('.rnav a[data-view]').forEach(a => a.setAttribute('aria-current', a.dataset.view === (view === 'edit' ? 'articles' : view) ? 'page' : 'false'));
@@ -415,6 +422,8 @@ async function route() {
     else if (view === 'images') await viewImages(main);
     else if (view === 'trash') await viewTrash(main);
     else if (view === 'team' && state.user.role === 'admin') await viewTeam(main);
+    else if (view === 'access' && state.user.role === 'admin') await viewAccessLog(main);
+    else if (view === 'none') main.innerHTML = '<div class="empty-state"><h3>No screens yet</h3><p>Your account works, but the screens for your role are not ready. Ask an admin if you need something now.</p></div>';
     else if (view === 'queries' && can('queries')) await viewQueries(main);
     else if (view === 'doctors' && can('doctors')) await viewDoctors(main);
     else if (view === 'insights' && can('insights')) await viewInsights(main);
@@ -422,7 +431,7 @@ async function route() {
     else if (view === 'hiring' && id && can('hiring')) await viewApplication(main, Number(id));
     else if (view === 'hiring' && can('hiring')) await viewHiring(main);
     else if (view === 'jobs' && can('hiring')) await viewJobs(main);
-    else go(`#/${w}/articles`, true);
+    else go(`#/${w}/${view === homeView() ? 'none' : homeView()}`, true);
   } catch (e) {
     if (e.status !== 401) { main.innerHTML = `<div class="notice bad">${esc(e.message)}</div><button class="btn btn-line" id="reload">Reload</button>`; $('#reload').onclick = () => location.reload(); }
   }
@@ -1495,13 +1504,14 @@ async function viewTrash(main) {
 async function viewTeam(main) {
   const { users } = await api('GET', 'admin/users');
   const access = u => u.worlds.map(w => `<span class="chip"><i class="dot ${w}"></i>${W[w].name}</span>`).join('') +
-    (u.role !== 'admin' ? (u.perms || []).map(p => `<span class="chip">${({ queries: 'Requests', doctors: 'Doctors', insights: 'Insights', hiring: 'Hiring', media: 'Photos & videos' })[p]}</span>`).join('') : '');
-  main.innerHTML = `<div class="topline"><div><h1>Team</h1><p>Who can sign in to the editor. Editors only see the workspaces you give them. Admins see everything and manage the team.</p></div>
+    (u.role !== 'admin' ? (u.perms || []).map(p => `<span class="chip">${({ queries: 'Requests', doctors: 'Doctors', insights: 'Insights', hiring: 'Hiring', media: 'Photos & videos' })[p]}</span>`).join('') : '') +
+    (u.clinician ? '<span class="chip">Clinician</span>' : '');
+  main.innerHTML = `<div class="topline"><div><h1>Team</h1><p>Who can sign in to the editor. Editors only see the workspaces you give them. Hospital staff see patient screens for their role, not articles. Admins see everything, patient chats and cases included.</p></div>
     <button class="btn btn-primary" id="addU">${I.plus}Add a person</button></div>
     <div class="list"><div class="trow head"><span>Person</span><span class="role">Role</span><span class="acc">Access</span><span class="seen">Last sign-in</span><span></span></div>
     ${users.map(u => `<div class="trow ${u.active ? '' : 'off'}" data-id="${u.id}">
       <span class="person"><span class="avatar">${esc(initials(u.name))}</span><span><b>${esc(u.name)}${u.id === state.user.id ? ' (you)' : ''}</b><small>${esc(u.email)}${u.active ? '' : ', switched off'}</small></span></span>
-      <span class="role">${u.role === 'admin' ? 'Admin' : 'Editor'}</span><span class="acc chips">${access(u)}</span>
+      <span class="role">${roleName(u)}</span><span class="acc chips">${access(u)}</span>
       <span class="when seen">${u.lastLoginAt ? ago(u.lastLoginAt) : u.mustChangePassword ? 'Not signed in yet' : 'Never'}</span>
       <div class="menu"><button class="icon-btn" data-menu aria-label="Actions for ${esc(u.name)}">${I.more}</button><div class="menu-pop">
         <button data-act="edit">${I.edit}Edit access</button><button data-act="reset">${I.key}Reset password</button>
@@ -1530,10 +1540,11 @@ function userDialog(u, after) {
   const d = openDialog(`<h2>${u ? `Edit ${esc(u.name)}` : 'Add a person'}</h2>${u ? '' : '<p>They get a temporary password to sign in with once, then choose their own.</p>'}
     <form id="uf"><label class="field"><span>Name</span><input class="input" name="name" value="${esc(u?.name || '')}" required maxlength="120"></label>
     ${u ? '' : '<label class="field"><span>Work email</span><input class="input" type="email" name="email" required></label>'}
-    <label class="field"><span>Role</span><select class="select" name="role"><option value="editor" ${u?.role !== 'admin' ? 'selected' : ''}>Editor: writes and publishes articles</option><option value="admin" ${u?.role === 'admin' ? 'selected' : ''}>Admin: everything, plus the team</option></select></label>
-    <fieldset class="field" id="accF" style="border:0"><span>Workspaces they can use</span>
+    <label class="field"><span>Role</span><select class="select" name="role"><option value="editor">Editor: writes and publishes articles</option>${Object.entries(STAFF_ROLE).map(([k, v]) => `<option value="${k}" ${u?.staffRole === k ? 'selected' : ''}>${v}</option>`).join('')}<option value="admin" ${u?.role === 'admin' ? 'selected' : ''}>Admin: everything, including patient chats and cases</option></select></label>
+    <label class="check" id="clinF"><input type="checkbox" name="clinician" ${u?.clinician ? 'checked' : ''}><span><b>Clinician</b>, a registered nurse or doctor who may approve medical content</span></label>
+    <fieldset class="field" id="accF" style="border:0"><div id="worldF"><span>Workspaces they can use</span>
       <label class="check"><input type="checkbox" name="w" value="mc" ${!u || u.worlds.includes('mc') ? 'checked' : ''}><span><b>Ob/Gyn</b>, mother and child articles</span></label>
-      <label class="check"><input type="checkbox" name="w" value="care" ${u?.worlds.includes('care') ? 'checked' : ''}><span><b>Blue</b>, advanced care articles</span></label>
+      <label class="check"><input type="checkbox" name="w" value="care" ${u?.worlds.includes('care') ? 'checked' : ''}><span><b>Blue</b>, advanced care articles</span></label></div>
       <span style="margin-top:10px">Front desk</span>
       <label class="check"><input type="checkbox" name="p" value="queries" ${u?.perms?.includes('queries') ? 'checked' : ''}><span><b>Call-back requests</b>. They will see patients' names and phone numbers</span></label>
       <label class="check"><input type="checkbox" name="p" value="doctors" ${u?.perms?.includes('doctors') ? 'checked' : ''}><span><b>Doctors list</b>, add and edit doctors on the website</span></label>
@@ -1544,16 +1555,37 @@ function userDialog(u, after) {
     <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">${u ? 'Save' : 'Add and create password'}</button></div></form>`);
   const f = d.querySelector('#uf');
   d.querySelectorAll('[data-close]').forEach(b => (b.onclick = () => d.close()));
-  const syncRole = () => { d.querySelector('#accF').style.display = f.role.value === 'admin' ? 'none' : ''; };
+  const syncRole = () => { 
+    d.querySelector('#accF').hidden = f.role.value === 'admin';
+    d.querySelector('#worldF').hidden = f.role.value !== 'editor';
+    d.querySelector('#clinF').hidden = f.role.value === 'editor';
+  };
   f.role.onchange = syncRole; syncRole();
   f.onsubmit = async e => {
     e.preventDefault();
-    const data = { name: f.name.value, role: f.role.value, worlds: $$('input[name=w]:checked', f).map(i => i.value), perms: $$('input[name=p]:checked', f).map(i => i.value) };
+    const data = { name: f.name.value, role: f.role.value === 'admin' ? 'admin' : 'editor', staffRole: STAFF_ROLE[f.role.value] ? f.role.value : null, clinician: f.clinician.checked, worlds: $$('input[name=w]:checked', f).map(i => i.value), perms: $$('input[name=p]:checked', f).map(i => i.value) };
     try {
       if (u) { await api('PUT', `admin/users/${u.id}`, data); d.close(); toast('Saved.'); after(); }
       else { const r = await api('POST', 'admin/users', { ...data, email: f.email.value }); after(); showTempPassword(r.user, r.tempPassword); }
     } catch (ex) { const el = d.querySelector('#uErr'); el.textContent = ex.message; el.hidden = false; }
   };
+}
+
+/* ================= access log ================= */
+async function viewAccessLog(main) {
+  main.innerHTML = `<div class="topline"><div><h1>Access log</h1><p>Who opened or acted on a patient case, and who changed someone's role. Admins are recorded too. Times are when it happened; case numbers match Connect.</p></div></div>
+    <div class="list" id="alist"><div class="lrow head"><span>When</span><span>Who</span><span>What</span><span>Item</span></div></div>
+    <button class="btn btn-line" id="amore" style="margin-top:14px" hidden>Show older</button>`;
+  let before = '';
+  const load = async () => {
+    const { entries } = await api('GET', `admin/access-log${before ? `?before=${before}` : ''}`);
+    if (!entries.length && !before) $('#alist').innerHTML = '<div class="empty-state"><h3>Nothing recorded yet</h3></div>';
+    else $('#alist').insertAdjacentHTML('beforeend', entries.map(e => `<div class="lrow"><span class="when">${fmtDateTime(e.at)}</span><span><b>${esc(e.userName)}</b><small>${esc(e.role.replace('_', ' '))}</small></span><span>${esc(e.action)}${e.detail ? `<small>${esc(e.detail)}</small>` : ''}</span><code>${esc(e.item)}</code></div>`).join(''));
+    before = entries.at(-1)?.id;
+    $('#amore').hidden = entries.length < 100;
+  };
+  $('#amore').onclick = () => load().catch(ex => toast(ex.message, { bad: true }));
+  await load();
 }
 
 function showTempPassword(u, pw) {
