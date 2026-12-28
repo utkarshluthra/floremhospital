@@ -1844,11 +1844,44 @@ async function viewBookings(main) {
   await load();
 }
 
-const bookingRow = b => `<div class="brow st-${b.status}" data-id="${esc(b.id)}"><b class="bt">${istTime(b.start)}</b>
+const istDayOf = d => new Date(new Date(d).getTime() + 330 * 60_000).toISOString().slice(0, 10);
+const bookingRow = (b, canEdit) => `<div class="brow st-${b.status}" data-id="${esc(b.id)}"><b class="bt">${istTime(b.start)}</b>
   <span><b>${esc(b.name)}</b><small>${b.age ? `Age ${b.age}. ` : ''}<a href="tel:+${esc(b.phone)}">${intlPhone(esc(b.phone))}</a></small></span>
   <span>${esc(b.diaryName)}<small>${b.mode === 'video' ? 'Video' : 'Visit'}, ${BSOURCE[b.source]}</small></span>
-  <span><span class="chip">${BSTATUS[b.status]}</span>${b.note ? `<small>${esc(b.note)}</small>` : ''}</span></div>`;
-function bindBookings() { /* actions on a booking */ }
+  <span><span class="chip">${BSTATUS[b.status]}</span>${b.untold ? '<small class="ewarn">She has not been told yet. Trying again.</small>' : ''}${b.note ? `<small>${esc(b.note)}</small>` : ''}</span>
+  <span class="menu">${canEdit && ['booked', 'held'].includes(b.status) ? `<button class="icon-btn" data-menu aria-label="Actions for ${esc(b.name)}">${I.more}</button><div class="menu-pop">
+    ${b.status === 'booked' && istDayOf(b.start) <= istToday() ? '<button data-act="attended">She came</button>' : ''}${b.status === 'booked' && new Date(b.start) <= new Date() ? '<button data-act="missed">She did not come</button>' : ''}
+    <button data-act="move">Move</button><button data-act="cancel" class="bad">Cancel the booking</button></div>` : ''}</span></div>`;
+
+function bindBookings(list, rows, load) {
+  $$('.brow', list).forEach(row => {
+    if (!row.querySelector('[data-menu]')) return;
+    const b = rows.find(x => x.id === row.dataset.id), chat = b.source === 'whatsapp';
+    const act = async (what, body, done) => {
+      try {
+        const r = await api('POST', `admin/bookings/${b.id}/${what}`, body || {});
+        toast(`${done} ${!r.viaWhatsapp ? '' : what === 'attended' ? '' : r.told ? 'She has been told on WhatsApp.' : 'She has not been told yet: Connect is not answering. The site keeps trying.'}`.trim(), { bad: r.viaWhatsapp && !r.told, ms: 7000 });
+      } catch (ex) { toast(ex.message, { bad: true }); }
+      load();
+    };
+    const tell = chat ? 'She is told on WhatsApp.' : 'She did not book on WhatsApp, so tell her yourself.';
+    bindMenu(row, {
+      attended: () => act('attended', null, 'Recorded.'),
+      missed: async () => { if (await confirmDialog({ title: `${esc(b.name)} did not come?`, body: chat ? 'She gets one “we missed you” message and goes on the call-back list.' : 'Nothing is sent to her.', ok: 'Yes, record it' })) act('no-show', null, 'Recorded.'); },
+      cancel: async () => { if (await confirmDialog({ title: `Cancel ${esc(b.name)}'s booking?`, body: `${dayName(istDayOf(b.start))}, ${istTime(b.start)}. ${tell}${b.paidAt ? ` Her ₹${b.fee} goes back in full.` : ''}`, ok: 'Cancel the booking', cancel: 'Keep it', danger: true })) act('cancel', null, 'Cancelled.'); },
+      move: () => {
+        const d = openDialog(`<h2>Move ${esc(b.name)}</h2><p>Now: ${dayName(istDayOf(b.start))}, ${istTime(b.start)}. ${tell}</p><form id="mf"><input type="hidden" name="mode" value="${b.mode}">
+          <label class="field"><span>New day</span><input class="input" type="date" name="day" min="${istToday()}" value="${istDayOf(b.start) < istToday() ? istToday() : istDayOf(b.start)}" required></label>
+          <label class="field"><span>Free time</span><select class="select" name="start" required></select></label>
+          <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Keep the old time</button><button class="btn btn-primary">Move</button></div></form>`);
+        const f = d.querySelector('#mf');
+        f.day.onchange = () => fillSlots(f, b.diaryId);
+        fillSlots(f, b.diaryId);
+        f.onsubmit = e => { e.preventDefault(); const start = f.start.value; d.close(); act('move', { start }, 'Moved.'); };
+      },
+    });
+  });
+}
 
 /** Picks a free time: fills the select from the chosen diary, kind and day. */
 async function fillSlots(f, diaryId) {
@@ -1867,9 +1900,9 @@ async function bookingDialog(day, after) {
   if (!diaries) return;
   const open = diaries.filter(x => x.active);
   if (!open.length) return toast('Add a diary with its hours first.', { bad: true });
-  const d = openDialog(`<h2>Add a booking</h2><form id="bf">
+  const d = openDialog(`<h2>Add a visit</h2><p>Video consultations are booked in the WhatsApp chat, where she gets the link.</p><form id="bf">
     <label class="field"><span>Doctor or diary</span><select class="select" name="diary">${open.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>
-    <label class="field"><span>Kind</span><select class="select" name="mode"><option value="visit">Visit</option><option value="video">Video</option></select></label>
+    <input type="hidden" name="mode" value="visit">
     <label class="field"><span>Day</span><input class="input" type="date" name="day" value="${day < istToday() ? istToday() : day}" min="${istToday()}" required></label>
     <label class="field"><span>Free time</span><select class="select" name="start" required></select></label>
     <label class="field"><span>Name</span><input class="input" name="name" required maxlength="120"></label>
@@ -1880,14 +1913,14 @@ async function bookingDialog(day, after) {
     <div class="notice bad" id="bErr" role="alert" hidden></div>
     <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">Book</button></div></form>`);
   const f = d.querySelector('#bf'), times = () => fillSlots(f, f.diary.value);
-  f.diary.onchange = f.mode.onchange = f.day.onchange = times;
+  f.diary.onchange = f.day.onchange = times;
   times();
   f.onsubmit = async e => {
     e.preventDefault();
     const btn = f.querySelector('.btn-primary');
     busy(btn, true);
     try {
-      await api('POST', 'admin/bookings', { diaryId: Number(f.diary.value), mode: f.mode.value, start: f.start.value, name: f.name.value, phone: f.phone.value, age: f.age.value, source: f.source.value, note: f.note.value });
+      await api('POST', 'admin/bookings', { diaryId: Number(f.diary.value), start: f.start.value, name: f.name.value, phone: f.phone.value, age: f.age.value, source: f.source.value, note: f.note.value });
       d.close(); toast('Booked.'); after(f.day.value);
     } catch (ex) { const el = d.querySelector('#bErr'); el.textContent = ex.message; el.hidden = false; if (ex.status === 409) times(); }
     busy(btn, false);

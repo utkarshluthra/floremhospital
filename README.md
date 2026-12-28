@@ -80,7 +80,7 @@ After the admin account exists, the `ADMIN_*` variables aren't used again. You c
 - **Questions.** Health questions waiting for a nurse, with the assistant's draft if it wrote one. Send it, change it or write your own; she gets it on WhatsApp.
 - **Chats.** The newest 100 WhatsApp chats, for the same roles.
 - **WhatsApp call-backs.** Women who asked for a call in the chat, for nurses, on-call staff, the front desk and admins. Record each try; after the second without an answer the request closes.
-- **Bookings.** The day's appointments from WhatsApp, the phone and the desk. The front desk, nurses, on-call staff, clinical leads and admins can add one; a doctor sees their own diary only. Two people can never get the same time.
+- **Bookings.** The day's appointments from WhatsApp, the phone and the desk. The front desk, nurses, on-call staff, clinical leads and admins can add one; a doctor sees their own diary only. Staff can move or cancel a booking, or record that she came or did not come; a woman who booked on WhatsApp is told there. Two people can never get the same time.
 - **Diaries and hours.** Each doctor who takes appointments, and the hospital itself, has a diary with a code, weekly hours, days off, slot length and video fee. Under Team, choose a doctor's diary to tie their sign-in to it.
 - **WhatsApp report.** Counts from the assistant, and clicks, chats and bookings per link or ad, for clinical leads and admins.
 - **Access log** (admins). Who saw or closed which case, and who changed someone's role, admins included.

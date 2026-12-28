@@ -1,7 +1,6 @@
 // Hospital staff checks: roles against every admin route, the access log, and the signed link to Connect.
 // Starts its own site (in-memory database) and a stand-in for Connect, so it needs no running server.
 //   node scripts/staff-test.mjs
-import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import http from 'node:http';
 import { signHeaders, verifySignature } from '../lib/connect.js';
@@ -28,10 +27,10 @@ const fakeConnect = http.createServer(async (req, res) => {
 await new Promise(r => fakeConnect.listen(0, '127.0.0.1', r));
 const CONNECT_PORT = fakeConnect.address().port;
 
-const env = { ...process.env, DEV_DB_MEMORY: '1', PORT, ADMIN_EMAIL: ADMIN.email, ADMIN_PASSWORD: ADMIN.password, CONNECT_URL: `http://127.0.0.1:${CONNECT_PORT}/`, BRIDGE_SECRET: SECRET };
-for (const k of ['DATABASE_URL', 'POSTGRES_URL', 'BLOB_READ_WRITE_TOKEN', 'BLOB_STORE_ID']) delete env[k]; // never a real service
-const site = spawn(process.execPath, ['scripts/dev-server.mjs'], { env, stdio: ['ignore', 'ignore', 'inherit'] });
-process.on('exit', () => site.kill());
+Object.assign(process.env, { DEV_DB_MEMORY: '1', PORT, ADMIN_EMAIL: ADMIN.email, ADMIN_PASSWORD: ADMIN.password, CONNECT_URL: `http://127.0.0.1:${CONNECT_PORT}/`, BRIDGE_SECRET: SECRET });
+for (const k of ['DATABASE_URL', 'POSTGRES_URL', 'BLOB_READ_WRITE_TOKEN', 'BLOB_STORE_ID', 'VERCEL_ENV']) delete process.env[k]; // never a real service
+await import('./dev-server.mjs');
+const sql = (text, params) => globalThis.__FLOREM_DEV_DB__.query(text, params); // to move time along
 for (let i = 0; i < 60; i++) { try { if ((await fetch(`${BASE}/api/health`)).ok) break; } catch { /* starting */ } await new Promise(r => setTimeout(r, 250)); }
 
 function client() {
@@ -67,7 +66,7 @@ ok(r.status === 422, 'an unknown hospital role is refused', r);
 const src = (await Promise.all((await import('node:fs')).readdirSync('lib').map(f => readFile(`lib/${f}`, 'utf8')))).join('\n');
 const UUID = '11111111-1111-4111-8111-111111111111';
 const routes = [...src.matchAll(/\['(GET|POST|PUT|DELETE)', \/\^(admin.*?)\$\/,/g)].map(m => [m[1], m[2]
-  .replace(/\\\//g, '/').replace(/\\\./g, '.').replaceAll('(\\d+)', '1').replace('(hi|pa)', 'hi').replace('([a-z0-9-]+)', 'x').replace('([0-9a-f-]{36})', UUID).replace('(called-back|could-not-reach|answered)', 'called-back').replace('(\\d{4}-\\d{2}-\\d{2})', '2099-01-01')]);
+  .replace(/\\\//g, '/').replace(/\\\./g, '.').replaceAll('(\\d+)', '1').replace('(hi|pa)', 'hi').replace('([a-z0-9-]+)', 'x').replace('([0-9a-f-]{36})', UUID).replace('(called-back|could-not-reach|answered)', 'called-back').replace('(\\d{4}-\\d{2}-\\d{2})', '2099-01-01').replace('(move|cancel|attended|no-show)', 'cancel')]);
 ok(routes.length >= 55 && !routes.some(([, p]) => /[()\\]/.test(p)), 'the route list was read', routes.length);
 // What each hospital role may reach; everything else must be 401 or 403.
 const MAY = { bookings: ['nurse', 'on_call', 'clinical_lead', 'front_desk'], diaries: ['clinical_lead', 'front_desk'],  callbacks: ['nurse', 'on_call', 'front_desk'], 'whatsapp-report': ['clinical_lead'],  anyone: ['admin/stats', 'admin/connect'], patients: ['nurse', 'on_call', 'clinical_lead'], emergencies: ['nurse', 'on_call', 'clinical_lead', 'front_desk'] };
@@ -292,6 +291,38 @@ const other = (await admin('GET', 'admin/diaries')).data.diaries.find(d => d.cod
 await admin('PUT', `admin/users/${people.doctor.id}`, { diaryId: other.id });
 await people.doctor('POST', 'auth/login', { email: 'doctor@example.com', password: 'another-pass-1' });
 ok((await people.doctor('GET', `admin/bookings?day=${day(4)}`)).data.bookings?.length === 0, 'and no other doctor\'s');
+
+/* ---------- changes the clinic makes ---------- */
+const told = () => connect.calls.filter(c => c.path === '/bridge/events').map(c => JSON.parse(c.body));
+connect.answer = req => (req.url === '/bridge/events' ? [200] : null);
+const w1 = (await bridge('/bookings', her(1, { start: at(5, '10:00') }))).data.bookingId, w2 = (await bridge('/bookings', her(2, { start: at(5, '10:30') }))).data.bookingId;
+r = await people.front_desk('POST', `admin/bookings/${w1}/move`, { start: at(5, '11:00') });
+ok(r.data.told && JSON.stringify(told()) === JSON.stringify([{ type: 'booking.moved', start: at(5, '11:00').replace('.000', ''), bookingId: w1 }]) && connect.calls.at(-1).signed && !connect.calls.at(-1).who, 'a move reaches Connect, signed', { r, told: told() });
+ok((await people.front_desk('POST', `admin/bookings/${w1}/move`, { start: at(5, '10:30') })).status === 409 && told().length === 1, 'a refused move tells nobody');
+for (const what of ['attended', 'no-show']) ok((await people.nurse('POST', `admin/bookings/${w1}/${what}`, {})).status === 409, `${what} is refused before the day`);
+connect.answer = () => [500];
+r = await people.nurse('POST', `admin/bookings/${w1}/cancel`, {});
+ok(r.status === 200 && r.data.told === false && (await slots(5)).includes(at(5, '11:00')), 'with Connect failing, the cancellation stands and says she was not told', r);
+ok((await people.nurse('GET', `admin/bookings?day=${day(5)}`)).data.bookings.find(b => b.id === w1).untold, 'and the list shows it');
+await people.nurse('POST', `admin/bookings/${w2}/move`, { start: at(5, '11:30') });
+connect.calls.length = 0;
+connect.answer = req => (req.url === '/bridge/events' ? [200] : null);
+await feed();
+ok(told().map(e => `${e.type} ${e.bookingId}`).join() === `booking.cancelled ${w1},booking.moved ${w2}`, 'once Connect answers, waiting changes go out in order', told());
+await people.nurse('GET', 'admin/connect');
+ok(told().length === 2, 'and only once');
+ok((await people.nurse('POST', `admin/bookings/${w1}/cancel`, {})).status === 409, 'a cancelled booking is not cancelled again');
+r = await people.front_desk('POST', 'admin/bookings', { diaryId: diary.id, start: at(6, '10:00'), name: 'Phone Caller', phone: '9800000202' });
+r = await people.front_desk('POST', `admin/bookings/${r.data.booking.id}/cancel`, {});
+ok(r.data.viaWhatsapp === false && told().length === 2, 'Connect hears nothing about a booking made by phone', r);
+const w3 = (await bridge('/bookings', her(3, { start: at(7, '10:00') }))).data.bookingId, w4 = (await bridge('/bookings', her(4, { start: at(7, '10:30') }))).data.bookingId;
+await sql(`UPDATE bookings SET start_at = now() - interval '20 minutes', end_at = now() - interval '10 minutes' WHERE id = $1`, [w3]);
+await sql(`UPDATE bookings SET start_at = now() - interval '50 minutes', end_at = now() - interval '40 minutes' WHERE id = $1`, [w4]);
+r = [await people.nurse('POST', `admin/bookings/${w3}/no-show`, {}), await people.nurse('POST', `admin/bookings/${w4}/attended`, {})];
+ok(r.every(x => x.status === 200 && x.data.told) && told().slice(-2).map(e => `${e.type} ${e.bookingId}`).join() === `booking.no_show ${w3},booking.attended ${w4}`, 'did not come, and came, reach Connect', told().slice(-2));
+ok((await people.nurse('POST', `admin/bookings/${w3}/attended`, {})).status === 409 && (await bridge('/bookings/cancel', { bookingId: w4 })).status === 409, 'a booking that is over does not change again');
+ok((await bridge('/patients/lookup', { phone: '919800000104' })).data.patient === true, 'a woman who came is a patient');
+connect.answer = null;
 
 /* ---------- Connect switched off (last: it stays off) ---------- */
 fakeConnect.closeAllConnections();

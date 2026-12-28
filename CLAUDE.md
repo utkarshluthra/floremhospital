@@ -20,7 +20,7 @@ BASE=http://localhost:3100 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=changeme
 
 - Without `DEV_DB_MEMORY`, data persists in `.devdata/pg`; uploads always go to `.devdata/uploads`. Delete `.devdata/` to start fresh.
 - If `DATABASE_URL`/`POSTGRES_URL` or a `BLOB_*` variable is set, the dev server uses the **real** service. Leave them unset for local work.
-- `npm test` runs two scripts, with no single-test option. `scripts/smoke-test.mjs` needs that server, writes data and wants a fresh one. `scripts/staff-test.mjs` (hospital roles) starts its own server and runs alone: `node scripts/staff-test.mjs`.
+- `npm test` runs two scripts, with no single-test option. `scripts/smoke-test.mjs` needs that server, writes data and wants a fresh one. `scripts/staff-test.mjs` (hospital roles, Connect, calendar) starts its own server and a stand-in for Connect and runs alone: `node scripts/staff-test.mjs`.
 - There is no lint, typecheck or build step and no CI workflow.
 
 ## Architecture
@@ -31,7 +31,7 @@ BASE=http://localhost:3100 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=changeme
 
 **Connect link.** `lib/connect.js` signs calls to the WhatsApp assistant, Florem Pregnancy Connect, and checks its signed `POST /api/bridge/events`. Add a patient screen through `callConnect()` or `connectList()` with `requireUser(req, { screen })`. Store no chat, question or case on this site, and show a failed call as a failure, never as an empty list.
 
-**Calendar.** `lib/calendar.js` owns free times, booking and moving; Connect reaches it through `lib/bridge-bookings.js`, staff through `lib/bookings.js`. The exclusion constraint `bookings_no_overlap` is what prevents double booking; turn its error (23P01) into a 409. Times are India time, stored as `timestamptz`.
+**Calendar.** `lib/calendar.js` owns free times, booking and moving; Connect reaches it through `lib/bridge-bookings.js`, staff through `lib/bookings.js`. The exclusion constraint `bookings_no_overlap` is what prevents double booking; turn its error (23P01) into a 409. A change Connect must hear about is written to `connect_outbox` in the same statement (`queueEvent`) and sent by `flushOutbox()`; there are no background jobs. Times are India time, stored as `timestamptz`.
 
 **Database.** `lib/db.js` exposes `q()` and `one()`, one statement per call over Neon's HTTP driver, with no transactions. Prevent races with constraints or a single conditional statement. The dev server swaps in PGlite through `globalThis.__FLOREM_DEV_DB__`.
 
