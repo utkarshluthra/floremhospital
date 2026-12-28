@@ -2058,8 +2058,7 @@ async function viewChat(main, id) {
     busy(btn, false);
     load();
   };
-  // Connect records every opening of a chat in its doctor view, so a doctor's chat asks less often.
-  viewTimer = setInterval(load, state.user.staffRole === 'doctor' ? 60_000 : 10_000);
+  viewTimer = setInterval(load, 10_000);
   await load();
 }
 

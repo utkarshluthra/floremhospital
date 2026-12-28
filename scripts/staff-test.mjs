@@ -312,7 +312,7 @@ ok((await people.doctor('GET', `admin/bookings?day=${day(4)}`)).data.bookings?.l
 const CTX = '22222222-2222-4222-8222-222222222222';
 const desk = { '/emergencies': [{ id: UUID, context_id: CTX, conversation_id: UUID, kind: 'distress', category: 'distress_no_call', no_call: true, call_unsafe: true, summary: 'he hits me', phone: '919800000009', created_at: new Date().toISOString() }],
   '/conversations': [{ id: CTX, own: true, patient_name: 'Asha', last_text: 'hello', last_active_at: 'T1' }, { id: UUID, own: false, patient_name: null, last_text: null }],
-  [`/conversations/${CTX}`]: { id: CTX, own: true, takenOver: false, messages: [{ direction: 'out', body: { to: '919800000009', text: 'Hello', by: 'OTHER' }, created_at: 'T1' }] }, [`/conversations/${UUID}`]: { id: UUID, own: false, messages: [] },
+  [`/conversations/${CTX}`]: { id: CTX, own: true, no_call: true, takenOver: false, messages: [{ direction: 'out', body: { to: '919800000009', text: 'Hello', by: 'OTHER' }, created_at: 'T1' }] }, [`/conversations/${UUID}`]: { id: UUID, own: false, messages: [] },
   '/drafts': [{ ...draft, context_id: CTX }], '/call-leads': [{ ...lead(8), context_id: CTX, call_unsafe: false }] };
 connect.answer = req => (req.method === 'POST' ? [204] : desk[req.url.replace('/bridge/desk', '')] && [200, desk[req.url.replace('/bridge/desk', '')]]);
 connect.calls.length = 0;
@@ -322,11 +322,7 @@ r = await people.doctor('GET', 'admin/chats');
 ok(r.data.chats?.length === 1 && r.data.chats[0].id === CTX, "a doctor's chats, without a colleague's", r);
 r = await people.doctor('GET', `admin/chats/${CTX}`);
 ok(r.data.chat?.noCall && r.data.chat.messages[0].text === 'Hello' && !JSON.stringify(r.data).includes('98000'), 'her chat says do not phone, and has no number', r);
-desk['/emergencies'] = [];
-desk['/do-not-phone'] = ['919800000009'];
-ok((await people.doctor('GET', `admin/chats/${CTX}`)).data.chat.noCall === true, 'and still says so after her case is closed');
-desk['/do-not-phone'] = [];
-ok((await people.doctor('GET', `admin/chats/${CTX}`)).data.chat.noCall === false, 'until she says a call is safe');
+for (const [says, shown] of [[undefined, true], [false, false]]) { desk[`/conversations/${CTX}`].no_call = says; ok((await people.doctor('GET', `admin/chats/${CTX}`)).data.chat.noCall === shown, `no_call ${says}: ${shown ? 'counts as unsafe' : 'safe to phone'}`); }
 ok((await people.doctor('GET', `admin/chats/${UUID}`)).status === 404, "a colleague's chat stays closed");
 ok((await people.doctor('GET', 'admin/answers')).data.questions?.[0].chatId === CTX && (await people.doctor('GET', 'admin/callbacks')).data.callbacks?.[0].phone, "a doctor's questions and call-backs");
 await people.doctor('POST', `admin/callbacks/${UUID}`, { reached: true, note: 'x' });
