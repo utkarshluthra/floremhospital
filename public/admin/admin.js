@@ -1824,6 +1824,7 @@ async function viewBookings(main) {
     <div class="filters"><button class="btn btn-line btn-sm" data-step="-1">Day before</button><input class="input" type="date" id="bdate" aria-label="Day" style="width:auto"><button class="btn btn-line btn-sm" data-step="1">Next day</button><button class="btn btn-quiet btn-sm" id="btoday">Today</button></div>
     <div class="notice bad" id="berr" role="alert" hidden></div><div class="list" id="blist" data-screen="bookings"></div>`;
   const load = async () => {
+    if (!$('#bdate')) return; // a change finished after another screen was opened
     const asked = day;
     $('#bdate').value = day;
     let r;
