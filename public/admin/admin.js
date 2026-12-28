@@ -1849,13 +1849,21 @@ async function viewBookings(main) {
 }
 
 const istDayOf = d => new Date(new Date(d).getTime() + 330 * 60_000).toISOString().slice(0, 10);
+// Who has the money, so nobody is charged twice.
+function paidText(b) {
+  const back = b.refund ? `₹${b.refund} ${b.refundedAt ? 'refunded on WhatsApp' : '<b class="ewarn">refund on WhatsApp due</b>'}` : '';
+  const what = b.deskPaidAt ? 'Paid at Florem' : b.refund ? '' : b.paidAt ? `Paid on WhatsApp${b.fee ? `, ₹${b.fee}` : ''}`
+    : b.mode === 'visit' && ['booked', 'attended'].includes(b.status) ? 'Pay at Florem' : b.mode === 'video' && b.fee ? `₹${b.fee} not paid` : '';
+  return [what && `<small><b>${what}</b></small>`, back && `<small>${back}</small>`].filter(Boolean).join('');
+}
+const canPayDesk = b => b.mode === 'visit' && ['booked', 'attended'].includes(b.status) && !b.paidAt && !b.deskPaidAt;
 const bookingRow = (b, canEdit) => `<div class="brow st-${b.status}" data-id="${esc(b.id)}"><b class="bt">${istTime(b.start)}</b>
   <span><b>${esc(b.name)}</b><small>${b.age ? `Age ${b.age}. ` : ''}${b.callUnsafe ? '<b class="ewarn">Do not phone her. Ask the nurse.</b>' : b.phone ? `<a href="tel:+${esc(b.phone)}">${intlPhone(esc(b.phone))}</a>` : 'Number hidden'}</small></span>
   <span>${esc(b.diaryName)}<small>${b.mode === 'video' ? 'Video' : 'Visit'}, ${BSOURCE[b.source]}</small></span>
-  <span><span class="chip">${b.status === 'held' && new Date(b.holdUntil) < new Date() ? 'Not paid in time' : BSTATUS[b.status]}</span>${b.fee ? `<small>₹${b.fee}${b.refund ? (b.refundedAt ? ', refunded' : ', <b class="ewarn">refund due</b>') : b.paidAt ? ' paid' : ' not paid'}</small>` : ''}${b.untold ? '<small class="ewarn">She has not been told yet. Trying again.</small>' : ''}${b.note ? `<small>${esc(b.note)}</small>` : ''}</span>
-  <span class="menu">${canEdit && ['booked', 'held'].includes(b.status) ? `<button class="icon-btn" data-menu aria-label="Actions for ${esc(b.name)}">${I.more}</button><div class="menu-pop">
+  <span><span class="chip">${b.status === 'held' && new Date(b.holdUntil) < new Date() ? 'Not paid in time' : BSTATUS[b.status]}</span>${paidText(b)}${b.untold ? '<small class="ewarn">She has not been told yet. Trying again.</small>' : ''}${b.note ? `<small>${esc(b.note)}</small>` : ''}</span>
+  <span class="menu">${canEdit && (['booked', 'held'].includes(b.status) || canPayDesk(b)) ? `<button class="icon-btn" data-menu aria-label="Actions for ${esc(b.name)}">${I.more}</button><div class="menu-pop">
     ${b.status === 'booked' && istDayOf(b.start) <= istToday() ? '<button data-act="attended">She came</button>' : ''}${b.status === 'booked' && new Date(b.start) <= new Date() ? '<button data-act="missed">She did not come</button>' : ''}
-    <button data-act="move">Move</button><button data-act="cancel" class="bad">Cancel the booking</button></div>` : ''}</span></div>`;
+    ${canPayDesk(b) ? '<button data-act="desk">Paid at Florem</button>' : ''}${['booked', 'held'].includes(b.status) ? '<button data-act="move">Move</button><button data-act="cancel" class="bad">Cancel the booking</button>' : ''}</div>` : ''}</span></div>`;
 
 function bindBookings(list, rows, load) {
   $$('.brow', list).forEach(row => {
@@ -1864,15 +1872,16 @@ function bindBookings(list, rows, load) {
     const act = async (what, body, done) => {
       try {
         const r = await api('POST', `admin/bookings/${b.id}/${what}`, body || {});
-        toast(`${done} ${!r.viaWhatsapp ? '' : what === 'attended' ? '' : r.told ? 'She has been told on WhatsApp.' : 'She has not been told yet: Connect is not answering. The site keeps trying.'}`.trim(), { bad: r.viaWhatsapp && !r.told, ms: 7000 });
+        toast(`${done} ${!r.viaWhatsapp ? '' : ['attended', 'paid-at-desk'].includes(what) ? '' : r.told ? 'She has been told on WhatsApp.' : 'She has not been told yet: Connect is not answering. The site keeps trying.'}`.trim(), { bad: r.viaWhatsapp && !r.told, ms: 7000 });
       } catch (ex) { toast(ex.message, { bad: true }); }
       load();
     };
     const tell = chat ? 'She is told on WhatsApp.' : b.callUnsafe ? 'She must not be phoned now: ask the nurse how to tell her.' : 'She did not book on WhatsApp, so tell her yourself.';
     bindMenu(row, {
       attended: () => act('attended', null, 'Recorded.'),
+      desk: async () => { if (await confirmDialog({ title: `${esc(b.name)} paid at Florem?`, body: `Record this only when you have the money. It cannot be undone here.${chat ? ' Her payment link on WhatsApp stops working.' : ''}`, ok: 'Yes, she paid' })) act('paid-at-desk', null, 'Recorded.'); },
       missed: async () => { if (await confirmDialog({ title: `${esc(b.name)} did not come?`, body: chat ? 'She gets one “we missed you” message and goes on the call-back list.' : 'Nothing is sent to her.', ok: 'Yes, record it' })) act('no-show', null, 'Recorded.'); },
-      cancel: async () => { if (await confirmDialog({ title: `Cancel ${esc(b.name)}'s booking?`, body: `${dayName(istDayOf(b.start))}, ${istTime(b.start)}. ${tell}${b.paidAt ? ` Her ₹${b.fee} goes back in full.` : ''}`, ok: 'Cancel the booking', cancel: 'Keep it', danger: true })) act('cancel', null, 'Cancelled.'); },
+      cancel: async () => { if (await confirmDialog({ title: `Cancel ${esc(b.name)}'s booking?`, body: `${dayName(istDayOf(b.start))}, ${istTime(b.start)}. ${tell}${b.deskPaidAt ? ' She paid at Florem: give the money back at the desk.' : b.paidAt ? ` Her ₹${b.fee} goes back in full.` : ''}`, ok: 'Cancel the booking', cancel: 'Keep it', danger: true })) act('cancel', null, 'Cancelled.'); },
       move: () => {
         const d = openDialog(`<h2>Move ${esc(b.name)}</h2><p>Now: ${dayName(istDayOf(b.start))}, ${istTime(b.start)}. ${tell}</p><form id="mf"><input type="hidden" name="mode" value="${b.mode}">
           <label class="field"><span>New day</span><input class="input" type="date" name="day" min="${istToday()}" value="${istDayOf(b.start) < istToday() ? istToday() : istDayOf(b.start)}" required></label>
@@ -1938,7 +1947,7 @@ async function viewDiaries(main) {
   const { diaries } = await api('GET', 'admin/diaries');
   main.innerHTML = `<div class="topline"><div><h1>Diaries and hours</h1><p>When each doctor can be booked. The WhatsApp assistant offers only these times.</p></div><button class="btn btn-primary" id="dadd2">${I.plus}Add a diary</button></div>
     <div class="egrid" data-screen="diaries">${diaries.map(d => `<article class="ecard plain" data-id="${d.id}"><header><h2>${esc(d.name)}</h2><span class="chip">${esc(d.code)}</span></header>
-      <p class="ekind">${d.active ? `${d.slotMinutes} minutes each. ${d.offersVideo ? `Visit and video${d.videoFee ? `, video ₹${d.videoFee}` : ''}` : 'Visits only'}` : 'Closed: not offered to anyone'}</p>
+      <p class="ekind">${d.active ? `${d.slotMinutes} minutes each. ${d.offersVideo ? 'Visit and video' : 'Visits only'}${d.visitFee ? `, visit ₹${d.visitFee}` : ''}${d.offersVideo && d.videoFee ? `, video ₹${d.videoFee}` : ''}` : 'Closed: not offered to anyone'}</p>
       <ul class="hours">${WEEK.map(([n, name]) => { const h = d.hours.filter(x => x.day === n).sort((a, b) => a.from.localeCompare(b.from)); return h.length ? `<li><b>${name}</b> ${h.map(x => `${x.from} to ${x.to}${x.mode === 'both' ? '' : ` (${HMODE[x.mode].toLowerCase()})`}`).join(', ')}</li>` : ''; }).join('') || '<li>No hours yet</li>'}</ul>
       <div><b>Days off</b><span class="chips" style="margin-top:6px">${d.daysOff.map(x => `<span class="chip">${esc(dayName(x))}<button data-off="${x}" aria-label="Remove day off ${esc(dayName(x))}">${I.x}</button></span>`).join('') || 'None coming up'}</span></div>
       <footer><span class="eacts"><input class="input" type="date" min="${istToday()}" aria-label="Day off to add" style="width:auto"><button class="btn btn-line btn-sm" data-addoff>Add day off</button></span><button class="btn btn-line btn-sm" data-edit>Edit</button></footer></article>`).join('') || '<div class="empty-state"><h3>No diaries yet</h3><p>Add one for each doctor who takes appointments, and one for the hospital.</p></div>'}</div>`;
@@ -1967,6 +1976,7 @@ function diaryDialog(x, after) {
     <label class="field"><span>Doctor or diary name</span><input class="input" name="name" value="${esc(x?.name || '')}" required maxlength="100"></label>
     <label class="field"><span>Code</span><input class="input" name="code" value="${esc(x?.code || '')}" required maxlength="20"><small>The WhatsApp assistant must use the same code.</small></label>
     <label class="field"><span>Minutes for each appointment</span><input class="input" type="number" name="slot" min="5" max="240" value="${x?.slotMinutes || 15}" required></label>
+    <label class="field"><span>Visit fee in rupees</span><input class="input" type="number" name="vfee" min="0" value="${x?.visitFee ?? ''}"><small>Women can pay it on WhatsApp or at Florem. Empty: paying on WhatsApp is not offered.</small></label>
     <label class="check"><input type="checkbox" name="video" ${x?.offersVideo ? 'checked' : ''}><span>Offers video consultations</span></label>
     <label class="field"><span>Video fee in rupees (empty: free)</span><input class="input" type="number" name="fee" min="0" value="${x?.videoFee ?? ''}"></label>
     <div class="field"><span>Weekly hours, India time</span><div id="hlines">${(x?.hours || [undefined]).map(line).join('')}</div><button type="button" class="btn btn-line btn-sm" id="hadd">${I.plus}Add hours</button></div>
@@ -1979,7 +1989,7 @@ function diaryDialog(x, after) {
   f.onsubmit = async e => {
     e.preventDefault();
     const hours = $$('.hline', box).map(l => { const v = k => l.querySelector(`[data-h=${k}]`).value; return { day: Number(v('day')), from: v('from'), to: v('to'), mode: v('mode') }; });
-    const data = { name: f.name.value, code: f.code.value, slotMinutes: f.slot.value, offersVideo: f.video.checked, videoFee: f.fee.value, active: f.active.checked, hours };
+    const data = { name: f.name.value, code: f.code.value, slotMinutes: f.slot.value, offersVideo: f.video.checked, visitFee: f.vfee.value, videoFee: f.fee.value, active: f.active.checked, hours };
     try { await api(x ? 'PUT' : 'POST', `admin/diaries${x ? `/${x.id}` : ''}`, data); d.close(); toast('Saved.'); after(); }
     catch (ex) { const el = d.querySelector('#yErr'); el.textContent = ex.message; el.hidden = false; }
   };
@@ -1989,17 +1999,20 @@ function diaryDialog(x, after) {
 async function viewReport(main) {
   let days = 30;
   main.innerHTML = `<div class="topline"><div><h1>WhatsApp report</h1><p>How the WhatsApp assistant is used. Counts only, no patient details.</p></div><a class="btn btn-line" id="rcsv" download>${I.download}Download for Excel</a></div>
-    <div class="filters"><div class="seg" role="group" aria-label="Period for links and ads" id="rseg">${[7, 30, 90, 365].map(d => `<button data-d="${d}">${d} days</button>`).join('')}</div></div><div id="rbody" data-screen="report"></div>`;
+    <div class="filters"><div class="seg" role="group" aria-label="Period" id="rseg">${[7, 30, 90, 365].map(d => `<button data-d="${d}">${d} days</button>`).join('')}</div></div><div id="rbody" data-screen="report"></div>`;
   const load = async () => {
     $$('#rseg button').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.d) === days));
     $('#rcsv').href = `/api/admin/whatsapp-report.csv?days=${days}`;
-    const { week: w, sources } = await api('GET', `admin/whatsapp-report?days=${days}`);
+    const { week: w, sources, doctors } = await api('GET', `admin/whatsapp-report?days=${days}`);
     if (!$('#rbody')) return;
     const n = v => nf(v ?? 0), sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
     const rows = [['New chats', n(w.new_chats)], ['Messages from women', n(w.messages_in)], ['Bookings', n(sum(w.bookings))], ['Missed visits', n(w.no_shows)], ['Call-backs asked for', n(w.call_leads)], ['Call-backs reached', n(w.call_leads_reached)],
       ['Emergencies', n(w.emergencies?.emergency)], ['Distress cases', n(w.emergencies?.distress)], ['Usual wait for an emergency call-back', w.emergency_callback_minutes == null ? 'Not known' : `${n(w.emergency_callback_minutes)} min`], ['Questions for a nurse', n(sum(w.drafts))]];
-    $('#rbody').innerHTML = `<section class="box" style="margin-bottom:14px"><h3>Last 7 days</h3><table class="rtable">${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</table></section>
-      <section class="box"><h3>Links and ads, last ${days} days</h3>${sources.length ? `<table class="rtable"><tr><th>Source</th><th>Clicks</th><th>Chats</th><th>Bookings</th></tr>${sources.map(s => `<tr><th scope="row">${esc(s.source)}</th><td>${n(s.clicks)}</td><td>${n(s.chats)}</td><td>${n(s.bookings)}</td></tr>`).join('')}</table>` : '<p class="muted">No clicks or chats from a link or ad in this period.</p>'}</section>`;
+    const table = (head, body) => `<table class="rtable"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${body.map(([k, ...v]) => `<tr><th scope="row">${esc(k)}</th>${v.map(x => `<td>${n(x)}</td>`).join('')}</tr>`).join('')}</table>`;
+    $('#rbody').innerHTML = `<section class="box" style="margin-bottom:14px"><h3>Doctors, last ${days} days</h3><p class="muted">Outreached: women who wrote on WhatsApp through that doctor's link, counted once, on the first day they used one. Booked: women who made a booking that was not cancelled, by WhatsApp, phone or at the desk. Outreached and booked: women in both. Each woman counts once.</p>
+      ${table(['Doctor', 'Outreached', 'Booked', 'Outreached and booked'], doctors.map(d => [d.name, d.outreached, d.booked, d.both]))}</section>
+      <section class="box" style="margin-bottom:14px"><h3>Last 7 days</h3><table class="rtable">${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</table></section>
+      <section class="box"><h3>Links and ads, last ${days} days</h3>${sources.length ? table(['Source', 'Clicks', 'Chats', 'Bookings'], sources.map(s => [s.source, s.clicks, s.chats, s.bookings])) : '<p class="muted">No clicks or chats from a link or ad in this period.</p>'}</section>`;
   };
   $$('#rseg button').forEach(b => (b.onclick = () => { days = Number(b.dataset.d); load().catch(ex => toast(ex.message, { bad: true })); }));
   await load();
