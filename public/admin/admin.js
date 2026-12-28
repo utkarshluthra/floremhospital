@@ -418,6 +418,7 @@ async function route() {
   scrollTo(0, 0);
   try {
     if (view === 'emergencies' && canOpen('emergencies')) await viewEmergencies(main);
+    else if (view === 'chat' && id && canOpen('chats')) await viewChat(main, id);
     else if (view === 'articles') await viewArticles(main);
     else if (view === 'new') await viewEditor(main, null);
     else if (view === 'edit' && id) await viewEditor(main, Number(id));
@@ -1603,16 +1604,17 @@ function emergencyCard(c) {
   const title = c.noCall ? 'DO NOT PHONE' : c.kind === 'emergency' ? 'Emergency' : 'Distress';
   const kind = c.noCall ? 'She may be hurt at home and has not said that a call is safe' : c.kind === 'emergency' ? String(c.category || '').replaceAll('_', ' ') : 'Promised a call from the nurse';
   const contact = c.noCall
-    ? '<p class="ewarn">Do not call or send her a message from another phone. Answer her only in her WhatsApp chat with Florem. Replying from this screen is not available yet.</p>'
+    ? '<p class="ewarn">Do not call or send her a message from another phone. Answer her only in her WhatsApp chat with Florem.</p>'
     : !c.phone ? '<p class="ewarn">There is no phone number for this case.</p>'
     : c.callUnsafe ? `<p class="ewarn">She also has a DO NOT PHONE case: someone at home may answer. Ask the clinical lead before calling ${intlPhone(c.phone)}.</p>`
-    : `<a class="btn btn-primary" href="tel:+${esc(c.phone)}">${I.phone}Call ${intlPhone(esc(c.phone))}</a>`;
+    : `<a class="btn btn-primary ecall" href="tel:+${esc(c.phone)}">${I.phone}Call ${intlPhone(esc(c.phone))}</a>`;
   return `<article class="ecard ${c.noCall ? 'nocall' : c.kind === 'emergency' ? 'urgent' : ''}" data-id="${esc(c.id)}">
     <header><h2>${title}</h2><b>Waiting ${waited(c.createdAt)}</b></header>
     <p class="ekind">${esc(kind)}</p><p class="esum">${esc(c.summary || 'No details.')}</p>
     ${contact}
-    <footer><small>Since ${fmtDateTime(c.createdAt)}. ${c.alertedAt ? 'Staff phone alerted' : '<b>No staff phone was alerted</b>'}${c.escalatedAt ? ', then the next people' : ''}.</small>
-      <button class="btn btn-line" data-done>${c.noCall ? 'Answered in the chat' : 'Called back'}</button></footer></article>`;
+    ${c.chatId ? `<a class="btn ${c.noCall ? 'btn-primary' : 'btn-line'}" href="#/${state.world}/chat/${esc(c.chatId)}">${I.chat}Open the chat</a>` : ''}
+    <footer><small>Since ${fmtDateTime(c.createdAt)}. ${c.alertedAt ? 'Staff phone alerted' : '<b>No staff phone was alerted</b>'}${c.escalatedAt ? ', then the next people' : ''}.${c.missedAt ? ' <b>Could not be reached</b>; the next people are told.' : ''}</small>
+      ${c.noCall || c.missedAt ? '' : '<button class="btn btn-line" data-missed>Could not reach</button>'}<button class="btn btn-line" data-done>${c.noCall ? 'Answered in the chat' : 'Called back'}</button></footer></article>`;
 }
 
 async function viewEmergencies(main) {
@@ -1651,15 +1653,77 @@ async function viewEmergencies(main) {
     $$('.ecard', list).forEach(card => {
       const c = cases.find(x => x.id === card.dataset.id), btn = card.querySelector('[data-done]');
       if (c.id === focused) btn.focus();
-      btn.onclick = async () => {
-        if (!(await confirmDialog({ title: c.noCall ? 'Was she answered in the chat?' : 'Did you speak to her?', body: `<b>${esc(c.summary || '')}</b><br>This closes the case for everyone. If nobody has reached her yet, leave it open.`, ok: c.noCall ? 'Yes, she was answered' : 'Yes, she was called back', cancel: 'No, leave it open' }))) return;
-        try { await api('POST', `admin/emergencies/${c.id}/called-back`); toast('Recorded. The case is closed.'); }
+      const record = async (what, done) => {
+        try { await api('POST', `admin/emergencies/${c.id}/${what}`); toast(done); }
         catch (ex) { toast(`NOT recorded. ${ex.message}`, { bad: true }); }
         load();
+      };
+      const missed = card.querySelector('[data-missed]');
+      if (missed) missed.onclick = () => record('could-not-reach', 'Recorded. The next people are being told; the case stays open.');
+      btn.onclick = async () => {
+        if (!(await confirmDialog({ title: c.noCall ? 'Was she answered in the chat?' : 'Did you speak to her?', body: `<b>${esc(c.summary || '')}</b><br>This closes the case for everyone. If nobody has reached her yet, leave it open.`, ok: c.noCall ? 'Yes, she was answered' : 'Yes, she was called back', cancel: 'No, leave it open' }))) return;
+        record(c.noCall ? 'answered' : 'called-back', 'Recorded. The case is closed.');
       };
     });
   };
   // Keeps running in a background tab, so the tab title shows a new case.
+  viewTimer = setInterval(load, 10_000);
+  await load();
+}
+
+/* ================= one chat ================= */
+async function viewChat(main, id) {
+  main.innerHTML = `<div class="topline"><div><a class="btn btn-quiet btn-sm" href="#/${state.world}/emergencies">${I.back}Emergencies</a><h1 id="cname">Chat</h1><p id="cfacts"></p></div></div>
+    <div class="notice bad efail" id="cfail" role="alert" hidden></div><div class="notice bad efail" id="cnocall" hidden>DO NOT PHONE. She may be hurt at home and has not said that a call is safe. Answer her only here.</div>
+    <div class="chat" id="cmsgs" tabindex="0" aria-label="Messages"></div><div id="cbar"></div>
+    <form class="cform" id="cform" hidden><label class="field"><span>Your message. She reads it on WhatsApp as “Florem: …”</span><textarea class="textarea" name="text" maxlength="2000" rows="3" required></textarea></label>
+      <button class="btn btn-primary">Send</button></form>`;
+  const here = () => main.contains($('#cmsgs')) && location.hash.includes(id);
+  const failed = (why = '') => { $('#cfail').hidden = !why; if (why) $('#cfail').textContent = `NOT CONNECTED. ${why} New messages may be missing. Trying again every 10 seconds.`; };
+  const url = `admin/chats/${id}`;
+  let seen, stale = true, busyNow = false;
+
+  const paint = c => {
+    $('#cname').textContent = c.name || 'Name not given';
+    $('#cfacts').textContent = [c.weeks ? `${c.weeks} weeks` : (c.stage || '').replaceAll('_', ' '), c.age && `age ${c.age}`].filter(Boolean).join(', ');
+    $('#cnocall').hidden = !c.noCall;
+    const box = $('#cmsgs');
+    box.innerHTML = c.messages.map(m => `<div class="cmsg ${m.fromHer ? 'her' : 'us'}${m.private ? ' private' : ''}"><small>${m.fromHer ? 'Her' : m.byStaff ? 'Florem staff' : 'Florem assistant'}, ${fmtDateTime(m.at)}</small>${esc(m.text ?? (m.template ? 'Standard message' : 'Photo, voice note or file'))}</div>`).join('') || '<div class="empty-state">No messages yet.</div>';
+    box.scrollTop = box.scrollHeight;
+    $('#cform').hidden = !(c.takenOver && c.canReply);
+    $('#cbar').innerHTML = !c.canReply ? `<div class="notice">She has not written in the last 24 hours, so WhatsApp does not let Florem write to her now.${c.noCall ? ' Do not phone her: ask the clinical lead.' : ''}</div>`
+      : c.takenOver ? '<div class="notice">The assistant is silent while staff have this chat. Hand it back when you have finished. <button class="btn btn-line btn-sm" type="button" data-take>Hand back to the assistant</button></div>'
+      : '<div class="notice">The assistant is answering her. Take over to write to her yourself. <button class="btn btn-primary btn-sm" type="button" data-take>Take over the chat</button></div>';
+    const t = $('[data-take]', main);
+    if (t) t.onclick = async () => {
+      busy(t, true);
+      try { await api('POST', `${url}/takeover`, { on: !c.takenOver }); } catch (ex) { toast(ex.message, { bad: true }); }
+      stale = true; await load(); if (!c.takenOver) $('#cform textarea')?.focus();
+    };
+  };
+  const load = async () => {
+    if (busyNow) return;
+    busyNow = true;
+    try {
+      const { lastAt } = await api('GET', `${url}/latest`, undefined, { timeout: 15_000 });
+      if (stale || lastAt !== seen) {
+        const { chat } = await api('GET', url, undefined, { timeout: 15_000 });
+        if (here()) { paint(chat); stale = false; seen = lastAt; }
+      }
+      if (here()) failed();
+    } catch (e) { if (here()) failed(e.status ? e.message : 'This computer cannot reach the website.'); }
+    busyNow = false;
+  };
+  $('#cform').onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target, btn = f.querySelector('button');
+    if (!f.text.value.trim()) return;
+    busy(btn, true);
+    try { await api('POST', `${url}/messages`, { text: f.text.value }); f.text.value = ''; toast('Sent.'); }
+    catch (ex) { toast(`Not confirmed as sent. ${ex.message} Look at the chat before you send it again.`, { bad: true, ms: 9000 }); }
+    busy(btn, false);
+    stale = true; load();
+  };
   viewTimer = setInterval(load, 10_000);
   await load();
 }

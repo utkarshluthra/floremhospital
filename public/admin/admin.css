@@ -667,7 +667,7 @@ dialog.wide .msec{border:0;padding:0;margin:0}
 .egrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}
 .egrid>.empty-state{grid-column:1/-1}
 .egrid.stale .ecard:not(.nocall){opacity:.6}
-.egrid.stale .ecard:not(.urgent) a.btn{display:none}
+.egrid.stale .ecard:not(.urgent) .ecall{display:none}
 .efail{font-size:16px;font-weight:650}
 .ecard{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--warn);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .ecard.urgent{border-top-color:var(--bad)}
@@ -681,3 +681,12 @@ dialog.wide .msec{border:0;padding:0;margin:0}
 .ecard .ewarn{font-weight:650;color:var(--bad)}
 .ecard footer{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:auto;flex-wrap:wrap}
 .ecard footer small{color:var(--muted);flex:1;min-width:180px}
+
+/* ---------- one chat ---------- */
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;margin-bottom:14px}
+.cmsg{max-width:min(80%,560px);padding:9px 13px;border-radius:14px;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}
+.cmsg small{display:block;color:var(--muted);font-size:12px}
+.cmsg.us{align-self:flex-end;background:var(--accent-soft)}
+.cmsg.private{font-style:italic}
+.cform{display:grid;gap:10px;justify-items:start}
+.cform .field{width:100%;margin:0}
