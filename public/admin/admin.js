@@ -348,6 +348,7 @@ function renderShell() {
         <hr><a href="/#/blog" target="_blank" rel="noopener">${I.globe}View Health Guides</a>
       </nav>
       <div class="rfoot">
+        ${u.role === 'admin' || u.staffRole ? '<div class="clink" id="clink" role="status">Connect: checking…</div>' : ''}
         <button class="who" id="whoBtn"><span class="avatar">${esc(initials(u.name))}</span><span><b>${esc(u.name)}</b><small>${roleName(u)}, account settings</small></span></button>
         <button class="who" id="outBtn" style="color:var(--rail-muted)">${I.logout}<span style="font-size:13.5px">Sign out</span></button>
       </div>
@@ -437,7 +438,19 @@ async function route() {
   }
 }
 
+// The WhatsApp assistant's link, always in sight: a silent failure would look like a quiet day.
+async function refreshLink() {
+  const el = $('#clink');
+  if (!el) return;
+  let r;
+  try { r = await api('GET', 'admin/connect', undefined, { timeout: 15_000 }); } catch { r = { link: 'down', message: 'This site did not answer.' }; }
+  el.classList.toggle('bad', r.link !== 'ok');
+  el.textContent = r.link === 'ok' ? 'Connect: working' : 'Connect: NOT WORKING';
+  el.title = r.link === 'ok' ? '' : r.message;
+}
+
 async function refreshStats() {
+  refreshLink();
   try {
     const r = await api('GET', 'admin/stats');
     state.stats = r.stats; state.activity = r.activity; state.queriesNew = r.queriesNew;

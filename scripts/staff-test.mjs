@@ -3,13 +3,32 @@
 //   node scripts/staff-test.mjs
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
+import http from 'node:http';
+import { signHeaders, verifySignature } from '../lib/connect.js';
 
 const PORT = 3177, BASE = `http://127.0.0.1:${PORT}`;
 const ADMIN = { email: 'admin@example.com', password: 'changeme1234' };
 let pass = 0, fail = 0;
 const ok = (cond, label, extra) => { cond ? pass++ : fail++; console.log(`${cond ? 'PASS' : 'FAIL'}  ${label}${!cond && extra !== undefined ? `  -> ${JSON.stringify(extra)}` : ''}`); };
 
-const env = { ...process.env, DEV_DB_MEMORY: '1', PORT, ADMIN_EMAIL: ADMIN.email, ADMIN_PASSWORD: ADMIN.password };
+/* ---------- a stand-in for Connect ---------- */
+const SECRET = 'staff-test-secret-staff-test-secret';
+const connect = { calls: [], answer: null }; // answer: (req) => [status, body] to break it
+const fakeConnect = http.createServer(async (req, res) => {
+  let body = '';
+  for await (const c of req) body += c;
+  const staff = req.headers['x-florem-staff'] || '';
+  const signed = verifySignature(SECRET, { method: req.method, path: req.url, body, staff }, req.headers['x-florem-timestamp'], req.headers['x-florem-signature']);
+  const who = JSON.parse(staff || 'null');
+  connect.calls.push({ method: req.method, path: req.url, body, who, signed });
+  const [status, out] = !signed ? [401] : connect.answer?.(req) || (req.url === '/bridge/ops/me' ? [200, who] : [404]);
+  res.writeHead(status, { 'content-type': 'application/json' });
+  res.end(out === undefined ? '' : typeof out === 'string' ? out : JSON.stringify(out));
+});
+await new Promise(r => fakeConnect.listen(0, '127.0.0.1', r));
+const CONNECT_PORT = fakeConnect.address().port;
+
+const env = { ...process.env, DEV_DB_MEMORY: '1', PORT, ADMIN_EMAIL: ADMIN.email, ADMIN_PASSWORD: ADMIN.password, CONNECT_URL: `http://127.0.0.1:${CONNECT_PORT}/`, BRIDGE_SECRET: SECRET };
 for (const k of ['DATABASE_URL', 'POSTGRES_URL', 'BLOB_READ_WRITE_TOKEN', 'BLOB_STORE_ID']) delete env[k]; // never a real service
 const site = spawn(process.execPath, ['scripts/dev-server.mjs'], { env, stdio: ['ignore', 'ignore', 'inherit'] });
 process.on('exit', () => site.kill());
@@ -33,9 +52,9 @@ ok(r.data.user?.screens.includes('emergencies'), 'an admin may open patient scre
 
 /* ---------- one person per role ---------- */
 const people = {};
-for (const role of ['nurse', 'front_desk', 'on_call', 'doctor', 'clinical_lead', 'editor']) {
+for (const role of ['nurse', 'front_desk', 'on_call', 'doctor', 'clinical_lead', 'editor', 'website']) {
   const email = `${role}@example.com`;
-  r = await admin('POST', 'admin/users', { name: `Test ${role} ਨਰਸ`, email, role: 'editor', worlds: ['mc'], ...(role !== 'editor' && { staffRole: role, clinician: role === 'nurse' }) });
+  r = await admin('POST', 'admin/users', { name: `Test ${role} ਨਰਸ`, email, role: 'editor', worlds: ['mc'], ...(!['editor', 'website'].includes(role) && { staffRole: role, clinician: role === 'nurse' }) });
   people[role] = Object.assign(client(), { id: r.data.user?.id, user: r.data.user });
   await people[role]('POST', 'auth/login', { email, password: r.data.tempPassword });
   await people[role]('POST', 'auth/password', { current: r.data.tempPassword, next: 'another-pass-1' });
@@ -51,7 +70,7 @@ const routes = [...src.matchAll(/\['(GET|POST|PUT|DELETE)', \/\^(admin.*?)\$\/,/
   .replace(/\\\//g, '/').replace(/\\\./g, '.').replaceAll('(\\d+)', '1').replace('(hi|pa)', 'hi').replace('([a-z0-9-]+)', 'x').replace('([0-9a-f-]{36})', UUID)]);
 ok(routes.length >= 55 && !routes.some(([, p]) => /[()\\]/.test(p)), 'the route list was read', routes.length);
 // What each hospital role may reach; everything else must be 401 or 403.
-const MAY = { anyone: ['admin/stats'], emergencies: ['nurse', 'on_call', 'clinical_lead'] };
+const MAY = { anyone: ['admin/stats', 'admin/connect'], emergencies: ['nurse', 'on_call', 'clinical_lead'] };
 const leaks = [];
 for (const [method, path] of routes) {
   const body = method === 'GET' ? undefined : { world: 'mc', title: 'x', ids: [] };
@@ -78,6 +97,43 @@ r = await admin('PUT', `admin/users/${people.editor.id}`, { staffRole: null, wor
 ok(r.data.user?.staffRole === null && r.data.user.worlds[0] === 'mc', 'back to editor', r.data);
 r = await admin('GET', 'admin/access-log');
 ok(r.data.entries.some(e => e.detail.endsWith(': editor to on_call') && e.role === 'admin'), 'role changes are in the access log', r.data);
+
+/* ---------- the signed link, both ways ---------- */
+const VECTOR = { method: 'POST', path: '/bridge/ops/drafts/1', body: '{"action":"approve"}', staff: '{"id":"7","name":"\\u0a28","role":"nurse","clinician":true}' };
+ok(signHeaders('test-secret-test-secret-test-secret', VECTOR, 1767000000000)['x-florem-signature'] === 'caec5c7174d7fb4c589ff1a1f508e16f4fee6abcb4b35aad80ccd8c0607bd82e', "signatures match one made by Connect's own code");
+
+r = await people.nurse('GET', 'admin/connect');
+const call = connect.calls.at(-1);
+ok(r.data.link === 'ok' && call.signed && call.who.role === 'nurse' && call.who.clinician && call.who.name === 'Test nurse ਨਰਸ' && call.who.id === String(people.nurse.id), 'a call names the nurse, with a Punjabi name intact', { r, call });
+ok((await admin('GET', 'admin/connect')).data.link === 'ok' && connect.calls.at(-1).who.role === 'admin', 'an admin acts on Connect as admin');
+const before = connect.calls.length;
+r = await people.website('GET', 'admin/connect');
+ok(r.data.link === null && connect.calls.length === before, 'a website editor never reaches Connect', r);
+ok(!JSON.stringify([r, await admin('GET', 'admin/connect'), await anon('GET', 'health')]).includes(SECRET), 'the secret is in no answer');
+for (const [name, answer] of [['a refused signature', () => [401]], ['a crash', () => [500, 'boom']], ['a web page instead of data', () => [200, '<html>']]]) {
+  connect.answer = answer;
+  r = await people.nurse('GET', 'admin/connect');
+  ok(r.status === 200 && r.data.link === 'down' && r.data.message, `${name} shows as not working`, r);
+}
+connect.answer = null;
+
+const feed = async ({ secret = SECRET, at = Date.now(), path = '/api/bridge/events', body = JSON.stringify({ type: 'emergency.created', id: UUID, item: { summary: 'PATIENT WORDS' } }), sent = body } = {}) =>
+  (await fetch(`${BASE}/api/bridge/events`, { method: 'POST', body: sent, headers: signHeaders(secret, { method: 'POST', path, body }, at) })).status;
+ok((await feed()) === 204, "Connect's feed is accepted");
+ok((await people.nurse('GET', 'admin/connect')).data.lastEventAt, 'and its time is kept');
+ok((await feed({ secret: 'another-secret-another-secret-12345' })) === 401, 'wrong secret refused');
+ok((await feed({ at: Date.now() - 6 * 60_000 })) === 401, 'old timestamp refused');
+ok((await feed({ at: Date.now() + 6 * 60_000 })) === 401, 'future timestamp refused');
+ok((await feed({ sent: '{"type":"x","id":"y"}' })) === 401, 'changed body refused');
+ok((await feed({ path: '/api/bridge/other' })) === 401, 'signature for another path refused');
+ok((await anon('POST', 'bridge/events', { type: 'x', id: 'y' })).status === 401, 'unsigned refused');
+ok((await feed({ body: '{}' })) === 400, 'a signed message that is not an event is refused');
+
+/* ---------- Connect switched off (last: it stays off) ---------- */
+fakeConnect.closeAllConnections();
+await new Promise(r => fakeConnect.close(r));
+r = await people.nurse('GET', 'admin/connect');
+ok(r.data.link === 'down', 'Connect switched off shows as not working', r);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
