@@ -186,6 +186,7 @@ const chat = { id: UUID, phone: '919800000003', name: 'Asha', no_call: true, tak
 connect.answer = req => (req.method === 'POST' ? [204] : req.url.endsWith('/inbox') ? [200, [{ conversation_id: UUID, phone: '919800000003', last_text: 'her words', last_at: 'T1' }]] : [200, chat]);
 r = await admin('GET', `admin/chats/${UUID}`);
 ok(r.data.chat?.messages[0].text === 'Private: with the nurse' && r.data.chat.noCall && !JSON.stringify(r.data).includes('98000'), "a chat shows Connect's private line as it is, and no number", r);
+ok(r.data.chat.phone === null && r.data.chat.openEmergency === null, 'a chat says when the open cases could not be read', r);
 ok((await people.nurse('POST', `admin/chats/${UUID}/takeover`, { on: true })).status === 200 && connect.calls.at(-1).body === '{"on":true}', 'taking over reaches Connect');
 ok((await people.nurse('POST', `admin/chats/${UUID}/messages`, { text: ' Are you safe? ' })).status === 200 && connect.calls.at(-1).body === '{"text":"Are you safe?"}', 'a message reaches Connect');
 ok((await people.nurse('POST', `admin/chats/${UUID}/messages`, { text: ' ' })).status === 422, 'an empty message is refused');
@@ -277,6 +278,12 @@ ok(race.filter(x => x.status === 200).length === 1 && race.filter(x => x.status 
 const won = race.findIndex(x => x.status === 200), mine = race[won].data;
 ok(mine.payment === null && typeof mine.bookingId === 'string' && mine.start === at(2, '10:00'), 'the booking answers as agreed', mine);
 ok((await bridge('/bookings', her(won))).data.bookingId === mine.bookingId, 'the same request again gives the same booking');
+const herChat = (no_call, cases) => { connect.answer = req => [200, req.url.endsWith('/emergencies') ? cases : { ...chat, phone: her(won).phone, no_call }]; return people.nurse('GET', `admin/chats/${UUID}`); };
+r = (await herChat(false, [])).data.chat;
+ok(r.phone === her(won).phone && r.openEmergency === false && r.bookings.length === 1 && r.bookings[0].start === at(2, '10:00') && !('phone' in r.bookings[0]), 'a chat brings her booking, and her number when a call is safe', r);
+r = await herChat(true, [{ id: UUID, conversation_id: UUID, kind: 'emergency', category: 'bleeding', no_call: false, call_unsafe: true, phone: her(won).phone, created_at: 'T1' }]);
+ok(r.data.chat.openEmergency.createdAt === 'T1' && r.data.chat.bookings.length === 1 && !JSON.stringify(r.data).includes('98000'), 'on a do-not-phone chat the booking and the open case bring no number', r);
+connect.answer = null;
 ok(!(await slots(2)).includes(at(2, '10:00')) && !(await slots(2, 'video')).includes(at(2, '10:00')), 'a booked time is gone, for video too');
 for (const start of [at(2, '10:10'), at(2, '15:00'), at(-1, '10:00'), 'soon']) ok([400, 409].includes((await bridge('/bookings', her(5, { start }))).status), `refused time ${start.slice(0, 16)}`);
 ok((await bridge('/bookings', her(5, { start: at(2, '11:00'), phone: '12345' }))).status === 400, 'a wrong phone number is refused');
@@ -350,6 +357,11 @@ r = await people.doctor('GET', `admin/chats/${CTX}`);
 ok(r.data.chat?.noCall && r.data.chat.messages[0].text === 'Hello' && !JSON.stringify(r.data).includes('98000'), 'her chat says do not phone, and has no number', r);
 for (const [says, shown] of [[undefined, true], [false, false]]) { desk[`/conversations/${CTX}`].no_call = says; ok((await people.doctor('GET', `admin/chats/${CTX}`)).data.chat.noCall === shown, `no_call ${says}: ${shown ? 'counts as unsafe' : 'safe to phone'}`); }
 ok((await people.doctor('GET', `admin/chats/${UUID}`)).status === 404, "a colleague's chat stays closed");
+const beside = [];
+for (const [doctorCode, time] of [['OTHER', '10:00'], ['FLRM', '11:00']]) beside.push((await bridge('/bookings', her(9, { doctorCode, start: at(20, time), phone: '919800000009' }))).data.bookingId);
+r = (await people.doctor('GET', `admin/chats/${CTX}`)).data.chat;
+ok(beside.every(Boolean) && r.bookings.length === 1 && r.bookings[0].id === beside[0] && !('phone' in r.bookings[0]), "a doctor's chat brings her booking in their own diary only", r);
+for (const bookingId of beside) await bridge('/bookings/cancel', { bookingId });
 ok((await people.doctor('GET', 'admin/answers')).data.questions?.[0].chatId === CTX && (await people.doctor('GET', 'admin/callbacks')).data.callbacks?.[0].phone, "a doctor's questions and call-backs");
 await people.doctor('POST', `admin/callbacks/${UUID}`, { reached: true, note: 'x' });
 ok(connect.calls.at(-1).body === '{"status":"called","note":"x"}', 'a doctor records a call');

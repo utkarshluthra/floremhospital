@@ -62,6 +62,10 @@ const I = {
   up: svg('<path d="m6 15 6-6 6 6"/>'),
   down: svg('<path d="m6 9 6 6 6-6"/>'),
   download: svg('<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>'),
+  video: svg('<rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 11 6-4v10l-6-4z"/>'),
+  lock: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+  alert: svg('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.01"/>'),
+  nophone: svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2M3 21 21 3"/>'),
   calendar: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
   chart: svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
 };
@@ -1994,56 +1998,114 @@ async function bookingDialog(day, after) {
 /* ================= diaries ================= */
 const WEEK = [[1, 'Monday'], [2, 'Tuesday'], [3, 'Wednesday'], [4, 'Thursday'], [5, 'Friday'], [6, 'Saturday'], [0, 'Sunday']];
 const HMODE = { both: 'Visit and video', visit: 'Visit only', video: 'Video only' };
-async function viewDiaries(main) {
+const plusDays = (day, n) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10);
+const shortDay = day => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const dayHours = (d, day) => d.hours.filter(h => h.day === new Date(day).getUTCDay()).sort((a, b) => a.from.localeCompare(b.from));
+/** 09:00 as "9 am", 17:30 as "5:30 pm". */
+const clock = t => { const [h, m] = t.split(':'); return `${h % 12 || 12}${m === '00' ? '' : `:${m}`} ${h < 12 ? 'am' : 'pm'}`; };
+/** "video only" says something only where the doctor takes both. */
+const kindOf = (d, h) => (d.offersVideo && h.mode !== 'both' ? HMODE[h.mode].toLowerCase() : '');
+
+async function viewDiaries(main, week) {
   const { diaries } = await api('GET', 'admin/diaries');
-  main.innerHTML = `<div class="topline"><div><h1>Diaries and hours</h1><p>When each doctor can be booked. The WhatsApp assistant offers only these times.</p></div><button class="btn btn-primary" id="dadd2">${I.plus}Add a diary</button></div>
-    <div class="egrid" data-screen="diaries">${diaries.map(d => `<article class="ecard plain" data-id="${d.id}"><header><h2>${esc(d.name)}</h2><span class="chip">${esc(d.code)}</span></header>
-      <p class="ekind">${d.active ? `${d.slotMinutes} minutes each. ${d.offersVideo ? 'Visit and video' : 'Visits only'}${d.visitFee ? `, visit ₹${d.visitFee}` : ''}${d.offersVideo && d.videoFee ? `, video ₹${d.videoFee}` : ''}` : 'Closed: not offered to anyone'}</p>
-      <ul class="hours">${WEEK.map(([n, name]) => { const h = d.hours.filter(x => x.day === n).sort((a, b) => a.from.localeCompare(b.from)); return h.length ? `<li><b>${name}</b> ${h.map(x => `${x.from} to ${x.to}${x.mode === 'both' ? '' : ` (${HMODE[x.mode].toLowerCase()})`}`).join(', ')}</li>` : ''; }).join('') || '<li>No hours yet</li>'}</ul>
-      <div><b>Days off</b><span class="chips" style="margin-top:6px">${d.daysOff.map(x => `<span class="chip">${esc(dayName(x))}<button data-off="${x}" aria-label="Remove day off ${esc(dayName(x))}">${I.x}</button></span>`).join('') || 'None coming up'}</span></div>
-      <footer><span class="eacts"><input class="input" type="date" min="${istToday()}" aria-label="Day off to add" style="width:auto"><button class="btn btn-line btn-sm" data-addoff>Add day off</button></span><button class="btn btn-line btn-sm" data-edit>Edit</button></footer></article>`).join('') || '<div class="empty-state"><h3>No diaries yet</h3><p>Add one for each doctor who takes appointments, and one for the hospital.</p></div>'}</div>`;
-  const again = () => viewDiaries(main).catch(ex => toast(ex.message, { bad: true }));
-  $('#dadd2').onclick = () => diaryDialog(null, again);
-  $$('.ecard[data-id]', main).forEach(card => {
-    const d = diaries.find(x => x.id === Number(card.dataset.id));
-    const off = async (method, day) => {
-      try {
-        const r = await api(method, `admin/diaries/${d.id}/days-off/${day}`, {});
-        if (method === 'PUT' && r.bookings) await confirmDialog({ title: `${r.bookings} booked on this day`, body: 'The day off is saved and no new bookings are taken. Those already booked are not told: move or cancel them under Bookings.', ok: 'I will do that', cancel: 'Close' });
-        again();
-      } catch (ex) { toast(ex.message, { bad: true }); }
-    };
-    card.querySelector('[data-edit]').onclick = () => diaryDialog(d, again);
-    card.querySelector('[data-addoff]').onclick = () => { const v = card.querySelector('input[type=date]').value; if (v) off('PUT', v); else toast('Choose a day first.', { bad: true }); };
-    $$('[data-off]', card).forEach(b => (b.onclick = () => off('DELETE', b.dataset.off)));
+  const today = istToday(), monday = d => plusDays(d, -((new Date(d).getUTCDay() + 6) % 7));
+  week = monday(week || today);
+  const days = WEEK.map((_, i) => plusDays(week, i));
+  const cell = (d, day) => {
+    const off = d.daysOff.includes(day), hours = dayHours(d, day);
+    const said = off ? 'Day off' : hours.map(h => `${clock(h.from)} to ${clock(h.to)}${kindOf(d, h) ? `, ${kindOf(d, h)}` : ''}`).join('; ') || 'No hours';
+    return `<td data-label="${WEEK[days.indexOf(day)][1].slice(0, 3)} ${shortDay(day)}" class="${day === today ? 'today' : ''}"><button type="button" class="dcell ${off ? 'off' : hours.length ? '' : 'none'}" data-day="${day}" aria-label="${esc(d.name)}, ${dayName(day)}: ${said}. Change">
+      ${off ? '<b>Day off</b>' : hours.map(h => `<span><b>${clock(h.from)} – ${clock(h.to)}</b>${kindOf(d, h) ? `<small>${h.mode === 'video' ? I.video : ''}${kindOf(d, h)}</small>` : ''}</span>`).join('') || 'No hours'}</button></td>`;
+  };
+  const row = d => {
+    const later = d.daysOff.filter(x => !days.includes(x));
+    return `<tr data-id="${d.id}" class="${d.active ? '' : 'closed'}"><th scope="row"><div class="dname"><b>${esc(d.name)}</b><button class="btn btn-line btn-sm" data-edit aria-label="Edit ${esc(d.name)}">Edit</button></div>
+      <p>${d.shared ? 'Shared by the hospital: no doctor of its own' : esc(d.about || 'No line about this doctor yet')}</p>
+      <span class="chips">${d.active ? '' : '<span class="chip hot">Closed for booking</span>'}<span class="chip ${d.offersVideo ? 'video' : 'novideo'}">${d.offersVideo ? `${I.video}Video ${d.videoFee ? `₹${d.videoFee}` : 'free'}` : 'No video'}</span><span class="chip">Visit ${d.visitFee ? `₹${d.visitFee}` : 'fee not set'}</span><span class="chip">${d.slotMinutes} min</span></span>
+      ${later.length ? `<p>Also off: ${later.slice(0, 3).map(shortDay).join(', ')}${later.length > 3 ? ` and ${later.length - 3} more` : ''}</p>` : ''}</th>${days.map(x => cell(d, x)).join('')}</tr>`;
+  };
+  main.innerHTML = `<div class="topline"><div><h1>Diaries and hours</h1><p>When each doctor can be booked. The WhatsApp assistant offers only these times. Choose a day to change it.</p></div><button class="btn btn-primary" id="dadd2">${I.plus}Add a diary</button></div>
+    <div class="filters dweek"><button class="btn btn-line btn-sm" data-week="-7" ${week <= monday(today) ? 'disabled' : ''}>Week before</button><b role="status">${shortDay(days[0])} to ${shortDay(days[6])}</b><button class="btn btn-line btn-sm" data-week="7">Next week</button>
+      <label class="dgo"><span>Go to</span><input class="input" type="date" min="${today}" value="${week < today ? today : week}"></label></div>
+    <div data-screen="diaries">${diaries.length ? `<table class="dtable"><thead><tr><th scope="col">Doctor</th>${days.map((x, k) => `<th scope="col" class="${x === today ? 'today' : ''}">${WEEK[k][1].slice(0, 3)}<small>${x === today ? 'Today' : shortDay(x)}</small></th>`).join('')}</tr></thead>
+      <tbody>${diaries.map(row).join('')}</tbody></table>` : '<div class="empty-state"><h3>No diaries yet</h3><p>Add one for each doctor who takes appointments, and one with the code FLRM for the hospital.</p></div>'}</div>`;
+  const again = (w = week, focus) => viewDiaries(main, w).then(() => focus && $(focus, main)?.focus()).catch(ex => toast(ex.message, { bad: true }));
+  $('#dadd2').onclick = () => diaryDialog(null, () => again());
+  $$('[data-week]', main).forEach(b => (b.onclick = () => again(plusDays(week, Number(b.dataset.week)), `[data-week="${b.dataset.week}"]:not([disabled])`)));
+  $('.dgo input', main).onchange = e => { if (e.target.value) again(e.target.value < today ? today : e.target.value, '.dgo input'); };
+  $$('tr[data-id]', main).forEach(tr => {
+    const d = diaries.find(x => x.id === Number(tr.dataset.id));
+    tr.querySelector('[data-edit]').onclick = () => diaryDialog(d, () => again(week, `tr[data-id="${d.id}"] [data-edit]`));
+    $$('[data-day]', tr).forEach(b => (b.onclick = () => dayDialog(d, b.dataset.day, () => again(week, `tr[data-id="${d.id}"] [data-day="${b.dataset.day}"]`))));
   });
 }
 
-function diaryDialog(x, after) {
-  const line = (h = { day: 1, from: '10:00', to: '14:00', mode: 'both' }) => `<div class="hline"><select class="select" data-h="day" aria-label="Day">${WEEK.map(([n, name]) => `<option value="${n}" ${n === h.day ? 'selected' : ''}>${name}</option>`).join('')}</select>
-    <input class="input" type="time" data-h="from" value="${h.from}" aria-label="From" required><input class="input" type="time" data-h="to" value="${h.to}" aria-label="To" required>
-    <select class="select" data-h="mode" aria-label="Kind">${Object.entries(HMODE).map(([k, v]) => `<option value="${k}" ${k === h.mode ? 'selected' : ''}>${v}</option>`).join('')}</select><button type="button" class="icon-btn" data-rm aria-label="Remove this line">${I.x}</button></div>`;
-  const d = openDialog(`<h2>${x ? `Edit ${esc(x.name)}` : 'Add a diary'}</h2><form id="yf">
-    <label class="field"><span>Doctor or diary name</span><input class="input" name="name" value="${esc(x?.name || '')}" required maxlength="100"></label>
-    <label class="field"><span>About, one line (optional)</span><input class="input" name="about" value="${esc(x?.about || '')}" maxlength="80" placeholder="e.g. Pregnancy and high-risk care"><small>Women read this on WhatsApp when they choose a doctor.</small></label>
-    <label class="field"><span>Code</span><input class="input" name="code" value="${esc(x?.code || '')}" required maxlength="20"><small>The WhatsApp assistant must use the same code.</small></label>
-    <label class="field"><span>Minutes for each appointment</span><input class="input" type="number" name="slot" min="5" max="240" value="${x?.slotMinutes || 15}" required></label>
-    <label class="field"><span>Visit fee in rupees</span><input class="input" type="number" name="vfee" min="0" value="${x?.visitFee ?? ''}"><small>Women can pay it on WhatsApp or at Florem. Empty: paying on WhatsApp is not offered.</small></label>
-    <label class="check"><input type="checkbox" name="video" ${x?.offersVideo ? 'checked' : ''}><span>Offers video consultations</span></label>
-    <label class="field"><span>Video fee in rupees (empty: free)</span><input class="input" type="number" name="fee" min="0" value="${x?.videoFee ?? ''}"></label>
-    <div class="field"><span>Weekly hours, India time</span><div id="hlines">${(x?.hours || [undefined]).map(line).join('')}</div><button type="button" class="btn btn-line btn-sm" id="hadd">${I.plus}Add hours</button></div>
-    <label class="check"><input type="checkbox" name="active" ${x?.active === false ? '' : 'checked'}><span>Open for booking</span></label>
-    <div class="notice bad" id="yErr" role="alert" hidden></div>
-    <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form>`, { wide: true });
-  const f = d.querySelector('#yf'), box = d.querySelector('#hlines');
-  box.onclick = e => e.target.closest('[data-rm]')?.closest('.hline').remove();
-  d.querySelector('#hadd').onclick = () => box.insertAdjacentHTML('beforeend', line());
+/** One day of one doctor: take it off, alone or with the days after it, or change that weekday's hours. */
+function dayDialog(d, day, after) {
+  const off = d.daysOff.includes(day), past = day < istToday(), weekday = dayName(day).split(',')[0], hours = dayHours(d, day);
+  const dlg = openDialog(`<h2>${esc(d.name)}</h2><p>${dayName(day)}. ${off ? 'Day off.' : hours.length ? `Hours ${hours.map(h => `${clock(h.from)} to ${clock(h.to)}`).join(' and ')}.` : 'No hours on this weekday.'}</p>
+    <form id="dayf">${past ? '<p class="ekind">This day has passed.</p>' : off ? '' : `<label class="field"><span>Off until and including</span><input class="input" type="date" name="until" min="${day}" max="${plusDays(day, 59)}" value="${day}" required><small>Leave it as it is for this one day. No new bookings are taken on days off.</small></label>`}
+    <div class="notice bad" id="dayErr" role="alert" hidden></div>
+    <div class="dlg-acts"><button type="button" class="btn btn-line" data-hours>Change ${weekday} hours</button>${past ? '' : `<button class="btn btn-primary">${off ? 'Open this day again' : 'Take off'}</button>`}</div></form>`);
+  const f = dlg.querySelector('#dayf');
+  dlg.querySelector('[data-hours]').onclick = () => diaryDialog(d, after, new Date(day).getUTCDay());
   f.onsubmit = async e => {
     e.preventDefault();
-    const hours = $$('.hline', box).map(l => { const v = k => l.querySelector(`[data-h=${k}]`).value; return { day: Number(v('day')), from: v('from'), to: v('to'), mode: v('mode') }; });
-    const data = { name: f.name.value, about: f.about.value, code: f.code.value, slotMinutes: f.slot.value, offersVideo: f.video.checked, visitFee: f.vfee.value, videoFee: f.fee.value, active: f.active.checked, hours };
+    const btn = f.querySelector('.btn-primary');
+    busy(btn, true);
+    let booked = 0, x = day;
+    try {
+      if (off) await api('DELETE', `admin/diaries/${d.id}/days-off/${day}`, {});
+      else for (; x <= f.until.value; x = plusDays(x, 1)) booked += (await api('PUT', `admin/diaries/${d.id}/days-off/${x}`, {})).bookings;
+    } catch (ex) {
+      const el = dlg.querySelector('#dayErr'); el.textContent = `${x > day ? `Saved up to ${dayName(plusDays(x, -1))}, then stopped. ` : ''}${ex.message}`; el.hidden = false;
+      return busy(btn, false);
+    }
+    dlg.close();
+    if (booked) await confirmDialog({ title: `${booked} booked on ${f.until.value > day ? 'these days' : 'this day'}`, body: 'No new bookings are taken. Those already booked are not told: move or cancel them under Bookings.', ok: 'I will do that', cancel: 'Close' });
+    else toast(off ? 'Open for booking again.' : 'Saved as off.');
+    after();
+  };
+}
+
+function diaryDialog(x, after, focusDay = null) {
+  const range = (h = { from: '10:00', to: '14:00', mode: 'both' }) => `<div class="hline"><input class="input" type="time" data-h="from" value="${h.from}" aria-label="From" required><span>to</span><input class="input" type="time" data-h="to" value="${h.to}" aria-label="To" required>
+    <select class="select" data-h="mode" aria-label="Kind">${Object.entries(HMODE).map(([k, v]) => `<option value="${k}" ${k === h.mode ? 'selected' : ''}>${v}</option>`).join('')}</select><button type="button" class="icon-btn" data-rm aria-label="Remove these hours">${I.x}</button></div>`;
+  const d = openDialog(`<h2>${x ? `Edit ${esc(x.name)}` : 'Add a diary'}</h2><form id="yf">
+    <div class="two"><label class="field"><span>Doctor or diary name</span><input class="input" name="name" value="${esc(x?.name || '')}" required maxlength="100"></label>
+    <label class="field"><span>Code</span><input class="input" name="code" value="${esc(x?.code || '')}" required maxlength="20"><small>The WhatsApp assistant uses the same code.</small></label></div>
+    <label class="field"><span>About, one line (optional)</span><input class="input" name="about" value="${esc(x?.about || '')}" maxlength="80" placeholder="e.g. Pregnancy and high-risk care"><small>Women read this on WhatsApp when they choose a doctor.</small></label>
+    <div class="three"><label class="field"><span>Minutes each</span><input class="input" type="number" name="slot" min="5" max="240" value="${x?.slotMinutes || 15}" required></label>
+    <label class="field"><span>Visit fee, ₹</span><input class="input" type="number" name="vfee" min="0" value="${x?.visitFee ?? ''}"><small>Empty: she cannot pay it on WhatsApp.</small></label>
+    <label class="field"><span>Video fee, ₹</span><input class="input" type="number" name="fee" min="0" value="${x?.videoFee ?? ''}"><small>Empty: free.</small></label></div>
+    <div class="dticks"><label class="check"><input type="checkbox" name="video" ${x?.offersVideo ? 'checked' : ''}><span>Takes video consultations</span></label>
+    <label class="check"><input type="checkbox" name="active" ${x?.active === false ? '' : 'checked'}><span>Open for booking</span></label></div>
+    <h3 class="hhead">Weekly hours, India time</h3><div id="hdays">${WEEK.map(([n, name]) => `<div class="hday" data-day="${n}" role="group" aria-label="${name}"><b>${name}</b><div class="hranges">${(x?.hours || []).filter(h => h.day === n).sort((a, b) => a.from.localeCompare(b.from)).map(range).join('')}</div>
+      <span><button type="button" class="btn btn-line btn-sm" data-add aria-label="Add hours on ${name}">${I.plus}Add</button><button type="button" class="btn btn-quiet btn-sm" data-copy aria-label="Copy ${name}'s hours to every day">Copy to every day</button></span></div>`).join('')}</div>
+    <div class="notice bad" id="yErr" role="alert" hidden></div>
+    <div class="dlg-acts dstick"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form>`, { wide: true });
+  const f = d.querySelector('#yf'), box = d.querySelector('#hdays');
+  const read = day => $$('.hline', day).map(l => { const v = k => l.querySelector(`[data-h=${k}]`).value; return { day: Number(day.dataset.day), from: v('from'), to: v('to'), mode: v('mode') }; });
+  box.onclick = e => {
+    const day = e.target.closest('.hday'), b = e.target.closest('button');
+    if (!b) return;
+    if (b.matches('[data-rm]')) { b.closest('.hline').remove(); day.querySelector('[data-add]').focus(); }
+    if (b.matches('[data-add]')) {
+      // After the last hours of the day, or the usual morning.
+      const last = read(day).at(-1), from = last && last.to < '22:00' ? last.to : '10:00';
+      day.querySelector('.hranges').insertAdjacentHTML('beforeend', range({ from, to: last && last.to < '22:00' ? `${String(Number(from.slice(0, 2)) + 2).padStart(2, '0')}${from.slice(2)}` : '14:00', mode: last?.mode || 'both' }));
+      $$('.hline', day).at(-1).querySelector('input').focus();
+    }
+    if (b.matches('[data-copy]')) { const html = read(day).map(range).join(''); $$('.hranges', box).forEach(r => (r.innerHTML = html)); toast(`Every day now has the hours of ${day.querySelector('b').textContent}. Press Save to keep them.`); }
+  };
+  if (focusDay !== null) { const day = box.querySelector(`[data-day="${focusDay}"]`); day.scrollIntoView({ block: 'center' }); (day.querySelector('input') || day.querySelector('[data-add]')).focus(); }
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const data = { name: f.name.value, about: f.about.value, code: f.code.value, slotMinutes: f.slot.value, offersVideo: f.video.checked, visitFee: f.vfee.value, videoFee: f.fee.value, active: f.active.checked, hours: $$('.hday', box).flatMap(read) };
+    const btn = f.querySelector('.dstick .btn-primary');
+    busy(btn, true);
     try { await api(x ? 'PUT' : 'POST', `admin/diaries${x ? `/${x.id}` : ''}`, data); d.close(); toast('Saved.'); after(); }
-    catch (ex) { const el = d.querySelector('#yErr'); el.textContent = ex.message; el.hidden = false; }
+    catch (ex) { const el = d.querySelector('#yErr'); el.textContent = ex.message; el.hidden = false; el.scrollIntoView({ block: 'nearest' }); busy(btn, false); }
   };
 }
 
@@ -2072,21 +2134,80 @@ async function viewReport(main) {
 }
 
 /* ================= one chat ================= */
+const chatDrafts = {}; // half-written replies, kept while the panel is open
+const chatDay = d => { const day = istDayOf(d); return day === istToday() ? 'Today' : day === istToday(-1) ? 'Yesterday' : dayName(day); };
+
+function chatMessages(messages) {
+  let day = '', from = '';
+  return messages.map(m => {
+    const d = chatDay(m.at), who = m.fromHer ? 'Her' : m.by || 'Florem assistant';
+    const head = d !== day ? `<h2 class="cday">${d}</h2>` : '', name = head || who !== from;
+    day = d; from = who;
+    const text = m.text ? esc(m.text) : `<i>${m.template ? `Standard message: ${esc(m.template.replaceAll('_', ' '))}` : 'Photo, voice note or file'}</i>`;
+    return `${head}<div class="cmsg ${m.fromHer ? 'her' : m.by ? 'us staff' : 'us'}${m.private ? ' private' : ''}${name ? ' first' : ''}">${name ? `<b>${m.fromHer ? '' : m.by ? I.users : I.chat}${esc(who)}</b>` : `<span class="sr">${esc(who)}: </span>`}<span>${text}</span><small>${m.private ? `${I.lock}Private, ` : ''}${istTime(m.at)}</small></div>`;
+  }).join('') || '<div class="empty-state"><h3>No messages yet</h3></div>';
+}
+
+function chatSide(c) {
+  const facts = [['Pregnancy', c.weeks ? `${c.weeks} weeks` : (c.stage || '').replaceAll('_', ' ')], ['Age', c.age]].filter(([, v]) => v);
+  const row = b => `<li><b>${dayName(istDayOf(b.start))}, ${istTime(b.start)}</b><span>${esc(b.diaryName)}, ${b.mode === 'video' ? 'video' : 'visit'}</span><span class="chip">${BSTATUS[b.status]}</span>${paidText(b)}
+    ${canOpen('bookings') ? `<a href="#/${state.world}/bookings?day=${istDayOf(b.start)}">See this day</a>` : ''}</li>`;
+  const e = c.openEmergency;
+  return `${e ? `<section class="calarm"><h2>${I.alert}${e.kind === 'emergency' ? 'Emergency open' : 'Distress case open'}</h2><p>Waiting ${waited(e.createdAt)}. Writing here does not close it.</p><a class="btn btn-line btn-sm" href="#/${state.world}/emergencies">Go to the case</a></section>`
+    : e === null ? '<section class="calarm"><p>Connect did not say if she has an open emergency. Look under Emergencies.</p></section>' : ''}
+    <section><h2>Her details</h2><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}
+      <dt>Phone</dt><dd>${c.noCall ? '<b class="ewarn">Do not phone</b>' : c.phone ? `<a href="tel:+${esc(c.phone)}">${intlPhone(esc(c.phone))}</a>` : 'Not shown'}</dd></dl></section>
+    <section><h2>Bookings</h2>${c.bookings.length ? `<ul>${c.bookings.map(row).join('')}</ul>` : '<p>She has no booking.</p>'}</section>`;
+}
+
 async function viewChat(main, id) {
-  main.innerHTML = `<div class="topline"><div><a class="btn btn-quiet btn-sm" href="#/${state.world}/chats">${I.back}Chats</a><h1 id="cname">Chat</h1><p id="cfacts"></p></div></div>
-    <div class="notice bad efail" id="cfail" role="alert" hidden></div><div class="notice bad efail" id="cnocall" hidden>DO NOT PHONE. She may be hurt at home and has not said that a call is safe. Answer her only here.${isNurse() ? '<br><button class="btn btn-line btn-sm" type="button" id="csafe" style="margin-top:10px">A call is safe now</button>' : ''}</div>
-    <div class="chat" id="cmsgs" data-screen="chat" tabindex="0" aria-label="Messages"></div><div id="cbar"></div>
-    <form class="cform" id="cform" hidden><label class="field"><span>Your message. She reads it on WhatsApp as “Florem: …”</span><textarea class="textarea" name="text" maxlength="2000" rows="3" required></textarea></label>
-      <button class="btn btn-primary">Send</button></form>`;
+  main.innerHTML = `<div class="chatpage"><header class="chead"><a class="icon-btn" href="#/${state.world}/chats" aria-label="Back to chats">${I.back}</a>
+      <div class="cwho"><h1 id="cname">Chat</h1><p id="cfacts"></p></div><div class="cstate" id="cstate" role="status"></div>
+      <button class="btn btn-line btn-sm" id="cinfo" type="button" aria-expanded="false" aria-controls="cside">Details</button></header>
+    <section class="cconv" aria-label="Conversation">
+      <div class="cstrip" id="cfail" role="alert" hidden></div>
+      <div class="cstrip stop" id="cnocall" hidden>${I.nophone}<p><b>DO NOT PHONE.</b> She may be hurt at home and has not said that a call is safe. Answer her only here.</p>${isNurse() ? '<button class="btn btn-sm" type="button" id="csafe">A call is safe now</button>' : ''}</div>
+      <div class="cscroll" id="cmsgs" data-screen="chat" tabindex="0" role="region" aria-label="Messages"><div class="empty-state">Loading…</div></div>
+      <form class="cform" id="cform"><button class="btn btn-primary btn-sm cnew" id="cnew" type="button" hidden>${I.down}New message</button><div class="cbar" id="cbar"></div>
+        <div class="cwrite" id="cwrite"><label class="sr" for="ctext">Your message to her</label><textarea class="textarea" id="ctext" name="text" maxlength="2000" rows="2" placeholder="Write to her. She reads it as “Florem: …”" aria-describedby="chint" required></textarea>
+          <button class="btn btn-primary">Send</button><small id="chint">Ctrl and Enter sends</small></div></form></section>
+    <aside class="chatside" id="cside" aria-label="About her"></aside></div>`;
   const here = () => main.contains($('#cmsgs')) && location.hash.includes(id);
-  const failed = (why = '') => { $('#cfail').hidden = !why; if (why) $('#cfail').textContent = `NOT CONNECTED. ${why} New messages may be missing. Trying again every 10 seconds.`; };
-  const url = `admin/chats/${id}`;
-  let shown = null, busyNow = false;
+  const failed = (why = '') => { $('#cfail').hidden = !why; const t = why && `NOT CONNECTED. ${why} New messages may be missing. Trying again every 10 seconds.`; if ($('#cfail').textContent !== t) $('#cfail').textContent = t; };
+  const url = `admin/chats/${id}`, box = $('#cmsgs'), form = $('#cform');
+  let shown = null, busyNow = false, cur = null;
+  const atEnd = () => box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  const toEnd = () => { box.scrollTop = box.scrollHeight; $('#cnew').hidden = true; };
+  box.onscroll = () => { if (atEnd()) $('#cnew').hidden = true; };
+  $('#cnew').onclick = toEnd;
+  form.text.value = chatDrafts[id] || '';
+  form.text.oninput = () => { chatDrafts[id] = form.text.value; };
+  form.text.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); form.requestSubmit(); } };
+  $('#cinfo').onclick = e => { const open = $('.chatpage').classList.toggle('info'); e.currentTarget.setAttribute('aria-expanded', open); };
 
   const paint = c => {
+    const first = !cur, stay = !first && !atEnd(), more = !first && c.messages.length > cur.messages.length;
+    cur = c;
     $('#cname').textContent = c.name || 'Name not given';
     $('#cfacts').textContent = herFacts(c);
+    $('#cstate').innerHTML = `<span class="chip ${c.takenOver ? 'mine' : ''}">${c.takenOver ? `${I.users}${esc(c.takenOverBy || 'Staff')} has this chat` : `${I.chat}The assistant is answering`}</span>${c.openEmergency ? `<span class="chip hot">${I.alert}${c.openEmergency.kind === 'emergency' ? 'Emergency open' : 'Distress case open'}</span>` : ''}`;
     $('#cnocall').hidden = !c.noCall;
+    const top = box.scrollTop;
+    box.innerHTML = chatMessages(c.messages);
+    $('#cside').innerHTML = chatSide(c);
+    $('#cwrite').hidden = !c.canReply;
+    form.querySelector('.cwrite .btn').textContent = c.takenOver ? 'Send' : 'Take over and send';
+    $('#cbar').innerHTML = !c.canReply ? `<p><b>You cannot write to her now.</b> She has not written in the last 24 hours, and WhatsApp allows no messages after that.${c.noCall ? ' Do not phone her: ask the clinical lead.' : ''}</p>`
+      : c.takenOver ? `<p>The assistant is silent. Hand the chat back when you have finished.</p><button class="btn btn-line btn-sm" type="button" data-take>Hand back to the assistant</button>`
+      : '<p>The assistant answers her until you take over.</p><button class="btn btn-line btn-sm" type="button" data-take>Take over the chat</button>';
+    // After the form has its height, so that the newest message is in view.
+    if (stay) { box.scrollTop = top; if (more) $('#cnew').hidden = false; } else toEnd();
+    const t = $('[data-take]', main);
+    if (t) t.onclick = async () => {
+      busy(t, true);
+      try { await api('POST', `${url}/takeover`, { on: !c.takenOver }); } catch (ex) { toast(ex.message, { bad: true }); }
+      await load(); busy(t, false); if (!c.takenOver && here()) form.text.focus();
+    };
     const safe = $('#csafe');
     if (safe) safe.onclick = async () => {
       // What the nurse has read when deciding: if she writes meanwhile, Connect refuses.
@@ -2095,19 +2216,6 @@ async function viewChat(main, id) {
       try { await api('POST', `${url}/call-safe`, { seen }); toast('Recorded. She can be phoned again.'); }
       catch (ex) { toast(`NOT changed. ${ex.message}`, { bad: true, ms: 9000 }); }
       load();
-    };
-    const box = $('#cmsgs');
-    box.innerHTML = c.messages.map(m => `<div class="cmsg ${m.fromHer ? 'her' : 'us'}${m.private ? ' private' : ''}"><small>${m.fromHer ? 'Her' : esc(m.by || 'Florem assistant')}, ${fmtDateTime(m.at)}</small>${esc(m.text ?? (m.template ? 'Standard message' : 'Photo, voice note or file'))}</div>`).join('') || '<div class="empty-state">No messages yet.</div>';
-    box.scrollTop = box.scrollHeight;
-    $('#cform').hidden = !(c.takenOver && c.canReply);
-    $('#cbar').innerHTML = !c.canReply ? `<div class="notice">She has not written in the last 24 hours, so WhatsApp does not let Florem write to her now.${c.noCall ? ' Do not phone her: ask the clinical lead.' : ''}</div>`
-      : c.takenOver ? `<div class="notice">The assistant is silent while ${esc(c.takenOverBy || 'staff')} has this chat. Hand it back when you have finished. <button class="btn btn-line btn-sm" type="button" data-take>Hand back to the assistant</button></div>`
-      : '<div class="notice">The assistant is answering her. Take over to write to her yourself. <button class="btn btn-primary btn-sm" type="button" data-take>Take over the chat</button></div>';
-    const t = $('[data-take]', main);
-    if (t) t.onclick = async () => {
-      busy(t, true);
-      try { await api('POST', `${url}/takeover`, { on: !c.takenOver }); } catch (ex) { toast(ex.message, { bad: true }); }
-      await load(); if (!c.takenOver) $('#cform textarea')?.focus();
     };
   };
   const load = async () => {
@@ -2121,18 +2229,22 @@ async function viewChat(main, id) {
         shown = now;
         failed();
       }
-    } catch (e) { if (here()) failed(e.status ? e.message : 'This computer cannot reach the website.'); }
+    } catch (e) { if (here()) { if (!cur) box.innerHTML = ''; failed(e.status ? e.message : 'This computer cannot reach the website.'); } }
     busyNow = false;
   };
-  $('#cform').onsubmit = async e => {
+  form.onsubmit = async e => {
     e.preventDefault();
-    const f = e.target, btn = f.querySelector('button');
-    if (!f.text.value.trim()) return;
+    const btn = form.querySelector('.cwrite .btn'), text = form.text.value;
+    if (!text.trim() || !cur || btn.disabled) return;
     busy(btn, true);
-    try { await api('POST', `${url}/messages`, { text: f.text.value }); f.text.value = ''; toast('Sent.'); }
-    catch (ex) { toast(`Not confirmed as sent. ${ex.message} Look at the chat before you send it again.`, { bad: true, ms: 9000 }); }
+    try {
+      if (!cur.takenOver) await api('POST', `${url}/takeover`, { on: true });
+      await api('POST', `${url}/messages`, { text });
+      delete chatDrafts[id]; form.text.value = ''; toEnd();
+    } catch (ex) { toast(`Not confirmed as sent. ${ex.message} Look at the chat before you send it again.`, { bad: true, ms: 9000 }); }
     busy(btn, false);
-    load();
+    if (!here()) return;
+    await load(); form.text.focus();
   };
   viewTimer = setInterval(load, 10_000);
   await load();
