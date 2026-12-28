@@ -1,6 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
+  "git": {
+    "deploymentEnabled": {
+      "claude/connect-staff-panel": false
+    }
+  },
   "regions": [
     "sin1"
   ],

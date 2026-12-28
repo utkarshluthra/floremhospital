@@ -1,0 +1,40 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Florem Hospital's public website (English, Hindi, Punjabi) plus the staff editor at `/admin`. One Vercel project, plain JavaScript (ESM, Node 22), no framework or bundler. `README.md` describes every feature and the deployment steps.
+
+## Deployment
+
+Vercel deploys from GitHub: production from `main`, and a preview for any other branch unless `git.deploymentEnabled` in `vercel.json` turns it off. The tables are created and updated by the first request a deployment serves (`lib/migrate.js`).
+
+## Commands
+
+```bash
+npm ci
+# Local site on a throwaway in-memory Postgres (PGlite), no accounts needed
+DEV_DB_MEMORY=1 PORT=3100 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=changeme1234 npm run dev
+# In another shell: 81 end-to-end API checks against that server
+BASE=http://localhost:3100 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=changeme1234 npm test
+```
+
+- Without `DEV_DB_MEMORY`, data persists in `.devdata/pg`; uploads always go to `.devdata/uploads`. Delete `.devdata/` to start fresh.
+- If `DATABASE_URL`/`POSTGRES_URL` or a `BLOB_*` variable is set, the dev server uses the **real** service. Leave them unset for local work.
+- `npm test` is one sequential script (`scripts/smoke-test.mjs`): no single-test option, and it writes data, so run it against a fresh server.
+- There is no lint, typecheck or build step and no CI workflow.
+
+## Architecture
+
+**Request path.** `vercel.json` rewrites `/api/*`, `/careers`, `/blog/:slug` and `/sitemap.xml` to the single function `api/router.js` with the original path in `?__path=`. It loads `lib/routes.js`, whose `ROUTES` table (`[method, regex, handler, opts]`, plus `CAREER_ROUTES` and `MEDIA_ROUTES`) picks the handler. Handlers take `(request, url, params)`, return a web `Response` through `json()`, and throw `HttpError` for expected failures. Everything else in `public/` is static. `scripts/dev-server.mjs` reads the same `vercel.json`, so routing and headers match production.
+
+**Access control is per handler.** There is no middleware: every admin handler calls `requireUser(req, { admin | world | perm })` from `lib/auth.js`. That call also requires the `X-Florem: 1` header on writes (CSRF) and enforces the forced password change. Roles are only `admin` and `editor`; editors get workspaces (`worlds`: `mc` = Ob/Gyn, `care` = Blue) and `perms` (`PERMS` in `lib/auth.js`). `admin` passes every check. Changing someone's access bumps `token_version`, which signs them out.
+
+**Database.** `lib/db.js` exposes `q()` and `one()`, one statement per call over Neon's HTTP driver, with no transactions. Prevent races with constraints or a single conditional statement. The dev server swaps in PGlite through `globalThis.__FLOREM_DEV_DB__`.
+
+**Migrations.** `lib/migrate.js` runs on the first request of each function instance. To change the schema, append idempotent statements to `SCHEMA` and raise `VERSION`; the whole list is replayed. `CREATE TABLE IF NOT EXISTS` does not alter an existing table, so changed columns or CHECKs need their own `ALTER`. One-off data changes claim a key in `meta`.
+
+**Admin screens.** One vanilla JS file, `public/admin/admin.js`, styled by `admin.css`. Hash routes are `#/<world>/<view>`. A new screen needs a nav link in `renderShell()`, a branch in `route()` and a `viewX(main)` function; follow `viewQueries`. Reuse `api()`, `toast()`, `openDialog()`, `confirmDialog()` and the CSS variables, which switch per workspace. Pass user text through `esc()`. `/admin` has a strict CSP: no inline scripts, and requests only to this site and Vercel Blob. Refresh is by polling (`viewTimer`), not push.
+
+**Public pages.** `public/index.html`, `public/hi/` and `public/pa/` are generated from `design-source/`; edit the source there, not only the output. The build also needs original photos kept outside the repository (README, "Changing the public site's design"). Articles, doctors, jobs and replaced photos load from the API at run time.
+
+**Phone numbers.** Call-back requests store 10 digits without the country code.
