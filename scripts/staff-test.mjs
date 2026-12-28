@@ -285,6 +285,11 @@ ok((await bridge('/bookings/reschedule', { bookingId: mine.bookingId, start: at(
 ok((await people.front_desk('POST', 'admin/bookings', { diaryId: diary.id, mode: 'visit', start: at(4, '11:00'), name: 'Second Caller', phone: '9800000201' })).status === 409, 'the front desk cannot take a WhatsApp booking\'s time');
 r = await people.nurse('GET', `admin/bookings?day=${day(4)}`);
 ok(r.data.bookings?.length === 2 && r.data.canEdit, 'the day shows both bookings', r);
+ok(r.data.numbersHidden && r.data.bookings.every(b => b.phone === null), 'when Connect cannot say who must not be phoned, no number is shown', r);
+connect.answer = req => (req.url.endsWith('/do-not-phone') ? [200, ['919800000200']] : null);
+r = await people.front_desk('GET', `admin/bookings?day=${day(4)}`);
+ok(!r.data.numbersHidden && r.data.bookings.find(b => b.name === 'Phone Caller').callUnsafe && !JSON.stringify(r.data).includes('919800000200') && r.data.bookings.some(b => b.phone), 'a woman who must not be phoned is marked, without her number', r);
+connect.answer = null;
 r = await bridge('/bookings/cancel', { bookingId: mine.bookingId });
 ok(r.data.refund === null && (await bridge('/bookings/cancel', { bookingId: mine.bookingId })).status === 200 && (await slots(4)).includes(at(4, '11:00')), 'cancelling frees the time, and may be repeated', r);
 for (const id of ['x', UUID]) ok((await bridge('/bookings/cancel', { bookingId: id })).status === 404, 'an unknown booking is 404');

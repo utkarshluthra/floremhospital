@@ -1831,7 +1831,9 @@ async function viewBookings(main) {
     catch (ex) { if ($('#berr')) { $('#berr').hidden = false; $('#berr').textContent = `The bookings could not be loaded. ${ex.message} What you see may be out of date.`; } return; }
     if (!$('#blist') || asked !== day) return;
     canEdit = r.canEdit;
-    $('#berr').hidden = true; $('#badd').hidden = !canEdit;
+    $('#berr').hidden = !r.numbersHidden;
+    if (r.numbersHidden) $('#berr').textContent = 'Phone numbers are hidden: Connect is not answering, so this site cannot tell who must not be phoned. Ask the nurse before you call anyone.';
+    $('#badd').hidden = !canEdit;
     $('#bday').textContent = `${dayName(day)}. ${r.bookings.filter(b => b.status !== 'cancelled').length} booked.`;
     $('#blist').innerHTML = r.bookings.length ? r.bookings.map(b => bookingRow(b, canEdit)).join('') : '<div class="empty-state"><h3>No bookings on this day</h3></div>';
     bindBookings($('#blist'), r.bookings, load);
@@ -1847,7 +1849,7 @@ async function viewBookings(main) {
 
 const istDayOf = d => new Date(new Date(d).getTime() + 330 * 60_000).toISOString().slice(0, 10);
 const bookingRow = (b, canEdit) => `<div class="brow st-${b.status}" data-id="${esc(b.id)}"><b class="bt">${istTime(b.start)}</b>
-  <span><b>${esc(b.name)}</b><small>${b.age ? `Age ${b.age}. ` : ''}<a href="tel:+${esc(b.phone)}">${intlPhone(esc(b.phone))}</a></small></span>
+  <span><b>${esc(b.name)}</b><small>${b.age ? `Age ${b.age}. ` : ''}${b.callUnsafe ? '<b class="ewarn">Do not phone her. Ask the nurse.</b>' : b.phone ? `<a href="tel:+${esc(b.phone)}">${intlPhone(esc(b.phone))}</a>` : 'Number hidden'}</small></span>
   <span>${esc(b.diaryName)}<small>${b.mode === 'video' ? 'Video' : 'Visit'}, ${BSOURCE[b.source]}</small></span>
   <span><span class="chip">${b.status === 'held' && new Date(b.holdUntil) < new Date() ? 'Not paid in time' : BSTATUS[b.status]}</span>${b.fee ? `<small>₹${b.fee}${b.refund ? (b.refundedAt ? ', refunded' : ', <b class="ewarn">refund due</b>') : b.paidAt ? ' paid' : ' not paid'}</small>` : ''}${b.untold ? '<small class="ewarn">She has not been told yet. Trying again.</small>' : ''}${b.note ? `<small>${esc(b.note)}</small>` : ''}</span>
   <span class="menu">${canEdit && ['booked', 'held'].includes(b.status) ? `<button class="icon-btn" data-menu aria-label="Actions for ${esc(b.name)}">${I.more}</button><div class="menu-pop">
@@ -1865,7 +1867,7 @@ function bindBookings(list, rows, load) {
       } catch (ex) { toast(ex.message, { bad: true }); }
       load();
     };
-    const tell = chat ? 'She is told on WhatsApp.' : 'She did not book on WhatsApp, so tell her yourself.';
+    const tell = chat ? 'She is told on WhatsApp.' : b.callUnsafe ? 'She must not be phoned now: ask the nurse how to tell her.' : 'She did not book on WhatsApp, so tell her yourself.';
     bindMenu(row, {
       attended: () => act('attended', null, 'Recorded.'),
       missed: async () => { if (await confirmDialog({ title: `${esc(b.name)} did not come?`, body: chat ? 'She gets one “we missed you” message and goes on the call-back list.' : 'Nothing is sent to her.', ok: 'Yes, record it' })) act('no-show', null, 'Recorded.'); },

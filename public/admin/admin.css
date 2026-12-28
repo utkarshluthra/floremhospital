@@ -707,6 +707,7 @@ a.ecard:hover{border-color:var(--ink)}
 .brow{display:grid;grid-template-columns:90px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
 .brow:first-child{border-top:0}
 .brow small{display:block;color:var(--muted);font-size:13px}
+.brow .ewarn{color:var(--bad)}
 .brow .bt{font-variant-numeric:tabular-nums}
 .brow.st-cancelled{opacity:.55}
 @media (max-width:760px){.brow{grid-template-columns:72px 1fr}.brow>:nth-child(n+3){grid-column:2}}
