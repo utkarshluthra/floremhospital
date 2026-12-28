@@ -304,6 +304,7 @@ async function signOut() {
 // Hospital staff have no article workspace; their screens use the Ob/Gyn colours.
 const writes = () => state.user.worlds.length > 0;
 const allowed = w => (writes() ? state.user.worlds.includes(w) : w === 'mc');
+const isNurse = () => state.user.role !== 'admin' && state.user.staffRole === 'nurse';
 const canOpen = s => (state.user.screens || []).includes(s);
 const STAFF_ROLE = { nurse: 'Nurse', front_desk: 'Front desk', on_call: 'On-call', doctor: 'Doctor', clinical_lead: 'Clinical lead' };
 const roleName = u => (u.role === 'admin' ? 'Admin' : STAFF_ROLE[u.staffRole] || 'Editor');
@@ -1640,7 +1641,7 @@ function emergencyCard(c, canMiss) {
     <header><h2>${title}</h2><b>Waiting ${waited(c.createdAt)}</b></header>
     <p class="ekind">${esc(kind)}</p>${c.summary ? `<p class="esum">${esc(c.summary)}</p>` : ''}
     ${contact}
-    ${c.chatId ? `<a class="btn ${c.noCall ? 'btn-primary' : 'btn-line'}" href="#/${state.world}/chat/${esc(c.chatId)}">${I.chat}Open the chat</a>` : ''}
+    ${c.chatId ? `<a class="btn ${c.noCall ? 'btn-primary' : 'btn-line'}" href="#/${state.world}/chat/${esc(c.chatId)}">${I.chat}${(c.noCall || c.callUnsafe) && isNurse() ? 'Open the chat, or decide if a call is safe' : 'Open the chat'}</a>` : ''}
     <footer><small>Since ${fmtDateTime(c.createdAt)}. ${c.alertedAt === undefined ? '' : `${c.alertedAt ? 'Staff phone alerted' : '<b>No staff phone was alerted</b>'}${c.escalatedAt ? ', then the next people' : ''}.`}${c.missedAt ? ' <b>Could not be reached</b>; the next people are told.' : ''}</small>
       ${c.noCall || c.missedAt || !canMiss ? '' : '<button class="btn btn-line" data-missed>Could not reach</button>'}<button class="btn btn-line" data-done>${c.noCall ? 'Answered in the chat' : 'Called back'}</button></footer></article>`;
 }
@@ -1721,7 +1722,7 @@ const viewAnswers = main => liveList(main, {
   danger: 'Questions may be waiting.',
   paint(list, rows, load) {
     state.waiting = rows.length; paintCounts();
-    const mine = state.user.role !== 'admin' && state.user.staffRole === 'nurse';
+    const mine = isNurse();
     list.querySelector(':scope > .empty-state')?.remove();
     // A card in use is never redrawn: an answer half written must stay.
     $$('.ecard', list).filter(el => !rows.some(q => q.id === el.dataset.id)).forEach(el => {
@@ -2046,7 +2047,7 @@ async function viewReport(main) {
 /* ================= one chat ================= */
 async function viewChat(main, id) {
   main.innerHTML = `<div class="topline"><div><a class="btn btn-quiet btn-sm" href="#/${state.world}/chats">${I.back}Chats</a><h1 id="cname">Chat</h1><p id="cfacts"></p></div></div>
-    <div class="notice bad efail" id="cfail" role="alert" hidden></div><div class="notice bad efail" id="cnocall" hidden>DO NOT PHONE. She may be hurt at home and has not said that a call is safe. Answer her only here.</div>
+    <div class="notice bad efail" id="cfail" role="alert" hidden></div><div class="notice bad efail" id="cnocall" hidden>DO NOT PHONE. She may be hurt at home and has not said that a call is safe. Answer her only here.${isNurse() ? '<br><button class="btn btn-line btn-sm" type="button" id="csafe" style="margin-top:10px">A call is safe now</button>' : ''}</div>
     <div class="chat" id="cmsgs" data-screen="chat" tabindex="0" aria-label="Messages"></div><div id="cbar"></div>
     <form class="cform" id="cform" hidden><label class="field"><span>Your message. She reads it on WhatsApp as “Florem: …”</span><textarea class="textarea" name="text" maxlength="2000" rows="3" required></textarea></label>
       <button class="btn btn-primary">Send</button></form>`;
@@ -2059,6 +2060,15 @@ async function viewChat(main, id) {
     $('#cname').textContent = c.name || 'Name not given';
     $('#cfacts').textContent = herFacts(c);
     $('#cnocall').hidden = !c.noCall;
+    const safe = $('#csafe');
+    if (safe) safe.onclick = async () => {
+      // What the nurse has read when deciding: if she writes meanwhile, Connect refuses.
+      const seen = c.messages.findLast(m => m.fromHer)?.at;
+      if (!(await confirmDialog({ title: 'Is a call safe for her now?', body: 'Say yes only if you are sure, for example because she told you so. All staff then see her number and can phone her again. This does not close her case. Your name is recorded.', ok: 'Yes, a call is safe', cancel: 'No, do not phone', danger: true }))) return;
+      try { await api('POST', `${url}/call-safe`, { seen }); toast('Recorded. She can be phoned again.'); }
+      catch (ex) { toast(`NOT changed. ${ex.message}`, { bad: true, ms: 9000 }); }
+      load();
+    };
     const box = $('#cmsgs');
     box.innerHTML = c.messages.map(m => `<div class="cmsg ${m.fromHer ? 'her' : 'us'}${m.private ? ' private' : ''}"><small>${m.fromHer ? 'Her' : esc(m.by || 'Florem assistant')}, ${fmtDateTime(m.at)}</small>${esc(m.text ?? (m.template ? 'Standard message' : 'Photo, voice note or file'))}</div>`).join('') || '<div class="empty-state">No messages yet.</div>';
     box.scrollTop = box.scrollHeight;

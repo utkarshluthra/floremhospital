@@ -190,8 +190,13 @@ ok((await people.nurse('POST', `admin/chats/${UUID}/takeover`, { on: true })).st
 ok((await people.nurse('POST', `admin/chats/${UUID}/messages`, { text: ' Are you safe? ' })).status === 200 && connect.calls.at(-1).body === '{"text":"Are you safe?"}', 'a message reaches Connect');
 ok((await people.nurse('POST', `admin/chats/${UUID}/messages`, { text: ' ' })).status === 422, 'an empty message is refused');
 for (const role of ['front_desk', 'website']) ok((await people[role]('GET', `admin/chats/${UUID}`)).status === 403, `${role} cannot open a chat`);
+const safe = (who, body = { seen: '2026-12-28T10:00:00.000Z' }) => people[who]('POST', `admin/chats/${UUID}/call-safe`, body);
+ok((await safe('nurse')).status === 200 && connect.calls.at(-1).path === `/bridge/ops/conversations/${UUID}/call-safe` && connect.calls.at(-1).body === '{"seen":"2026-12-28T10:00:00.000Z"}' && connect.calls.at(-1).who.role === 'nurse', 'a nurse decides that a call is safe');
+const asked = connect.calls.length;
+for (const role of ['on_call', 'clinical_lead', 'front_desk', 'doctor', 'website']) ok((await safe(role)).status === 403, `${role} does not`);
+ok((await admin('POST', `admin/chats/${UUID}/call-safe`, { seen: '2026-12-28T10:00:00.000Z' })).status === 403 && (await safe('nurse', {})).status === 400 && connect.calls.length === asked, 'nor an admin, nor a nurse who has not read the chat; Connect is not asked');
 r = (await admin('GET', 'admin/access-log')).data.entries;
-ok(r.some(e => e.action === 'chat opened' && e.role === 'admin') && r.some(e => e.action === 'message sent' && e.role === 'nurse') && !JSON.stringify(r).includes('safe?'), 'opening and writing are logged, without the words');
+ok(r.some(e => e.action === 'decided that a call is safe' && e.role === 'nurse') && r.some(e => e.action === 'chat opened' && e.role === 'admin') && r.some(e => e.action === 'message sent' && e.role === 'nurse') && !JSON.stringify(r).includes('safe?'), 'opening and writing are logged, without the words');
 
 /* ---------- questions ---------- */
 const draft = { id: UUID, conversation_id: UUID, question: 'swollen feet?', draft: 'Rest.', private: false, tier: 'amber', phone: '919800000003', name: 'Asha', created_at: new Date().toISOString() };
