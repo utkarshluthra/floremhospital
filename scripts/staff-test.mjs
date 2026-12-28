@@ -21,7 +21,7 @@ const fakeConnect = http.createServer(async (req, res) => {
   const signed = verifySignature(SECRET, { method: req.method, path: req.url, body, staff }, req.headers['x-florem-timestamp'], req.headers['x-florem-signature']);
   const who = JSON.parse(staff || 'null');
   connect.calls.push({ method: req.method, path: req.url, body, who, signed });
-  const [status, out] = !signed ? [401] : connect.answer?.(req) || (req.url === '/bridge/ops/me' ? [200, who] : [404]);
+  const [status, out] = !signed ? [401] : connect.answer?.(req) || ({ '/bridge/ops/me': [200, who], '/bridge/ops/emergencies': [200, []] }[req.url] || [404]);
   res.writeHead(status, { 'content-type': 'application/json' });
   res.end(out === undefined ? '' : typeof out === 'string' ? out : JSON.stringify(out));
 });
@@ -129,11 +129,48 @@ ok((await feed({ path: '/api/bridge/other' })) === 401, 'signature for another p
 ok((await anon('POST', 'bridge/events', { type: 'x', id: 'y' })).status === 401, 'unsigned refused');
 ok((await feed({ body: '{}' })) === 400, 'a signed message that is not an event is refused');
 
+/* ---------- emergencies ---------- */
+const row = (n, over) => ({ id: UUID.replace(/^1/, n), kind: 'emergency', category: 'bleeding_in_pregnancy', summary: '20 weeks. "bleeding"', created_at: new Date().toISOString(), doctor_alerted_at: null, ops_alerted_at: null, doctor_code: null, phone: `91980000000${n}`, ...over });
+const open = [row(2), row(3, { kind: 'distress', category: 'distress_no_call' }), row(4, { kind: 'distress', category: 'distress' }), row(5, { kind: 'distress', category: 'something_new' }), row(6, { phone: '919800000003' })];
+connect.answer = req => (req.url === '/bridge/ops/emergencies' ? [200, open] : /called-back$/.test(req.url) ? [204] : null);
+for (const role of ['nurse', 'on_call', 'clinical_lead']) ok((await people[role]('GET', 'admin/emergencies')).data.cases?.length === 5, `${role} sees every open case`);
+ok((await admin('GET', 'admin/emergencies')).data.cases?.length === 5, 'an admin sees every open case');
+for (const role of ['front_desk', 'doctor', 'website']) {
+  const n = connect.calls.length;
+  ok((await people[role]('GET', 'admin/emergencies')).status === 403 && (await people[role]('POST', `admin/emergencies/${UUID}/called-back`, {})).status === 403 && connect.calls.length === n, `${role} is refused before Connect is asked`);
+}
+r = await people.nurse('GET', 'admin/emergencies');
+const [bleeding, unsafe, distress, unknown, same] = r.data.cases;
+ok(bleeding.phone === '919800000002' && !bleeding.noCall && !bleeding.callUnsafe, 'an emergency can be phoned');
+ok(unsafe.noCall && unsafe.phone === null, 'a do-not-phone case carries no number');
+ok(!distress.noCall && distress.phone, 'a distress case that may be phoned has its number');
+ok(unknown.noCall && unknown.phone === null, 'an unknown kind of case is do-not-phone');
+ok(same.callUnsafe, 'an emergency of a woman with a do-not-phone case is marked');
+ok((await people.nurse('GET', 'admin/connect')).data.open === 5, 'the menu count matches');
+r = await admin('GET', 'admin/access-log');
+ok(r.data.entries.filter(e => e.action === 'case seen' && e.role === 'nurse').length === 5, 'each case seen is logged once, not at every refresh', r.data.entries.length);
+ok(r.data.entries.some(e => e.action === 'case seen' && e.role === 'admin'), 'admins are logged too');
+ok(!/bleeding|98000/.test(JSON.stringify(r.data)), 'the log holds no patient details');
+r = await people.nurse('POST', `admin/emergencies/${UUID}/called-back`, {});
+ok(r.status === 200 && connect.calls.at(-1).path === `/bridge/ops/emergencies/${UUID}/called-back` && connect.calls.at(-1).who.role === 'nurse', 'a call-back reaches Connect in the name of the nurse', r);
+for (const [name, answer] of [['an error', () => [500]], ['a refused signature', () => [401]], ['an object instead of a list', () => [200, {}]], ['an empty body', () => [200]]]) {
+  connect.answer = answer;
+  r = await people.nurse('GET', 'admin/emergencies');
+  ok(r.status === 502 && r.data.code === 'connect_down' && !r.data.cases, `${name} is a failure, not an empty list`, r);
+}
+connect.answer = () => [500];
+const logged = (await admin('GET', 'admin/access-log')).data.entries.length;
+r = await people.nurse('POST', `admin/emergencies/${UUID}/called-back`, {});
+ok(r.status === 502 && (await admin('GET', 'admin/access-log')).data.entries.length === logged, 'a call-back that failed is not reported or logged as done', r);
+connect.answer = null;
+
 /* ---------- Connect switched off (last: it stays off) ---------- */
 fakeConnect.closeAllConnections();
 await new Promise(r => fakeConnect.close(r));
 r = await people.nurse('GET', 'admin/connect');
 ok(r.data.link === 'down', 'Connect switched off shows as not working', r);
+r = await people.nurse('GET', 'admin/emergencies');
+ok(r.status === 502 && !r.data.cases, 'Connect switched off is a failure on the emergency screen', r);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

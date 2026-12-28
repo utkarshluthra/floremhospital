@@ -333,6 +333,7 @@ function renderShell() {
       <div class="logo"><img src="/assets/img/florem-logo.png" alt="Florem Hospital"><small>Website<br>editor</small></div>
       ${writes() ? `<div class="wswitch"><p>Workspace</p>${tile('mc')}${tile('care')}</div>` : ''}
       <nav class="rnav">
+        ${canOpen('emergencies') ? `<a href="#" data-view="emergencies">${I.phone}Emergencies<em data-emerg></em></a><hr>` : ''}
         ${writes() ? `<a href="#" data-view="articles">${I.doc}Articles</a>
         <a href="#" data-view="new">${I.plus}New article</a>
         <a href="#" data-view="labels">${I.tag}Labels</a>
@@ -416,7 +417,8 @@ async function route() {
   main.innerHTML = '';
   scrollTo(0, 0);
   try {
-    if (view === 'articles') await viewArticles(main);
+    if (view === 'emergencies' && canOpen('emergencies')) await viewEmergencies(main);
+    else if (view === 'articles') await viewArticles(main);
     else if (view === 'new') await viewEditor(main, null);
     else if (view === 'edit' && id) await viewEditor(main, Number(id));
     else if (view === 'labels') await viewLabels(main);
@@ -440,13 +442,20 @@ async function route() {
 
 // The WhatsApp assistant's link, always in sight: a silent failure would look like a quiet day.
 async function refreshLink() {
-  const el = $('#clink');
-  if (!el) return;
+  if (!$('#clink')) return;
   let r;
   try { r = await api('GET', 'admin/connect', undefined, { timeout: 15_000 }); } catch { r = { link: 'down', message: 'This site did not answer.' }; }
-  el.classList.toggle('bad', r.link !== 'ok');
-  el.textContent = r.link === 'ok' ? 'Connect: working' : 'Connect: NOT WORKING';
-  el.title = r.link === 'ok' ? '' : r.message;
+  paintLink(r.link === 'ok', r.open, r.message);
+}
+function paintLink(ok, open, message = '') {
+  const el = $('#clink');
+  if (!el) return;
+  const text = ok ? 'Connect: working' : 'Connect: NOT WORKING';
+  el.classList.toggle('bad', !ok);
+  if (el.textContent !== text) el.textContent = text;
+  el.title = ok ? '' : message;
+  state.emergencies = ok ? open : '?';
+  paintCounts();
 }
 
 async function refreshStats() {
@@ -468,7 +477,9 @@ function paintCounts() {
   if (t) t.textContent = s?.trash ? s.trash : '';
   const qn = $('[data-qnew]'), n = state.queriesNew || 0;
   if (qn) { qn.textContent = n || ''; qn.classList.toggle('hot', n > 0); }
-  document.title = `${n ? `(${n}) ` : ''}Website editor | Florem Hospital`;
+  const em = $('[data-emerg]'), open = canOpen('emergencies') ? state.emergencies : 0;
+  if (em) { em.textContent = open || ''; em.classList.toggle('hot', !!open); }
+  document.title = `${open === '?' ? 'CONNECT NOT WORKING | ' : open ? `${open} EMERGENC${open === 1 ? 'Y' : 'IES'} | ` : ''}${n ? `(${n}) ` : ''}Website editor | Florem Hospital`;
 }
 // Keep the new-request count fresh while the editor is open.
 setInterval(() => { if (state.user && !document.hidden) refreshStats(); }, 60_000);
@@ -1582,6 +1593,75 @@ function userDialog(u, after) {
       else { const r = await api('POST', 'admin/users', { ...data, email: f.email.value }); after(); showTempPassword(r.user, r.tempPassword); }
     } catch (ex) { const el = d.querySelector('#uErr'); el.textContent = ex.message; el.hidden = false; }
   };
+}
+
+/* ================= emergencies ================= */
+const waited = d => { const m = Math.max(0, Math.floor((Date.now() - new Date(d)) / 60_000)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+const intlPhone = p => /^91\d{10}$/.test(p) ? `+91 ${p.slice(2, 7)} ${p.slice(7)}` : `+${p}`;
+
+function emergencyCard(c) {
+  const title = c.noCall ? 'DO NOT PHONE' : c.kind === 'emergency' ? 'Emergency' : 'Distress';
+  const kind = c.noCall ? 'She may be hurt at home and has not said that a call is safe' : c.kind === 'emergency' ? String(c.category || '').replaceAll('_', ' ') : 'Promised a call from the nurse';
+  const contact = c.noCall
+    ? '<p class="ewarn">Do not call or send her a message from another phone. Answer her only in her WhatsApp chat with Florem. Replying from this screen is not available yet.</p>'
+    : !c.phone ? '<p class="ewarn">There is no phone number for this case.</p>'
+    : c.callUnsafe ? `<p class="ewarn">She also has a DO NOT PHONE case: someone at home may answer. Ask the clinical lead before calling ${intlPhone(c.phone)}.</p>`
+    : `<a class="btn btn-primary" href="tel:+${esc(c.phone)}">${I.phone}Call ${intlPhone(esc(c.phone))}</a>`;
+  return `<article class="ecard ${c.noCall ? 'nocall' : c.kind === 'emergency' ? 'urgent' : ''}" data-id="${esc(c.id)}">
+    <header><h2>${title}</h2><b>Waiting ${waited(c.createdAt)}</b></header>
+    <p class="ekind">${esc(kind)}</p><p class="esum">${esc(c.summary || 'No details.')}</p>
+    ${contact}
+    <footer><small>Since ${fmtDateTime(c.createdAt)}. ${c.alertedAt ? 'Staff phone alerted' : '<b>No staff phone was alerted</b>'}${c.escalatedAt ? ', then the next people' : ''}.</small>
+      <button class="btn btn-line" data-done>${c.noCall ? 'Answered in the chat' : 'Called back'}</button></footer></article>`;
+}
+
+async function viewEmergencies(main) {
+  main.innerHTML = `<div class="topline"><div><h1>Emergencies</h1><p>Women waiting for Florem. A case stays here until someone records that she was called back or answered.</p></div>
+    <span class="when" id="eat"></span></div><div class="notice bad efail" id="efail" role="alert" hidden></div><div class="egrid" id="elist" aria-live="off"><div class="empty-state">Loading…</div></div>`;
+  let shown = null, lastOk = null, busyNow = false;
+  const load = async () => {
+    if (busyNow) return;
+    busyNow = true;
+    let cases = null, why = '';
+    try { cases = (await api('GET', 'admin/emergencies', undefined, { timeout: 15_000 })).cases; if (!Array.isArray(cases)) throw new Error('The answer was not a list.'); }
+    catch (e) { cases = null; why = e.status ? e.message : 'This computer cannot reach the website.'; }
+    busyNow = false;
+    const list = $('#elist');
+    if (!list || !main.contains(list)) return; // another screen is open
+    const fail = $('#efail');
+    fail.hidden = !!cases;
+    list.classList.toggle('stale', !cases);
+    if (!cases) {
+      const text = `NOT CONNECTED. ${why} ${lastOk ? `The cases below are from ${lastOk} and may be out of date: do not phone a distress case until the connection is back.` : 'The cases cannot be shown.'} There may be emergencies waiting: check the emergency phone. Trying again every 10 seconds.`;
+      if (fail.textContent !== text) fail.textContent = text;
+      if (!lastOk) list.innerHTML = '';
+      else if (!list.querySelector('.ecard')) list.innerHTML = '<div class="empty-state"><h3>Not known</h3><p>The connection was lost, so new cases would not show here.</p></div>';
+      shown = null;
+      paintLink(false, 0, why);
+      return;
+    }
+    lastOk = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', second: '2-digit' }).format(new Date());
+    $('#eat').textContent = `Updated ${lastOk}`;
+    paintLink(true, cases.length);
+    const html = cases.map(emergencyCard).join('') || '<div class="empty-state"><h3>No open emergencies</h3><p>Connected to Connect. New cases appear here within about 10 seconds.</p></div>';
+    if (html === shown) return;
+    shown = html;
+    const focused = document.activeElement?.closest?.('.ecard')?.dataset.id;
+    list.innerHTML = html;
+    $$('.ecard', list).forEach(card => {
+      const c = cases.find(x => x.id === card.dataset.id), btn = card.querySelector('[data-done]');
+      if (c.id === focused) btn.focus();
+      btn.onclick = async () => {
+        if (!(await confirmDialog({ title: c.noCall ? 'Was she answered in the chat?' : 'Did you speak to her?', body: `<b>${esc(c.summary || '')}</b><br>This closes the case for everyone. If nobody has reached her yet, leave it open.`, ok: c.noCall ? 'Yes, she was answered' : 'Yes, she was called back', cancel: 'No, leave it open' }))) return;
+        try { await api('POST', `admin/emergencies/${c.id}/called-back`); toast('Recorded. The case is closed.'); }
+        catch (ex) { toast(`NOT recorded. ${ex.message}`, { bad: true }); }
+        load();
+      };
+    });
+  };
+  // Keeps running in a background tab, so the tab title shows a new case.
+  viewTimer = setInterval(load, 10_000);
+  await load();
 }
 
 /* ================= access log ================= */

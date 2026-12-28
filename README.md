@@ -29,6 +29,7 @@ Everything runs as one Vercel project:
 | `vercel.json` | Routes, security headers and function settings |
 | `scripts/dev-server.mjs` | Runs everything locally with a built-in database. No accounts needed |
 | `scripts/smoke-test.mjs` | 81 end-to-end API checks |
+| `scripts/staff-test.mjs` | Checks of staff roles, the Connect link and emergencies |
 | `design-source/` | Template, styles, scripts and Hindi/Punjabi translations that the three public pages are built from (see "Changing the public site's design") |
 
 ## Deploy on Vercel (about 15 minutes)
@@ -75,7 +76,10 @@ After the admin account exists, the `ADMIN_*` variables aren't used again. You c
 - **Written by.** Every article names its author, chosen from the doctors list only. An article can't be published without one, and the doctor's name, speciality and photo appear on the article. A doctor who has written articles can't be removed until those articles are given another author (or you confirm removal, which clears the byline). **The 13 existing articles have no doctor yet; pick one the next time each is updated.**
 - **Version history.** Every save keeps a version (the latest 80 per language). History shows who saved what and when, compares any version with the editor (added text in green, removed in red) and restores it into the editor. Nothing changes on the site until you save or publish again.
 - **Hindi and Punjabi.** The tabs above the cover switch between English, हिन्दी and ਪੰਜਾਬੀ. Each language has its own title, summary and text, and is published separately; cover, labels and author are shared. "Start from the English text" copies the English in to translate over; "Draft with Claude" (if `ANTHROPIC_API_KEY` is set) writes a first draft. Readers of the Hindi or Punjabi site see the English article until that language is live. **Someone fluent should read every translation, especially medical advice, before it goes live.**
+- **Emergencies.** Open emergencies and distress cases from the WhatsApp assistant, refreshed every 10 seconds, for nurses, on-call staff, clinical leads and admins. A case stays until someone records that she was called back or answered. A **DO NOT PHONE** card has no number: she may be hurt at home and is answered only in her chat. If the link is down, the screen says so and never shows an empty list.
+- **Access log** (admins). Who saw or closed which case, and who changed someone's role, admins included.
 - **Insights.** Visits per day, pages viewed, call-back requests, taps on call, WhatsApp and directions, where visitors came from (Google, WhatsApp, Instagram and so on), phone versus desktop, language, and the most-read articles, for 7, 30, 90 or 365 days. Counting is cookieless: no banner is needed, nothing personal is stored, and visits are kept 13 months. Give access under Team.
+- **Hospital staff.** Under Team, choose Nurse, Front desk, On-call, Doctor or Clinical lead instead of Editor. They get no articles, only the patient screens for their role.
 - **Team.** Admins add people under Team and choose which workspaces they can use, and whether they can see call-back requests or edit doctors. Request access is off by default because it shows patients' phone numbers. New people get a temporary password, with a ready message to send on WhatsApp, and must set their own password at first sign-in. Switching someone off signs them out at once.
 
 ## The call-back form
