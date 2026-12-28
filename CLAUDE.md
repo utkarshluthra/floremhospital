@@ -31,6 +31,8 @@ BASE=http://localhost:3100 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=changeme
 
 **Connect link.** `lib/connect.js` signs calls to the WhatsApp assistant, Florem Pregnancy Connect, and checks its signed `POST /api/bridge/events`. Add a patient screen through `callConnect()` or `connectList()` with `requireUser(req, { screen })`. Store no chat, question or case on this site, and show a failed call as a failure, never as an empty list.
 
+**Calendar.** `lib/calendar.js` owns free times, booking and moving; Connect reaches it through `lib/bridge-bookings.js`, staff through `lib/bookings.js`. The exclusion constraint `bookings_no_overlap` is what prevents double booking; turn its error (23P01) into a 409. Times are India time, stored as `timestamptz`.
+
 **Database.** `lib/db.js` exposes `q()` and `one()`, one statement per call over Neon's HTTP driver, with no transactions. Prevent races with constraints or a single conditional statement. The dev server swaps in PGlite through `globalThis.__FLOREM_DEV_DB__`.
 
 **Migrations.** `lib/migrate.js` runs on the first request of each function instance. To change the schema, append idempotent statements to `SCHEMA` and raise `VERSION`; the whole list is replayed. `CREATE TABLE IF NOT EXISTS` does not alter an existing table, so changed columns or CHECKs need their own `ALTER`. One-off data changes claim a key in `meta`.
@@ -39,4 +41,4 @@ BASE=http://localhost:3100 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=changeme
 
 **Public pages.** `public/index.html`, `public/hi/` and `public/pa/` are generated from `design-source/`; edit the source there, not only the output. The build also needs original photos kept outside the repository (README, "Changing the public site's design"). Articles, doctors, jobs and replaced photos load from the API at run time.
 
-**Phone numbers.** Call-back requests store 10 digits without the country code.
+**Phone numbers.** Call-back requests store 10 digits without the country code; bookings store `91XXXXXXXXXX`, the form Connect uses.

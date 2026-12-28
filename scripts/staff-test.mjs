@@ -67,10 +67,10 @@ ok(r.status === 422, 'an unknown hospital role is refused', r);
 const src = (await Promise.all((await import('node:fs')).readdirSync('lib').map(f => readFile(`lib/${f}`, 'utf8')))).join('\n');
 const UUID = '11111111-1111-4111-8111-111111111111';
 const routes = [...src.matchAll(/\['(GET|POST|PUT|DELETE)', \/\^(admin.*?)\$\/,/g)].map(m => [m[1], m[2]
-  .replace(/\\\//g, '/').replace(/\\\./g, '.').replaceAll('(\\d+)', '1').replace('(hi|pa)', 'hi').replace('([a-z0-9-]+)', 'x').replace('([0-9a-f-]{36})', UUID).replace('(called-back|could-not-reach|answered)', 'called-back')]);
+  .replace(/\\\//g, '/').replace(/\\\./g, '.').replaceAll('(\\d+)', '1').replace('(hi|pa)', 'hi').replace('([a-z0-9-]+)', 'x').replace('([0-9a-f-]{36})', UUID).replace('(called-back|could-not-reach|answered)', 'called-back').replace('(\\d{4}-\\d{2}-\\d{2})', '2099-01-01')]);
 ok(routes.length >= 55 && !routes.some(([, p]) => /[()\\]/.test(p)), 'the route list was read', routes.length);
 // What each hospital role may reach; everything else must be 401 or 403.
-const MAY = { callbacks: ['nurse', 'on_call', 'front_desk'], 'whatsapp-report': ['clinical_lead'],  anyone: ['admin/stats', 'admin/connect'], patients: ['nurse', 'on_call', 'clinical_lead'], emergencies: ['nurse', 'on_call', 'clinical_lead', 'front_desk'] };
+const MAY = { bookings: ['nurse', 'on_call', 'clinical_lead', 'front_desk'], diaries: ['clinical_lead', 'front_desk'],  callbacks: ['nurse', 'on_call', 'front_desk'], 'whatsapp-report': ['clinical_lead'],  anyone: ['admin/stats', 'admin/connect'], patients: ['nurse', 'on_call', 'clinical_lead'], emergencies: ['nurse', 'on_call', 'clinical_lead', 'front_desk'] };
 const leaks = [];
 for (const [method, path] of routes) {
   const body = method === 'GET' ? undefined : { world: 'mc', title: 'x', ids: [] };
@@ -79,7 +79,8 @@ for (const [method, path] of routes) {
   for (const role of ['nurse', 'front_desk', 'on_call', 'doctor', 'clinical_lead']) {
     if (MAY.anyone.includes(path)) continue;
     if (/^admin\/(chats|answers)/.test(path) && MAY.patients.includes(role)) continue;
-    if ((MAY[path.match(/^admin\/([a-z-]+)/)[1]] || []).includes(role) && /^admin\/(callbacks|whatsapp)/.test(path)) continue;
+    if ((MAY[path.match(/^admin\/([a-z-]+)/)[1]] || []).includes(role) && /^admin\/(callbacks|whatsapp|bookings|diaries)/.test(path)) continue;
+    if (method === 'GET' && (path === 'admin/diaries' || (path === 'admin/bookings' && role === 'doctor'))) continue; // who works when; a doctor's own diary
     if (/^admin\/emergencies/.test(path) && MAY.emergencies.includes(role)) continue;
     const s = (await people[role](method, url, body)).status;
     if (s !== 403) leaks.push(`${role} ${method} ${path} ${s}`);
@@ -223,6 +224,74 @@ const logged = (await admin('GET', 'admin/access-log')).data.entries.length;
 r = await people.nurse('POST', `admin/emergencies/${UUID}/called-back`, {});
 ok(r.status === 502 && (await admin('GET', 'admin/access-log')).data.entries.length === logged, 'a call-back that failed is not reported or logged as done', r);
 connect.answer = null;
+
+/* ---------- the calendar ---------- */
+connect.answer = null;
+const bridge = async (path, body, secret = SECRET) => {
+  const raw = JSON.stringify(body);
+  const res = await fetch(`${BASE}/api/bridge${path}`, { method: 'POST', body: raw, headers: signHeaders(secret, { method: 'POST', path: `/api/bridge${path}`, body: raw }) });
+  return { status: res.status, data: await res.json().catch(() => null) };
+};
+const every = [0, 1, 2, 3, 4, 5, 6].map(day => ({ day, from: '10:00', to: '12:00', mode: 'both' }));
+const FLRM = { code: 'flrm', name: 'Florem Hospital', slotMinutes: 30, offersVideo: true, hours: every };
+r = await people.front_desk('POST', 'admin/diaries', FLRM);
+const diary = r.data.diary;
+ok(r.status === 201 && diary.code === 'FLRM', 'the front desk adds a diary', r);
+ok((await people.nurse('POST', 'admin/diaries', { ...FLRM, code: 'X1' })).status === 403, 'a nurse cannot change diaries');
+ok((await admin('POST', 'admin/diaries', FLRM)).status === 409, 'a code is used once');
+for (const bad of [{ code: '!' }, { slotMinutes: 0 }, { videoFee: -1 }, { hours: [{ day: 7, from: '10:00', to: '11:00', mode: 'both' }] }, { hours: [{ day: 1, from: '12:00', to: '11:00', mode: 'both' }] }]) ok((await admin('POST', 'admin/diaries', { ...FLRM, code: 'BAD', ...bad })).status === 422, `refused: ${JSON.stringify(bad)}`);
+
+const day = n => new Date(Date.now() + 330 * 60_000 + n * 864e5).toISOString().slice(0, 10);
+const at = (n, time) => new Date(`${day(n)}T${time}:00+05:30`).toISOString();
+const slots = async (n, mode = 'visit') => (await bridge('/slots', { doctorCode: 'FLRM', mode, from: at(n, '00:00'), to: at(n + 1, '00:00') })).data.slots;
+ok(JSON.stringify(await slots(2)) === JSON.stringify(['10:00', '10:30', '11:00', '11:30'].map(t => at(2, t))), 'Connect gets the free times of a day', await slots(2));
+for (const p of ['/slots', '/bookings', '/bookings/reschedule', '/bookings/cancel', '/patients/lookup']) ok((await bridge(p, {}, 'another-secret-another-secret-12345')).status === 401, `${p} refuses a wrong secret`);
+ok((await bridge('/slots', { doctorCode: 'NOPE', mode: 'visit', from: at(1, '00:00'), to: at(2, '00:00') })).status === 404, 'an unknown doctor code is refused');
+const past = await bridge('/slots', { doctorCode: 'FLRM', mode: 'visit', from: at(-3, '00:00'), to: at(400, '00:00') });
+ok(past.data.slots.every(s => Date.parse(s) > Date.now() && Date.parse(s) < Date.now() + 93 * 864e5), 'never a time in the past or far ahead');
+
+const her = (n, over) => ({ doctorCode: 'FLRM', mode: 'visit', start: at(2, '10:00'), phone: `91980000010${n}`, name: `Test ${n}`, age: 28, ...over });
+const race = await Promise.all([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => bridge('/bookings', her(n))));
+ok(race.filter(x => x.status === 200).length === 1 && race.filter(x => x.status === 409).length === 9, 'ten women, one slot: one gets it', race.map(x => x.status));
+const won = race.findIndex(x => x.status === 200), mine = race[won].data;
+ok(mine.payment === null && typeof mine.bookingId === 'string' && mine.start === at(2, '10:00'), 'the booking answers as agreed', mine);
+ok((await bridge('/bookings', her(won))).data.bookingId === mine.bookingId, 'the same request again gives the same booking');
+ok(!(await slots(2)).includes(at(2, '10:00')) && !(await slots(2, 'video')).includes(at(2, '10:00')), 'a booked time is gone, for video too');
+for (const start of [at(2, '10:10'), at(2, '15:00'), at(-1, '10:00'), 'soon']) ok([400, 409].includes((await bridge('/bookings', her(5, { start }))).status), `refused time ${start.slice(0, 16)}`);
+ok((await bridge('/bookings', her(5, { start: at(2, '11:00'), phone: '12345' }))).status === 400, 'a wrong phone number is refused');
+await admin('PUT', `admin/diaries/${diary.id}`, { ...FLRM, slotMinutes: 20 });
+ok(!(await slots(2)).includes(at(2, '10:20')) && (await bridge('/bookings', her(5, { start: at(2, '10:20') }))).status === 409, 'after the slot length changes, an overlapping time is still taken');
+await admin('PUT', `admin/diaries/${diary.id}`, FLRM);
+
+r = await people.front_desk('PUT', `admin/diaries/${diary.id}/days-off/${day(3)}`, {});
+ok(r.status === 200 && r.data.bookings === 0 && !(await slots(3)).length && (await bridge('/bookings', her(6, { start: at(3, '10:00') }))).status === 409, 'a day off has no times and takes no booking', r);
+ok((await people.front_desk('PUT', `admin/diaries/${diary.id}/days-off/${day(2)}`, {})).data.bookings === 1, 'a new day off says how many bookings it hits');
+await people.front_desk('DELETE', `admin/diaries/${diary.id}/days-off/${day(2)}`);
+
+ok((await bridge('/bookings/reschedule', { bookingId: mine.bookingId, start: at(3, '10:00') })).status === 409, 'no moving to a day off');
+r = await bridge('/bookings/reschedule', { bookingId: mine.bookingId, start: at(4, '11:00') });
+ok(r.data.start === at(4, '11:00') && (await slots(2)).includes(at(2, '10:00')) && !(await slots(4)).includes(at(4, '11:00')), 'moving frees the old time and takes the new', r);
+r = await people.front_desk('POST', 'admin/bookings', { diaryId: diary.id, mode: 'visit', start: at(4, '11:30'), name: 'Phone Caller', phone: '98000 00200', source: 'phone' });
+ok(r.status === 201 && r.data.booking.phone === '919800000200' && r.data.booking.source === 'phone', 'the front desk books by phone', r);
+ok((await bridge('/bookings/reschedule', { bookingId: mine.bookingId, start: at(4, '11:30') })).status === 409, 'no moving onto a taken time');
+ok((await people.front_desk('POST', 'admin/bookings', { diaryId: diary.id, mode: 'visit', start: at(4, '11:00'), name: 'Second Caller', phone: '9800000201' })).status === 409, 'the front desk cannot take a WhatsApp booking\'s time');
+r = await people.nurse('GET', `admin/bookings?day=${day(4)}`);
+ok(r.data.bookings?.length === 2 && r.data.canEdit, 'the day shows both bookings', r);
+r = await bridge('/bookings/cancel', { bookingId: mine.bookingId });
+ok(r.data.refund === null && (await bridge('/bookings/cancel', { bookingId: mine.bookingId })).status === 200 && (await slots(4)).includes(at(4, '11:00')), 'cancelling frees the time, and may be repeated', r);
+for (const id of ['x', UUID]) ok((await bridge('/bookings/cancel', { bookingId: id })).status === 404, 'an unknown booking is 404');
+ok((await bridge('/patients/lookup', { phone: '919800000200' })).data.patient === false, 'someone who has not come yet is not a patient');
+
+r = await admin('PUT', `admin/users/${people.doctor.id}`, { diaryId: diary.id });
+await people.doctor('POST', 'auth/login', { email: 'doctor@example.com', password: 'another-pass-1' });
+r = await people.doctor('GET', `admin/bookings?day=${day(4)}`);
+ok(r.data.bookings?.length === 2 && !r.data.canEdit, 'a doctor sees their own diary', r);
+ok((await people.doctor('POST', 'admin/bookings', {})).status === 403, 'and does not change it');
+await admin('POST', 'admin/diaries', { ...FLRM, code: 'OTHER' });
+const other = (await admin('GET', 'admin/diaries')).data.diaries.find(d => d.code === 'OTHER');
+await admin('PUT', `admin/users/${people.doctor.id}`, { diaryId: other.id });
+await people.doctor('POST', 'auth/login', { email: 'doctor@example.com', password: 'another-pass-1' });
+ok((await people.doctor('GET', `admin/bookings?day=${day(4)}`)).data.bookings?.length === 0, 'and no other doctor\'s');
 
 /* ---------- Connect switched off (last: it stays off) ---------- */
 fakeConnect.closeAllConnections();

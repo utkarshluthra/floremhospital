@@ -702,3 +702,16 @@ a.ecard:hover{border-color:var(--ink)}
 .rtable th,.rtable td{padding:9px 6px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 .rtable th:first-child{text-align:left;font-weight:500}
 .rtable tr:first-child>*{border-top:0}
+
+/* ---------- bookings and diaries ---------- */
+.brow{display:grid;grid-template-columns:90px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.brow:first-child{border-top:0}
+.brow small{display:block;color:var(--muted);font-size:13px}
+.brow .bt{font-variant-numeric:tabular-nums}
+.brow.st-cancelled{opacity:.55}
+@media (max-width:760px){.brow{grid-template-columns:72px 1fr}.brow>:nth-child(n+3){grid-column:2}}
+.ecard.plain{border-top:1px solid var(--line)}
+.hours{list-style:none;display:grid;gap:4px;font-size:14px}
+.hours b{display:inline-block;min-width:92px}
+.hline{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.3fr 36px;gap:6px;margin-bottom:6px}
+@media (max-width:620px){.hline{grid-template-columns:1fr 1fr}}

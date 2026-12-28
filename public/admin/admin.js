@@ -62,6 +62,7 @@ const I = {
   up: svg('<path d="m6 15 6-6 6 6"/>'),
   down: svg('<path d="m6 9 6 6 6-6"/>'),
   download: svg('<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>'),
+  calendar: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
   chart: svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
 };
 
@@ -306,7 +307,7 @@ const allowed = w => (writes() ? state.user.worlds.includes(w) : w === 'mc');
 const canOpen = s => (state.user.screens || []).includes(s);
 const STAFF_ROLE = { nurse: 'Nurse', front_desk: 'Front desk', on_call: 'On-call', doctor: 'Doctor', clinical_lead: 'Clinical lead' };
 const roleName = u => (u.role === 'admin' ? 'Admin' : STAFF_ROLE[u.staffRole] || 'Editor');
-const homeView = () => (writes() ? 'articles' : canOpen('emergencies') ? 'emergencies' : ['queries', 'doctors', 'insights', 'media', 'hiring'].find(can) || 'none');
+const homeView = () => (writes() ? 'articles' : canOpen('emergencies') ? 'emergencies' : canOpen('bookings') ? 'bookings' : ['queries', 'doctors', 'insights', 'media', 'hiring'].find(can) || 'none');
 const can = p => state.user.role === 'admin' || (state.user.perms || []).includes(p);
 let viewTimer = null;
 
@@ -337,6 +338,8 @@ function renderShell() {
         ${canOpen('answers') ? `<a href="#" data-view="answers">${I.edit}Questions<em data-waiting></em></a>` : ''}
         ${canOpen('chats') ? `<a href="#" data-view="chats">${I.chat}Chats</a>` : ''}
         ${canOpen('callbacks') ? `<a href="#" data-view="callbacks">${I.inbox}WhatsApp call-backs</a>` : ''}
+        ${canOpen('bookings') ? `<a href="#" data-view="bookings">${I.calendar}Bookings</a>` : ''}
+        ${canOpen('diaries') ? `<a href="#" data-view="diaries">${I.doctor}Diaries and hours</a>` : ''}
         ${canOpen('report') ? `<a href="#" data-view="report">${I.chart}WhatsApp report</a>` : ''}
         ${u.screens.length && writes() ? '<hr>' : ''}
         ${writes() ? `<a href="#" data-view="articles">${I.doc}Articles</a>
@@ -425,6 +428,8 @@ async function route() {
     if (view === 'emergencies' && canOpen('emergencies')) await viewEmergencies(main);
     else if (view === 'answers' && canOpen('answers')) await viewAnswers(main);
     else if (view === 'callbacks' && canOpen('callbacks')) await viewCallbacks(main);
+    else if (view === 'bookings' && canOpen('bookings')) await viewBookings(main);
+    else if (view === 'diaries' && canOpen('diaries')) await viewDiaries(main);
     else if (view === 'report' && canOpen('report')) await viewReport(main);
     else if (view === 'chats' && canOpen('chats')) await viewChats(main);
     else if (view === 'chat' && id && canOpen('chats')) await viewChat(main, id);
@@ -1538,8 +1543,10 @@ async function viewTrash(main) {
 }
 
 /* ================= team ================= */
+let diaryChoices = [];
 async function viewTeam(main) {
-  const { users } = await api('GET', 'admin/users');
+  const [{ users }, { diaries }] = await Promise.all([api('GET', 'admin/users'), api('GET', 'admin/diaries')]);
+  diaryChoices = diaries;
   const access = u => u.worlds.map(w => `<span class="chip"><i class="dot ${w}"></i>${W[w].name}</span>`).join('') +
     (u.role !== 'admin' ? (u.perms || []).map(p => `<span class="chip">${({ queries: 'Requests', doctors: 'Doctors', insights: 'Insights', hiring: 'Hiring', media: 'Photos & videos' })[p]}</span>`).join('') : '') +
     (u.clinician ? '<span class="chip">Clinician</span>' : '');
@@ -1579,6 +1586,7 @@ function userDialog(u, after) {
     ${u ? '' : '<label class="field"><span>Work email</span><input class="input" type="email" name="email" required></label>'}
     <label class="field"><span>Role</span><select class="select" name="role"><option value="editor">Editor: writes and publishes articles</option>${Object.entries(STAFF_ROLE).map(([k, v]) => `<option value="${k}" ${u?.staffRole === k ? 'selected' : ''}>${v}</option>`).join('')}<option value="admin" ${u?.role === 'admin' ? 'selected' : ''}>Admin: everything, including patient chats and cases</option></select></label>
     <label class="check" id="clinF"><input type="checkbox" name="clinician" ${u?.clinician ? 'checked' : ''}><span><b>Clinician</b>, a registered nurse or doctor who may approve medical content</span></label>
+    <label class="field" id="diaryF"><span>Diary</span><select class="select" name="diaryId"><option value="">None yet: sees no bookings</option>${diaryChoices.map(x => `<option value="${x.id}" ${u?.diaryId === x.id ? 'selected' : ''}>${esc(x.name)} (${esc(x.code)})</option>`).join('')}</select><small>A doctor sees their own diary only.</small></label>
     <fieldset class="field" id="accF" style="border:0"><div id="worldF"><span>Workspaces they can use</span>
       <label class="check"><input type="checkbox" name="w" value="mc" ${!u || u.worlds.includes('mc') ? 'checked' : ''}><span><b>Ob/Gyn</b>, mother and child articles</span></label>
       <label class="check"><input type="checkbox" name="w" value="care" ${u?.worlds.includes('care') ? 'checked' : ''}><span><b>Blue</b>, advanced care articles</span></label></div>
@@ -1596,11 +1604,12 @@ function userDialog(u, after) {
     d.querySelector('#accF').hidden = f.role.value === 'admin';
     d.querySelector('#worldF').hidden = f.role.value !== 'editor';
     d.querySelector('#clinF').hidden = f.role.value === 'editor';
+    d.querySelector('#diaryF').hidden = f.role.value !== 'doctor';
   };
   f.role.onchange = syncRole; syncRole();
   f.onsubmit = async e => {
     e.preventDefault();
-    const data = { name: f.name.value, role: f.role.value === 'admin' ? 'admin' : 'editor', staffRole: STAFF_ROLE[f.role.value] ? f.role.value : null, clinician: f.clinician.checked, worlds: $$('input[name=w]:checked', f).map(i => i.value), perms: $$('input[name=p]:checked', f).map(i => i.value) };
+    const data = { name: f.name.value, role: f.role.value === 'admin' ? 'admin' : 'editor', staffRole: STAFF_ROLE[f.role.value] ? f.role.value : null, clinician: f.clinician.checked, diaryId: Number(f.diaryId.value) || null, worlds: $$('input[name=w]:checked', f).map(i => i.value), perms: $$('input[name=p]:checked', f).map(i => i.value) };
     try {
       if (u) { await api('PUT', `admin/users/${u.id}`, data); d.close(); toast('Saved.'); after(); }
       else { const r = await api('POST', 'admin/users', { ...data, email: f.email.value }); after(); showTempPassword(r.user, r.tempPassword); }
@@ -1791,6 +1800,144 @@ const viewCallbacks = main => liveList(main, {
     }));
   },
 });
+
+/* ================= bookings ================= */
+const BSTATUS = { held: 'Waiting for payment', booked: 'Booked', attended: 'Came', no_show: 'Did not come', cancelled: 'Cancelled' };
+const BSOURCE = { whatsapp: 'WhatsApp', phone: 'Phone', walk_in: 'Walk-in' };
+const istToday = (plus = 0) => new Date(Date.now() + 330 * 60_000 + plus * 864e5).toISOString().slice(0, 10);
+const istTime = d => new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }).format(new Date(d));
+const dayName = day => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+async function viewBookings(main) {
+  let day = new URLSearchParams(location.hash.split('?')[1] || '').get('day') || istToday(), canEdit = false;
+  main.innerHTML = `<div class="topline"><div><h1>Bookings</h1><p id="bday"></p></div><button class="btn btn-primary" id="badd" hidden>${I.plus}Add a booking</button></div>
+    <div class="filters"><button class="btn btn-line btn-sm" data-step="-1">Day before</button><input class="input" type="date" id="bdate" aria-label="Day" style="width:auto"><button class="btn btn-line btn-sm" data-step="1">Next day</button><button class="btn btn-quiet btn-sm" id="btoday">Today</button></div>
+    <div class="notice bad" id="berr" role="alert" hidden></div><div class="list" id="blist" data-screen="bookings"></div>`;
+  const load = async () => {
+    const asked = day;
+    $('#bdate').value = day;
+    let r;
+    try { r = await api('GET', `admin/bookings?day=${day}`); }
+    catch (ex) { if ($('#berr')) { $('#berr').hidden = false; $('#berr').textContent = `The bookings could not be loaded. ${ex.message} What you see may be out of date.`; } return; }
+    if (!$('#blist') || asked !== day) return;
+    canEdit = r.canEdit;
+    $('#berr').hidden = true; $('#badd').hidden = !canEdit;
+    $('#bday').textContent = `${dayName(day)}. ${r.bookings.filter(b => b.status !== 'cancelled').length} booked.`;
+    $('#blist').innerHTML = r.bookings.length ? r.bookings.map(b => bookingRow(b, canEdit)).join('') : '<div class="empty-state"><h3>No bookings on this day</h3></div>';
+    bindBookings($('#blist'), r.bookings, load);
+  };
+  const show = d => { day = d; history.replaceState(null, '', `#/${state.world}/bookings?day=${d}`); state.lastHash = location.hash; $('#blist').innerHTML = '<div class="empty-state">Loading…</div>'; load(); };
+  $$('[data-step]', main).forEach(b => (b.onclick = () => show(new Date(Date.parse(day) + Number(b.dataset.step) * 864e5).toISOString().slice(0, 10))));
+  $('#btoday').onclick = () => show(istToday());
+  $('#bdate').onchange = e => { if (e.target.value) show(e.target.value); };
+  $('#badd').onclick = () => bookingDialog(day, d => show(d));
+  viewTimer = setInterval(() => { if (!document.hidden && !$('#dlg').open) load(); }, 30_000);
+  await load();
+}
+
+const bookingRow = b => `<div class="brow st-${b.status}" data-id="${esc(b.id)}"><b class="bt">${istTime(b.start)}</b>
+  <span><b>${esc(b.name)}</b><small>${b.age ? `Age ${b.age}. ` : ''}<a href="tel:+${esc(b.phone)}">${intlPhone(esc(b.phone))}</a></small></span>
+  <span>${esc(b.diaryName)}<small>${b.mode === 'video' ? 'Video' : 'Visit'}, ${BSOURCE[b.source]}</small></span>
+  <span><span class="chip">${BSTATUS[b.status]}</span>${b.note ? `<small>${esc(b.note)}</small>` : ''}</span></div>`;
+function bindBookings() { /* actions on a booking */ }
+
+/** Picks a free time: fills the select from the chosen diary, kind and day. */
+async function fillSlots(f, diaryId) {
+  const sel = f.start;
+  sel.innerHTML = '<option value="">Loading…</option>';
+  const key = f.dataset.asked = `${diaryId}|${f.mode.value}|${f.day.value}`;
+  try {
+    const { slots } = await api('GET', `admin/bookings/slots?diary=${diaryId}&mode=${f.mode.value}&day=${f.day.value}`);
+    if (f.dataset.asked !== key) return;
+    sel.innerHTML = slots.length ? slots.map(s => `<option value="${s}">${istTime(s)}</option>`).join('') : '<option value="">No free time on this day</option>';
+  } catch (ex) { if (f.dataset.asked === key) sel.innerHTML = `<option value="">${esc(ex.message)}</option>`; }
+}
+
+async function bookingDialog(day, after) {
+  const { diaries } = await api('GET', 'admin/diaries').catch(ex => { toast(ex.message, { bad: true }); return { diaries: null }; });
+  if (!diaries) return;
+  const open = diaries.filter(x => x.active);
+  if (!open.length) return toast('Add a diary with its hours first.', { bad: true });
+  const d = openDialog(`<h2>Add a booking</h2><form id="bf">
+    <label class="field"><span>Doctor or diary</span><select class="select" name="diary">${open.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>
+    <label class="field"><span>Kind</span><select class="select" name="mode"><option value="visit">Visit</option><option value="video">Video</option></select></label>
+    <label class="field"><span>Day</span><input class="input" type="date" name="day" value="${day < istToday() ? istToday() : day}" min="${istToday()}" required></label>
+    <label class="field"><span>Free time</span><select class="select" name="start" required></select></label>
+    <label class="field"><span>Name</span><input class="input" name="name" required maxlength="120"></label>
+    <label class="field"><span>Mobile number</span><input class="input" name="phone" inputmode="tel" required maxlength="20"></label>
+    <label class="field"><span>Age (optional)</span><input class="input" name="age" type="number" min="1" max="119"></label>
+    <label class="field"><span>How did she book?</span><select class="select" name="source"><option value="phone">By phone</option><option value="walk_in">At the desk</option></select></label>
+    <label class="field"><span>Note (optional)</span><input class="input" name="note" maxlength="500"></label>
+    <div class="notice bad" id="bErr" role="alert" hidden></div>
+    <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">Book</button></div></form>`);
+  const f = d.querySelector('#bf'), times = () => fillSlots(f, f.diary.value);
+  f.diary.onchange = f.mode.onchange = f.day.onchange = times;
+  times();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const btn = f.querySelector('.btn-primary');
+    busy(btn, true);
+    try {
+      await api('POST', 'admin/bookings', { diaryId: Number(f.diary.value), mode: f.mode.value, start: f.start.value, name: f.name.value, phone: f.phone.value, age: f.age.value, source: f.source.value, note: f.note.value });
+      d.close(); toast('Booked.'); after(f.day.value);
+    } catch (ex) { const el = d.querySelector('#bErr'); el.textContent = ex.message; el.hidden = false; if (ex.status === 409) times(); }
+    busy(btn, false);
+  };
+}
+
+/* ================= diaries ================= */
+const WEEK = [[1, 'Monday'], [2, 'Tuesday'], [3, 'Wednesday'], [4, 'Thursday'], [5, 'Friday'], [6, 'Saturday'], [0, 'Sunday']];
+const HMODE = { both: 'Visit and video', visit: 'Visit only', video: 'Video only' };
+async function viewDiaries(main) {
+  const { diaries } = await api('GET', 'admin/diaries');
+  main.innerHTML = `<div class="topline"><div><h1>Diaries and hours</h1><p>When each doctor can be booked. The WhatsApp assistant offers only these times.</p></div><button class="btn btn-primary" id="dadd2">${I.plus}Add a diary</button></div>
+    <div class="egrid" data-screen="diaries">${diaries.map(d => `<article class="ecard plain" data-id="${d.id}"><header><h2>${esc(d.name)}</h2><span class="chip">${esc(d.code)}</span></header>
+      <p class="ekind">${d.active ? `${d.slotMinutes} minutes each. ${d.offersVideo ? `Visit and video${d.videoFee ? `, video ₹${d.videoFee}` : ''}` : 'Visits only'}` : 'Closed: not offered to anyone'}</p>
+      <ul class="hours">${WEEK.map(([n, name]) => { const h = d.hours.filter(x => x.day === n).sort((a, b) => a.from.localeCompare(b.from)); return h.length ? `<li><b>${name}</b> ${h.map(x => `${x.from} to ${x.to}${x.mode === 'both' ? '' : ` (${HMODE[x.mode].toLowerCase()})`}`).join(', ')}</li>` : ''; }).join('') || '<li>No hours yet</li>'}</ul>
+      <div><b>Days off</b><span class="chips" style="margin-top:6px">${d.daysOff.map(x => `<span class="chip">${esc(dayName(x))}<button data-off="${x}" aria-label="Remove day off ${esc(dayName(x))}">${I.x}</button></span>`).join('') || 'None coming up'}</span></div>
+      <footer><span class="eacts"><input class="input" type="date" min="${istToday()}" aria-label="Day off to add" style="width:auto"><button class="btn btn-line btn-sm" data-addoff>Add day off</button></span><button class="btn btn-line btn-sm" data-edit>Edit</button></footer></article>`).join('') || '<div class="empty-state"><h3>No diaries yet</h3><p>Add one for each doctor who takes appointments, and one for the hospital.</p></div>'}</div>`;
+  const again = () => viewDiaries(main).catch(ex => toast(ex.message, { bad: true }));
+  $('#dadd2').onclick = () => diaryDialog(null, again);
+  $$('.ecard[data-id]', main).forEach(card => {
+    const d = diaries.find(x => x.id === Number(card.dataset.id));
+    const off = async (method, day) => {
+      try {
+        const r = await api(method, `admin/diaries/${d.id}/days-off/${day}`, {});
+        if (method === 'PUT' && r.bookings) await confirmDialog({ title: `${r.bookings} booked on this day`, body: 'The day off is saved and no new bookings are taken. Those already booked are not told: move or cancel them under Bookings.', ok: 'I will do that', cancel: 'Close' });
+        again();
+      } catch (ex) { toast(ex.message, { bad: true }); }
+    };
+    card.querySelector('[data-edit]').onclick = () => diaryDialog(d, again);
+    card.querySelector('[data-addoff]').onclick = () => { const v = card.querySelector('input[type=date]').value; if (v) off('PUT', v); else toast('Choose a day first.', { bad: true }); };
+    $$('[data-off]', card).forEach(b => (b.onclick = () => off('DELETE', b.dataset.off)));
+  });
+}
+
+function diaryDialog(x, after) {
+  const line = (h = { day: 1, from: '10:00', to: '14:00', mode: 'both' }) => `<div class="hline"><select class="select" data-h="day" aria-label="Day">${WEEK.map(([n, name]) => `<option value="${n}" ${n === h.day ? 'selected' : ''}>${name}</option>`).join('')}</select>
+    <input class="input" type="time" data-h="from" value="${h.from}" aria-label="From" required><input class="input" type="time" data-h="to" value="${h.to}" aria-label="To" required>
+    <select class="select" data-h="mode" aria-label="Kind">${Object.entries(HMODE).map(([k, v]) => `<option value="${k}" ${k === h.mode ? 'selected' : ''}>${v}</option>`).join('')}</select><button type="button" class="icon-btn" data-rm aria-label="Remove this line">${I.x}</button></div>`;
+  const d = openDialog(`<h2>${x ? `Edit ${esc(x.name)}` : 'Add a diary'}</h2><form id="yf">
+    <label class="field"><span>Doctor or diary name</span><input class="input" name="name" value="${esc(x?.name || '')}" required maxlength="100"></label>
+    <label class="field"><span>Code</span><input class="input" name="code" value="${esc(x?.code || '')}" required maxlength="20"><small>The WhatsApp assistant must use the same code.</small></label>
+    <label class="field"><span>Minutes for each appointment</span><input class="input" type="number" name="slot" min="5" max="240" value="${x?.slotMinutes || 15}" required></label>
+    <label class="check"><input type="checkbox" name="video" ${x?.offersVideo ? 'checked' : ''}><span>Offers video consultations</span></label>
+    <label class="field"><span>Video fee in rupees (empty: free)</span><input class="input" type="number" name="fee" min="0" value="${x?.videoFee ?? ''}"></label>
+    <div class="field"><span>Weekly hours, India time</span><div id="hlines">${(x?.hours || [undefined]).map(line).join('')}</div><button type="button" class="btn btn-line btn-sm" id="hadd">${I.plus}Add hours</button></div>
+    <label class="check"><input type="checkbox" name="active" ${x?.active === false ? '' : 'checked'}><span>Open for booking</span></label>
+    <div class="notice bad" id="yErr" role="alert" hidden></div>
+    <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">Save</button></div></form>`, { wide: true });
+  const f = d.querySelector('#yf'), box = d.querySelector('#hlines');
+  box.onclick = e => e.target.closest('[data-rm]')?.closest('.hline').remove();
+  d.querySelector('#hadd').onclick = () => box.insertAdjacentHTML('beforeend', line());
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const hours = $$('.hline', box).map(l => { const v = k => l.querySelector(`[data-h=${k}]`).value; return { day: Number(v('day')), from: v('from'), to: v('to'), mode: v('mode') }; });
+    const data = { name: f.name.value, code: f.code.value, slotMinutes: f.slot.value, offersVideo: f.video.checked, videoFee: f.fee.value, active: f.active.checked, hours };
+    try { await api(x ? 'PUT' : 'POST', `admin/diaries${x ? `/${x.id}` : ''}`, data); d.close(); toast('Saved.'); after(); }
+    catch (ex) { const el = d.querySelector('#yErr'); el.textContent = ex.message; el.hidden = false; }
+  };
+}
 
 /* ================= WhatsApp report ================= */
 async function viewReport(main) {
