@@ -4,13 +4,17 @@ import { ensureSchema } from '../lib/migrate.js';
 import { q, one } from '../lib/db.js';
 import { hashPassword, tempPassword, STAFF_ROLES } from '../lib/auth.js';
 
-const hours = (from, to, mode) => [0, 1, 2, 3, 4, 5, 6].map(day => ({ day, from, to, mode }));
+const EVERY = [0, 1, 2, 3, 4, 5, 6];
+const hours = (days, from, to, mode) => days.map(day => ({ day, from, to, mode }));
 
 export async function addDemoData() {
   await ensureSchema();
-  const diary = (code, name, minutes, videoFee, visitFee, h) => one(`INSERT INTO diaries (code, name, slot_minutes, offers_video, video_fee, visit_fee, hours) VALUES ($1, $2, $3, true, $4, $5, $6) RETURNING id`, [code, name, minutes, videoFee, visitFee, JSON.stringify(h)]);
-  await diary('FLRM', 'Florem Hospital', 30, 500, 300, [...hours('10:00', '14:00', 'both'), ...hours('16:00', '19:00', 'both')]);
-  const own = await diary('DEMO', 'Dr. Demo Kaur', 20, 400, 350, hours('11:00', '15:00', 'both'));
+  const diary = (code, name, about, minutes, visitFee, videoFee, h) => one(`INSERT INTO diaries (code, name, about, slot_minutes, visit_fee, offers_video, video_fee, hours) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+    [code, name, about, minutes, visitFee, videoFee !== null, videoFee, JSON.stringify(h)]);
+  await diary('FLRM', 'Florem Hospital', '', 30, 300, 500, [...hours(EVERY, '10:00', '14:00', 'both'), ...hours(EVERY, '16:00', '19:00', 'both')]);
+  const own = await diary('DEMO', 'Dr. Demo Kaur', 'Pregnancy and high-risk care', 30, 350, 400, [...hours(EVERY, '11:00', '14:00', 'both'), ...hours([1, 3, 5], '17:00', '18:30', 'video')]);
+  await diary('DEMO2', 'Dr. Demo Sharma', 'Pregnancy care and normal delivery', 20, 300, null, hours([1, 2, 3, 4, 5, 6], '09:00', '12:00', 'visit'));
+  await diary('DEMO3', 'Dr. Demo Gill', 'Planning a pregnancy and fertility', 30, 500, null, [...hours([2, 4], '15:00', '18:00', 'visit'), ...hours([0, 6], '10:00', '13:00', 'visit')]);
   const password = tempPassword(), hash = await hashPassword(password);
   const people = STAFF_ROLES.map(role => [role, role === 'doctor' ? 'Dr. Demo Kaur' : `Demo ${role.replace('_', ' ')}`, role === 'doctor' ? own.id : null]);
   for (const [role, name, diaryId] of people) {

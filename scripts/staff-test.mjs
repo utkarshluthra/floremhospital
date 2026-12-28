@@ -532,6 +532,32 @@ await sql(`UPDATE bookings SET status = 'cancelled' WHERE diary_id = $1`, [other
 ok((await doctorSees(11)) === '', 'and no longer, once she has cancelled');
 connect.answer = null;
 
+/* ---------- she chooses another doctor ---------- */
+connect.calls.length = 0;
+const c1 = (await bridge('/bookings', her(1, { start: at(14, '10:00') }))).data.bookingId;
+const toDoctor = (start, doctorCode) => bridge('/bookings/reschedule', { bookingId: c1, start, doctorCode });
+ok((await toDoctor(at(14, '10:00'), 'NOPE')).status === 404 && (await toDoctor(at(14, '10:30'), 'OTHER')).status === 409, 'not to an unknown doctor, nor at a time the doctor does not have');
+r = await toDoctor(at(14, '10:20'), 'OTHER');
+ok(r.data.start === at(14, '10:20') && (await status(c1)).diary_id === other.id && (await slots(14)).length === 4 && !(await sql(`SELECT 1 FROM connect_outbox WHERE booking_id = $1`, [c1])).length, 'moved to the chosen doctor, and Connect is not told what it asked for', r);
+
+/* ---------- the doctors she can choose ---------- */
+const put = (d, over) => admin('PUT', `admin/diaries/${d.id}`, { ...FLRM, code: d.code, name: d.name, ...over });
+const list = async () => (await bridge('/doctors', {})).data;
+await put(diary, { visitFee: 300, videoFee: 500 });
+await put(other, { about: ' High-risk \n care ', visitFee: 350, videoFee: 400 });
+r = await list();
+ok(JSON.stringify(r) === JSON.stringify({ doctors: [{ code: 'OTHER', name: 'Dr. Other', about: 'High-risk care', modes: ['visit', 'video'], visitFee: 350, videoFee: 400 }], shared: { code: 'FLRM', modes: ['visit', 'video'], visitFee: 300, videoFee: 500 } }), 'doctors with their line, kinds and fees; the shared diary apart', r);
+process.env.PAYMENT_PROVIDER = '';
+ok((await list()).doctors[0].modes.join() === 'visit', 'paid video is not offered without a way to pay');
+process.env.PAYMENT_PROVIDER = 'simulated';
+await put(other, { offersVideo: false });
+ok((await list()).doctors[0].modes.join() === 'visit' && (await list()).doctors[0].about === null, 'a doctor without video, and without a line');
+await put(other, { active: false }); await put(diary, { hours: [] });
+r = await list();
+ok(!r.doctors.length && r.shared === null, 'closed diaries, and those without hours, are not offered', r);
+await put(other, {}); await put(diary, {});
+ok((await bridge('/doctors', {}, 'another-secret-another-secret-12345')).status === 401, 'a wrong secret gets no list');
+
 /* ---------- WhatsApp deliveries ---------- */
 const raw = Buffer.from('{"text":  "ਸਤ ਸ੍ਰੀ ਅਕਾਲ",\n "odd":"\\u0a28 "}  ');
 const deliver = headers => fetch(`${BASE}/api/webhook/whatsapp`, { method: 'POST', body: raw, headers }).then(x => x.status);

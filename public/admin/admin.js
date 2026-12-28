@@ -1999,6 +1999,7 @@ function diaryDialog(x, after) {
     <select class="select" data-h="mode" aria-label="Kind">${Object.entries(HMODE).map(([k, v]) => `<option value="${k}" ${k === h.mode ? 'selected' : ''}>${v}</option>`).join('')}</select><button type="button" class="icon-btn" data-rm aria-label="Remove this line">${I.x}</button></div>`;
   const d = openDialog(`<h2>${x ? `Edit ${esc(x.name)}` : 'Add a diary'}</h2><form id="yf">
     <label class="field"><span>Doctor or diary name</span><input class="input" name="name" value="${esc(x?.name || '')}" required maxlength="100"></label>
+    <label class="field"><span>About, one line (optional)</span><input class="input" name="about" value="${esc(x?.about || '')}" maxlength="80" placeholder="e.g. Pregnancy and high-risk care"><small>Women read this on WhatsApp when they choose a doctor.</small></label>
     <label class="field"><span>Code</span><input class="input" name="code" value="${esc(x?.code || '')}" required maxlength="20"><small>The WhatsApp assistant must use the same code.</small></label>
     <label class="field"><span>Minutes for each appointment</span><input class="input" type="number" name="slot" min="5" max="240" value="${x?.slotMinutes || 15}" required></label>
     <label class="field"><span>Visit fee in rupees</span><input class="input" type="number" name="vfee" min="0" value="${x?.visitFee ?? ''}"><small>Women can pay it on WhatsApp or at Florem. Empty: paying on WhatsApp is not offered.</small></label>
@@ -2014,7 +2015,7 @@ function diaryDialog(x, after) {
   f.onsubmit = async e => {
     e.preventDefault();
     const hours = $$('.hline', box).map(l => { const v = k => l.querySelector(`[data-h=${k}]`).value; return { day: Number(v('day')), from: v('from'), to: v('to'), mode: v('mode') }; });
-    const data = { name: f.name.value, code: f.code.value, slotMinutes: f.slot.value, offersVideo: f.video.checked, visitFee: f.vfee.value, videoFee: f.fee.value, active: f.active.checked, hours };
+    const data = { name: f.name.value, about: f.about.value, code: f.code.value, slotMinutes: f.slot.value, offersVideo: f.video.checked, visitFee: f.vfee.value, videoFee: f.fee.value, active: f.active.checked, hours };
     try { await api(x ? 'PUT' : 'POST', `admin/diaries${x ? `/${x.id}` : ''}`, data); d.close(); toast('Saved.'); after(); }
     catch (ex) { const el = d.querySelector('#yErr'); el.textContent = ex.message; el.hidden = false; }
   };
