@@ -71,7 +71,7 @@ ok(r.status === 422, 'an unknown hospital role is refused', r);
 const src = (await Promise.all((await import('node:fs')).readdirSync('lib').map(f => readFile(`lib/${f}`, 'utf8')))).join('\n');
 const UUID = '11111111-1111-4111-8111-111111111111';
 const routes = [...src.matchAll(/\['(GET|POST|PUT|DELETE)', \/\^(admin.*?)\$\/,/g)].map(m => [m[1], m[2]
-  .replace(/\\\//g, '/').replace(/\\\./g, '.').replaceAll('(\\d+)', '1').replace('(hi|pa)', 'hi').replace('([a-z0-9-]+)', 'x').replace('([0-9a-f-]{36})', UUID).replace('(called-back|could-not-reach|answered)', 'called-back').replace('(\\d{4}-\\d{2}-\\d{2})', '2099-01-01').replace('(move|cancel|attended|no-show|paid-at-desk)', 'cancel')]);
+  .replace(/\\\//g, '/').replace(/\\\./g, '.').replaceAll('(\\d+)', '1').replace('(hi|pa)', 'hi').replace('([a-z0-9-]+)', 'x').replace('([0-9a-f-]{36})', UUID).replace('(called-back|could-not-reach|answered)', 'called-back').replace('(\\d{4}-\\d{2}-\\d{2})', '2099-01-01').replace('(move|cancel|attended|no-show|paid-at-desk|desk-refunded)', 'cancel')]);
 ok(routes.length >= 55 && !routes.some(([, p]) => /[()\\]/.test(p)), 'the route list was read', routes.length);
 // What each hospital role may reach; everything else must be 401 or 403.
 const MAY = { bookings: ['nurse', 'on_call', 'clinical_lead', 'front_desk'], diaries: ['clinical_lead', 'front_desk'],  callbacks: ['nurse', 'on_call', 'front_desk'], 'whatsapp-report': ['clinical_lead'], doctor: /^admin\/(emergencies|chats|answers|callbacks)/,  anyone: ['admin/stats', 'admin/connect'], patients: ['nurse', 'on_call', 'clinical_lead'], emergencies: ['nurse', 'on_call', 'clinical_lead', 'front_desk'] };
@@ -467,6 +467,18 @@ ok(r.deskPaidAt && r.refundedAt, 'the list shows both', r);
 ok((await bridge('/bookings/cancel', { bookingId: p2 })).data.refund === null, 'money taken at the desk is not refunded on WhatsApp');
 await settle();
 ok(events(p2) === 'booking.paid_at_desk,payment.refunded 350 paid_at_desk', 'and the other is not refunded again', events(p2));
+const back = id => people.front_desk('POST', `admin/bookings/${id}/desk-refunded`, {});
+const owed = async who => (await who('GET', `admin/bookings?day=${day(1)}`)).data.deskRefundDays.join();
+r = (await people.nurse('GET', `admin/bookings?day=${day(10)}`)).data.bookings.find(b => b.id === p2);
+ok(r.status === 'cancelled' && r.deskRefundDue && (await owed(people.nurse)) === day(10) && (await owed(people.doctor)) === '', 'she cancelled on WhatsApp: staff are reminded on any day to give the desk money back', r);
+const sentBefore = events(p2);
+ok((await back(p2)).status === 200 && (await back(p2)).status === 409 && (await owed(people.nurse)) === '' && events(p2) === sentBefore, 'recorded once, the reminder goes; Connect hears nothing');
+const p6 = (await visit(6, '11:00')).bookingId, p7 = (await visit(7, '10:00')).bookingId;
+ok((await back(p6)).status === 409, 'nothing to give back for a visit that stands');
+await deskPaid(p6); await deskPaid(p7);
+await sql(`UPDATE bookings SET start_at = now() + interval '90 minutes', end_at = now() + interval '100 minutes' WHERE id = $1`, [p6]);
+await bridge('/bookings/cancel', { bookingId: p6 }); await people.front_desk('POST', `admin/bookings/${p7}/cancel`, {});
+ok(!(await status(p6)).desk_refund_due && (await status(p7)).desk_refund_due && (await back(p7)).status === 200, 'less than 2 hours before, she gets nothing back; if the clinic cancels, she does');
 
 const p3 = (await visit(3, '11:30')).bookingId;
 await link(p3);
@@ -504,6 +516,10 @@ ok(/\/outreach\?from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}$/.test(connect.calls
 r = await people.clinical_lead('GET', 'admin/whatsapp-report.csv?days=90');
 ok(r.data.includes('Doctor,Outreached,Booked,Outreached and booked') && r.data.includes('"All doctors","5","3","2"') && !/98000/.test(r.data), 'the Excel file has the same counts', r.data);
 ok((await people.nurse('GET', 'admin/whatsapp-report')).status === 403, 'not for a nurse');
+connect.answer = req => (req.url.includes('/insights') ? [200, { new_chats: 4 }] : req.url.includes('/clicks') ? [200, []] : [404]);
+r = await people.clinical_lead('GET', 'admin/whatsapp-report?days=30');
+ok(r.status === 200 && r.data.doctors.at(-1).booked === 2 && r.data.doctors.every(d => d.outreached === null && d.both === null), 'without the link counts from Connect: booked is shown, the others are not known, never 0', r);
+ok((await people.clinical_lead('GET', 'admin/whatsapp-report.csv?days=30')).data.includes('"All doctors","Not known","2","Not known"'), 'and the same in Excel');
 connect.answer = req => (req.url.endsWith('/do-not-phone') ? [200, []] : null);
 ok((await doctorSees(11)) === 'Test 1', 'a doctor sees who is booked');
 await sql(`UPDATE bookings SET status = 'cancelled' WHERE diary_id = $1`, [other.id]);

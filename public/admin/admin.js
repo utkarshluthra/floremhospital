@@ -1822,7 +1822,7 @@ async function viewBookings(main) {
   let day = new URLSearchParams(location.hash.split('?')[1] || '').get('day') || istToday(), canEdit = false;
   main.innerHTML = `<div class="topline"><div><h1>Bookings</h1><p id="bday"></p></div><button class="btn btn-primary" id="badd" hidden>${I.plus}Add a booking</button></div>
     <div class="filters"><button class="btn btn-line btn-sm" data-step="-1">Day before</button><input class="input" type="date" id="bdate" aria-label="Day" style="width:auto"><button class="btn btn-line btn-sm" data-step="1">Next day</button><button class="btn btn-quiet btn-sm" id="btoday">Today</button></div>
-    <div class="notice bad" id="berr" role="alert" hidden></div><div class="list" id="blist" data-screen="bookings"></div>`;
+    <div class="notice bad" id="berr" role="alert" hidden></div><div class="notice" id="bowed" hidden></div><div class="list" id="blist" data-screen="bookings"></div>`;
   const load = async () => {
     if (!$('#bdate')) return; // a change finished after another screen was opened
     const asked = day;
@@ -1835,6 +1835,9 @@ async function viewBookings(main) {
     $('#berr').hidden = !r.numbersHidden;
     if (r.numbersHidden) $('#berr').textContent = 'Phone numbers are hidden: Connect is not answering, so this site cannot tell who must not be phoned. Ask the nurse before you call anyone.';
     $('#badd').hidden = !canEdit;
+    $('#bowed').hidden = !r.deskRefundDays.length;
+    $('#bowed').innerHTML = `Money to give back at Florem for cancelled visits on: ${r.deskRefundDays.map(d => `<button class="btn btn-line btn-sm" data-owed="${d}">${dayName(d)}</button>`).join(' ')}`;
+    $$('[data-owed]', main).forEach(b => (b.onclick = () => show(b.dataset.owed)));
     $('#bday').textContent = `${dayName(day)}. ${r.bookings.filter(b => b.status !== 'cancelled').length} booked.`;
     $('#blist').innerHTML = r.bookings.length ? r.bookings.map(b => bookingRow(b, canEdit)).join('') : '<div class="empty-state"><h3>No bookings on this day</h3></div>';
     bindBookings($('#blist'), r.bookings, load);
@@ -1854,16 +1857,17 @@ function paidText(b) {
   const back = b.refund ? `₹${b.refund} ${b.refundedAt ? 'refunded on WhatsApp' : '<b class="ewarn">refund on WhatsApp due</b>'}` : '';
   const what = b.deskPaidAt ? 'Paid at Florem' : b.refund ? '' : b.paidAt ? `Paid on WhatsApp${b.fee ? `, ₹${b.fee}` : ''}`
     : b.mode === 'visit' && ['booked', 'attended'].includes(b.status) ? 'Pay at Florem' : b.mode === 'video' && b.fee ? `₹${b.fee} not paid` : '';
-  return [what && `<small><b>${what}</b></small>`, back && `<small>${back}</small>`].filter(Boolean).join('');
+  const desk = b.deskRefundDue ? '<b class="ewarn">Give her money back at Florem</b>' : b.deskRefundedAt ? 'Money given back at Florem' : '';
+  return [what && `<small><b>${what}</b></small>`, desk && `<small>${desk}</small>`, back && `<small>${back}</small>`].filter(Boolean).join('');
 }
 const canPayDesk = b => b.mode === 'visit' && ['booked', 'attended'].includes(b.status) && !b.paidAt && !b.deskPaidAt;
 const bookingRow = (b, canEdit) => `<div class="brow st-${b.status}" data-id="${esc(b.id)}"><b class="bt">${istTime(b.start)}</b>
   <span><b>${esc(b.name)}</b><small>${b.age ? `Age ${b.age}. ` : ''}${b.callUnsafe ? '<b class="ewarn">Do not phone her. Ask the nurse.</b>' : b.phone ? `<a href="tel:+${esc(b.phone)}">${intlPhone(esc(b.phone))}</a>` : 'Number hidden'}</small></span>
   <span>${esc(b.diaryName)}${b.shared && ['booked', 'held'].includes(b.status) ? '<small>No doctor yet</small>' : ''}<small>${b.mode === 'video' ? 'Video' : 'Visit'}, ${BSOURCE[b.source]}</small></span>
   <span><span class="chip">${b.status === 'held' && new Date(b.holdUntil) < new Date() ? 'Not paid in time' : BSTATUS[b.status]}</span>${paidText(b)}${b.untold ? '<small class="ewarn">She has not been told yet. Trying again.</small>' : ''}${b.note ? `<small>${esc(b.note)}</small>` : ''}</span>
-  <span class="menu">${canEdit && (['booked', 'held'].includes(b.status) || canPayDesk(b)) ? `<button class="icon-btn" data-menu aria-label="Actions for ${esc(b.name)}">${I.more}</button><div class="menu-pop">
+  <span class="menu">${canEdit && (['booked', 'held'].includes(b.status) || canPayDesk(b) || b.deskRefundDue) ? `<button class="icon-btn" data-menu aria-label="Actions for ${esc(b.name)}">${I.more}</button><div class="menu-pop">
     ${b.status === 'booked' && istDayOf(b.start) <= istToday() ? '<button data-act="attended">She came</button>' : ''}${b.status === 'booked' && new Date(b.start) <= new Date() ? '<button data-act="missed">She did not come</button>' : ''}
-    ${canPayDesk(b) ? '<button data-act="desk">Paid at Florem</button>' : ''}${['booked', 'held'].includes(b.status) ? `<button data-act="give">${b.shared ? 'Give to a doctor' : 'Give to another doctor'}</button><button data-act="move">Move</button><button data-act="cancel" class="bad">Cancel the booking</button>` : ''}</div>` : ''}</span></div>`;
+    ${b.deskRefundDue ? '<button data-act="back">Money given back</button>' : ''}${canPayDesk(b) ? '<button data-act="desk">Paid at Florem</button>' : ''}${['booked', 'held'].includes(b.status) ? `<button data-act="give">${b.shared ? 'Give to a doctor' : 'Give to another doctor'}</button><button data-act="move">Move</button><button data-act="cancel" class="bad">Cancel the booking</button>` : ''}</div>` : ''}</span></div>`;
 
 function bindBookings(list, rows, load) {
   $$('.brow', list).forEach(row => {
@@ -1873,16 +1877,17 @@ function bindBookings(list, rows, load) {
       try {
         const r = await api('POST', `admin/bookings/${b.id}/${what}`, body || {});
         const quiet = what === 'move' && Date.parse(body.start) === Date.parse(b.start);
-        toast(`${done} ${!r.viaWhatsapp ? '' : quiet ? 'She is not messaged: the time is the same.' : ['attended', 'paid-at-desk'].includes(what) ? '' : r.told ? 'She has been told on WhatsApp.' : 'She has not been told yet: Connect is not answering. The site keeps trying.'}`.trim(), { bad: r.viaWhatsapp && !r.told, ms: 7000 });
+        toast(`${done} ${!r.viaWhatsapp ? '' : quiet ? 'She is not messaged: the time is the same.' : ['attended', 'paid-at-desk', 'desk-refunded'].includes(what) ? '' : r.told ? 'She has been told on WhatsApp.' : 'She has not been told yet: Connect is not answering. The site keeps trying.'}`.trim(), { bad: r.viaWhatsapp && !r.told, ms: 7000 });
       } catch (ex) { toast(ex.message, { bad: true }); }
       load();
     };
     const tell = chat ? 'She is told on WhatsApp.' : b.callUnsafe ? 'She must not be phoned now: ask the nurse how to tell her.' : 'She did not book on WhatsApp, so tell her yourself.';
     bindMenu(row, {
       attended: () => act('attended', null, 'Recorded.'),
+      back: async () => { if (await confirmDialog({ title: `${esc(b.name)} has her money back?`, body: 'Record this only when she has it. The reminder then goes away.', ok: 'Yes, she has it' })) act('desk-refunded', null, 'Recorded.'); },
       desk: async () => { if (await confirmDialog({ title: `${esc(b.name)} paid at Florem?`, body: `Record this only when you have the money. It cannot be undone here.${chat ? ' Her payment link on WhatsApp stops working.' : ''}`, ok: 'Yes, she paid' })) act('paid-at-desk', null, 'Recorded.'); },
       missed: async () => { if (await confirmDialog({ title: `${esc(b.name)} did not come?`, body: chat ? 'She gets one “we missed you” message and goes on the call-back list.' : 'Nothing is sent to her.', ok: 'Yes, record it' })) act('no-show', null, 'Recorded.'); },
-      cancel: async () => { if (await confirmDialog({ title: `Cancel ${esc(b.name)}'s booking?`, body: `${dayName(istDayOf(b.start))}, ${istTime(b.start)}. ${tell}${b.deskPaidAt ? ' She paid at Florem: give the money back at the desk.' : b.paidAt ? ` Her ₹${b.fee} goes back in full.` : ''}`, ok: 'Cancel the booking', cancel: 'Keep it', danger: true })) act('cancel', null, 'Cancelled.'); },
+      cancel: async () => { if (await confirmDialog({ title: `Cancel ${esc(b.name)}'s booking?`, body: `${dayName(istDayOf(b.start))}, ${istTime(b.start)}. ${tell}${b.deskPaidAt ? ' She paid at Florem: give the money back at the desk. The booking reminds you until you record it.' : b.paidAt ? ` Her ₹${b.fee} goes back in full.` : ''}`, ok: 'Cancel the booking', cancel: 'Keep it', danger: true })) act('cancel', null, 'Cancelled.'); },
       give: async () => {
         const { diaries } = await api('GET', 'admin/diaries').catch(ex => { toast(ex.message, { bad: true }); return {}; });
         const open = (diaries || []).filter(x => x.active && !x.shared && x.id !== b.diaryId && (b.mode === 'visit' || x.offersVideo));
@@ -2027,9 +2032,10 @@ async function viewReport(main) {
     const n = v => nf(v ?? 0), sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
     const rows = [['New chats', n(w.new_chats)], ['Messages from women', n(w.messages_in)], ['Bookings', n(sum(w.bookings))], ['Missed visits', n(w.no_shows)], ['Call-backs asked for', n(w.call_leads)], ['Call-backs reached', n(w.call_leads_reached)],
       ['Emergencies', n(w.emergencies?.emergency)], ['Distress cases', n(w.emergencies?.distress)], ['Usual wait for an emergency call-back', w.emergency_callback_minutes == null ? 'Not known' : `${n(w.emergency_callback_minutes)} min`], ['Questions for a nurse', n(sum(w.drafts))]];
-    const table = (head, body) => `<table class="rtable"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${body.map(([k, ...v]) => `<tr><th scope="row">${esc(k)}</th>${v.map(x => `<td>${n(x)}</td>`).join('')}</tr>`).join('')}</table>`;
+    const table = (head, body) => `<table class="rtable"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${body.map(([k, ...v]) => `<tr><th scope="row">${esc(k)}</th>${v.map(x => `<td>${x === null ? 'Not known' : n(x)}</td>`).join('')}</tr>`).join('')}</table>`;
     $('#rbody').innerHTML = `<section class="box" style="margin-bottom:14px"><h3>Doctors, last ${days} days</h3><p class="muted">Outreached: women who wrote on WhatsApp through that doctor's link, counted once, on the first day they used one. Booked: women who made a booking that was not cancelled, by WhatsApp, phone or at the desk. Bookings nobody has given to a doctor yet count under Florem. Outreached and booked: women in both. Each woman counts once.</p>
-      ${table(['Doctor', 'Outreached', 'Booked', 'Outreached and booked'], doctors.map(d => [d.name, d.outreached, d.booked, d.both]))}</section>
+      ${table(['Doctor', 'Outreached', 'Booked', 'Outreached and booked'], doctors.map(d => [d.name, d.outreached, d.booked, d.both]))}
+      ${doctors[0].outreached === null ? '<div class="notice bad" style="margin:12px 0 0">Connect did not say who came through which link, so those two counts are not known. Booked comes from this website and is complete.</div>' : ''}</section>
       <section class="box" style="margin-bottom:14px"><h3>Last 7 days</h3><table class="rtable">${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</table></section>
       <section class="box"><h3>Links and ads, last ${days} days</h3>${sources.length ? table(['Source', 'Clicks', 'Chats', 'Bookings'], sources.map(s => [s.source, s.clicks, s.chats, s.bookings])) : '<p class="muted">No clicks or chats from a link or ad in this period.</p>'}</section>`;
   };
