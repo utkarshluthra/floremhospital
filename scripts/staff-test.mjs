@@ -297,16 +297,29 @@ ok(r.data.refund === null && (await bridge('/bookings/cancel', { bookingId: mine
 for (const id of ['x', UUID]) ok((await bridge('/bookings/cancel', { bookingId: id })).status === 404, 'an unknown booking is 404');
 ok((await bridge('/patients/lookup', { phone: '919800000200' })).data.patient === false, 'someone who has not come yet is not a patient');
 
-r = await admin('PUT', `admin/users/${people.doctor.id}`, { diaryId: diary.id });
-await people.doctor('POST', 'auth/login', { email: 'doctor@example.com', password: 'another-pass-1' });
-r = await people.doctor('GET', `admin/bookings?day=${day(4)}`);
-ok(r.data.bookings?.length === 1 && !r.data.canEdit, 'a doctor sees their own diary, without the cancelled booking', r);
-ok((await people.doctor('POST', 'admin/bookings', {})).status === 403, 'and does not change it');
-await admin('POST', 'admin/diaries', { ...FLRM, code: 'OTHER' });
+/* ---------- giving a booking to a doctor ---------- */
+await admin('POST', 'admin/diaries', { ...FLRM, code: 'OTHER', name: 'Dr. Other', slotMinutes: 20 });
 const other = (await admin('GET', 'admin/diaries')).data.diaries.find(d => d.code === 'OTHER');
+ok((await admin('PUT', `admin/users/${people.doctor.id}`, { diaryId: diary.id })).status === 422, 'a sign-in cannot be tied to the shared diary');
 await admin('PUT', `admin/users/${people.doctor.id}`, { diaryId: other.id });
 await people.doctor('POST', 'auth/login', { email: 'doctor@example.com', password: 'another-pass-1' });
-ok((await people.doctor('GET', `admin/bookings?day=${day(4)}`)).data.bookings?.length === 0, 'and no other doctor\'s');
+const doctorSees = async n => (await people.doctor('GET', `admin/bookings?day=${day(n)}`)).data.bookings.map(b => b.name).join();
+const moves = () => connect.calls.filter(c => c.path === '/bridge/events').map(c => JSON.parse(c.body));
+connect.answer = req => (req.url === '/bridge/events' ? [200] : null);
+connect.calls.length = 0;
+const g1 = (await bridge('/bookings', her(1, { start: at(13, '10:00') }))).data.bookingId, g2 = (await bridge('/bookings', her(2, { start: at(13, '10:30') }))).data.bookingId;
+ok((await doctorSees(13)) === '', 'a booking in the shared diary is no doctor\'s');
+const give = (who, id, start, diaryId = other.id) => who('POST', `admin/bookings/${id}/move`, { start, diaryId });
+ok((await give(people.doctor, g1, at(13, '10:00'))).status === 403, 'a doctor cannot take a booking');
+r = await give(people.front_desk, g1, at(13, '10:00'));
+ok(r.status === 200 && (await doctorSees(13)) === 'Test 1' && JSON.stringify(moves()) === JSON.stringify([{ type: 'booking.moved', start: at(13, '10:00').replace('.000', ''), bookingId: g1, doctorCode: 'OTHER' }]), 'given at the same time: the doctor sees her, Connect hears the code', { r, m: moves() });
+ok((await give(people.front_desk, g2, at(13, '10:30'))).status === 409 && (await give(people.front_desk, g2, at(13, '10:00'))).status === 409, 'not at a time the doctor does not have, or has already given');
+ok((await give(people.front_desk, g2, at(13, '10:20'))).status === 200 && moves().at(-1).start === at(13, '10:20').replace('.000', '') && (await slots(13)).length === 4, 'given at a new time; the shared diary is free again', moves().at(-1));
+ok((await give(people.front_desk, g2, at(13, '11:00'), 999)).status === 422, 'an unknown diary is refused');
+ok((await people.front_desk('POST', `admin/bookings/${g2}/move`, { start: at(13, '11:00') })).status === 200 && moves().at(-1).doctorCode === undefined && (await doctorSees(13)) === 'Test 1,Test 2', 'a plain move stays with the doctor');
+ok((await people.doctor('POST', 'admin/bookings', {})).status === 403, 'a doctor does not change the calendar');
+for (const b of [g1, g2]) await bridge('/bookings/cancel', { bookingId: b });
+connect.answer = null;
 
 /* ---------- the doctor's own patients ---------- */
 const CTX = '22222222-2222-4222-8222-222222222222';
@@ -484,18 +497,17 @@ connect.answer = req => (req.url.includes('/insights') ? [200, { new_chats: 4 }]
 r = await people.clinical_lead('GET', 'admin/whatsapp-report?days=30');
 const counts = name => { const d = r.data.doctors.find(x => x.name === name); return d && [d.outreached, d.booked, d.both].join(); };
 // FLRM: 1 (twice) and 4 (by phone) booked; 3 cancelled; 2 booked 40 days ago.
-ok(counts('Florem Hospital') === '4,2,2', 'women count once; cancelled and older bookings do not', r.data.doctors);
+ok(counts('Florem (shared diary)') === '4,2,2', 'women count once; cancelled and older bookings do not', r.data.doctors);
 ok(counts('GONE') === '1,0,0' && counts('All doctors') === '5,2,2', 'a doctor without a diary, and the total', r.data.doctors);
 ok(!/98000/.test(JSON.stringify(r.data)), 'the report holds counts, no numbers of women');
 ok(/\/outreach\?from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}$/.test(connect.calls.find(c => c.path.includes('/outreach')).path), 'Connect is asked for the same period');
 r = await people.clinical_lead('GET', 'admin/whatsapp-report.csv?days=90');
 ok(r.data.includes('Doctor,Outreached,Booked,Outreached and booked') && r.data.includes('"All doctors","5","3","2"') && !/98000/.test(r.data), 'the Excel file has the same counts', r.data);
 ok((await people.nurse('GET', 'admin/whatsapp-report')).status === 403, 'not for a nurse');
-await admin('PUT', `admin/users/${people.doctor.id}`, { diaryId: diary.id });
-await people.doctor('POST', 'auth/login', { email: 'doctor@example.com', password: 'another-pass-1' });
 connect.answer = req => (req.url.endsWith('/do-not-phone') ? [200, []] : null);
-const seen = async who => (await who('GET', `admin/bookings?day=${day(11)}`)).data.bookings.filter(b => b.status === 'cancelled').length;
-ok((await seen(people.doctor)) === 0 && (await seen(people.nurse)) === 1, 'a doctor no longer sees a woman who cancelled; the nurse does');
+ok((await doctorSees(11)) === 'Test 1', 'a doctor sees who is booked');
+await sql(`UPDATE bookings SET status = 'cancelled' WHERE diary_id = $1`, [other.id]);
+ok((await doctorSees(11)) === '', 'and no longer, once she has cancelled');
 connect.answer = null;
 
 /* ---------- WhatsApp deliveries ---------- */

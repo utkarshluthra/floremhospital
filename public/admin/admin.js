@@ -1553,7 +1553,7 @@ async function viewTrash(main) {
 let diaryChoices = [];
 async function viewTeam(main) {
   const [{ users }, { diaries }] = await Promise.all([api('GET', 'admin/users'), api('GET', 'admin/diaries')]);
-  diaryChoices = diaries;
+  diaryChoices = diaries.filter(d => !d.shared);
   const access = u => u.worlds.map(w => `<span class="chip"><i class="dot ${w}"></i>${W[w].name}</span>`).join('') +
     (u.role !== 'admin' ? (u.perms || []).map(p => `<span class="chip">${({ queries: 'Requests', doctors: 'Doctors', insights: 'Insights', hiring: 'Hiring', media: 'Photos & videos' })[p]}</span>`).join('') : '') +
     (u.clinician ? '<span class="chip">Clinician</span>' : '');
@@ -1859,11 +1859,11 @@ function paidText(b) {
 const canPayDesk = b => b.mode === 'visit' && ['booked', 'attended'].includes(b.status) && !b.paidAt && !b.deskPaidAt;
 const bookingRow = (b, canEdit) => `<div class="brow st-${b.status}" data-id="${esc(b.id)}"><b class="bt">${istTime(b.start)}</b>
   <span><b>${esc(b.name)}</b><small>${b.age ? `Age ${b.age}. ` : ''}${b.callUnsafe ? '<b class="ewarn">Do not phone her. Ask the nurse.</b>' : b.phone ? `<a href="tel:+${esc(b.phone)}">${intlPhone(esc(b.phone))}</a>` : 'Number hidden'}</small></span>
-  <span>${esc(b.diaryName)}<small>${b.mode === 'video' ? 'Video' : 'Visit'}, ${BSOURCE[b.source]}</small></span>
+  <span>${esc(b.diaryName)}${b.shared && ['booked', 'held'].includes(b.status) ? '<small>No doctor yet</small>' : ''}<small>${b.mode === 'video' ? 'Video' : 'Visit'}, ${BSOURCE[b.source]}</small></span>
   <span><span class="chip">${b.status === 'held' && new Date(b.holdUntil) < new Date() ? 'Not paid in time' : BSTATUS[b.status]}</span>${paidText(b)}${b.untold ? '<small class="ewarn">She has not been told yet. Trying again.</small>' : ''}${b.note ? `<small>${esc(b.note)}</small>` : ''}</span>
   <span class="menu">${canEdit && (['booked', 'held'].includes(b.status) || canPayDesk(b)) ? `<button class="icon-btn" data-menu aria-label="Actions for ${esc(b.name)}">${I.more}</button><div class="menu-pop">
     ${b.status === 'booked' && istDayOf(b.start) <= istToday() ? '<button data-act="attended">She came</button>' : ''}${b.status === 'booked' && new Date(b.start) <= new Date() ? '<button data-act="missed">She did not come</button>' : ''}
-    ${canPayDesk(b) ? '<button data-act="desk">Paid at Florem</button>' : ''}${['booked', 'held'].includes(b.status) ? '<button data-act="move">Move</button><button data-act="cancel" class="bad">Cancel the booking</button>' : ''}</div>` : ''}</span></div>`;
+    ${canPayDesk(b) ? '<button data-act="desk">Paid at Florem</button>' : ''}${['booked', 'held'].includes(b.status) ? `<button data-act="give">${b.shared ? 'Give to a doctor' : 'Give to another doctor'}</button><button data-act="move">Move</button><button data-act="cancel" class="bad">Cancel the booking</button>` : ''}</div>` : ''}</span></div>`;
 
 function bindBookings(list, rows, load) {
   $$('.brow', list).forEach(row => {
@@ -1872,7 +1872,8 @@ function bindBookings(list, rows, load) {
     const act = async (what, body, done) => {
       try {
         const r = await api('POST', `admin/bookings/${b.id}/${what}`, body || {});
-        toast(`${done} ${!r.viaWhatsapp ? '' : ['attended', 'paid-at-desk'].includes(what) ? '' : r.told ? 'She has been told on WhatsApp.' : 'She has not been told yet: Connect is not answering. The site keeps trying.'}`.trim(), { bad: r.viaWhatsapp && !r.told, ms: 7000 });
+        const quiet = what === 'move' && Date.parse(body.start) === Date.parse(b.start);
+        toast(`${done} ${!r.viaWhatsapp ? '' : quiet ? 'She is not messaged: the time is the same.' : ['attended', 'paid-at-desk'].includes(what) ? '' : r.told ? 'She has been told on WhatsApp.' : 'She has not been told yet: Connect is not answering. The site keeps trying.'}`.trim(), { bad: r.viaWhatsapp && !r.told, ms: 7000 });
       } catch (ex) { toast(ex.message, { bad: true }); }
       load();
     };
@@ -1882,6 +1883,24 @@ function bindBookings(list, rows, load) {
       desk: async () => { if (await confirmDialog({ title: `${esc(b.name)} paid at Florem?`, body: `Record this only when you have the money. It cannot be undone here.${chat ? ' Her payment link on WhatsApp stops working.' : ''}`, ok: 'Yes, she paid' })) act('paid-at-desk', null, 'Recorded.'); },
       missed: async () => { if (await confirmDialog({ title: `${esc(b.name)} did not come?`, body: chat ? 'She gets one “we missed you” message and goes on the call-back list.' : 'Nothing is sent to her.', ok: 'Yes, record it' })) act('no-show', null, 'Recorded.'); },
       cancel: async () => { if (await confirmDialog({ title: `Cancel ${esc(b.name)}'s booking?`, body: `${dayName(istDayOf(b.start))}, ${istTime(b.start)}. ${tell}${b.deskPaidAt ? ' She paid at Florem: give the money back at the desk.' : b.paidAt ? ` Her ₹${b.fee} goes back in full.` : ''}`, ok: 'Cancel the booking', cancel: 'Keep it', danger: true })) act('cancel', null, 'Cancelled.'); },
+      give: async () => {
+        const { diaries } = await api('GET', 'admin/diaries').catch(ex => { toast(ex.message, { bad: true }); return {}; });
+        const open = (diaries || []).filter(x => x.active && !x.shared && x.id !== b.diaryId && (b.mode === 'visit' || x.offersVideo));
+        if (!open.length) return diaries && toast('There is no other doctor with a diary for this. Add one under Diaries and hours.', { bad: true });
+        const d = openDialog(`<h2>Give ${esc(b.name)} to a doctor</h2><p>Now: ${dayName(istDayOf(b.start))}, ${istTime(b.start)}, ${esc(b.diaryName)}.${chat ? ' She gets a message only if the time changes.' : ''} The doctor can then see ${chat ? 'her chat' : 'the booking'}.</p><form id="gf"><input type="hidden" name="mode" value="${b.mode}">
+          <label class="field"><span>Doctor</span><select class="select" name="diary">${open.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>
+          <label class="field"><span>Day</span><input class="input" type="date" name="day" min="${istToday()}" value="${istDayOf(b.start) < istToday() ? istToday() : istDayOf(b.start)}" required></label>
+          <label class="field"><span>Free time</span><select class="select" name="start" required></select></label>
+          <div class="notice" id="gnote" role="status" hidden></div>
+          <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">Give to this doctor</button></div></form>`);
+        const f = d.querySelector('#gf'), note = d.querySelector('#gnote');
+        const say = () => { note.hidden = !f.start.value || Date.parse(f.start.value) === Date.parse(b.start); note.textContent = `This is a new time. ${tell}`; };
+        const times = async () => { await fillSlots(f, f.diary.value, b.start); say(); };
+        f.diary.onchange = f.day.onchange = times;
+        f.start.onchange = say;
+        times();
+        f.onsubmit = e => { e.preventDefault(); const body = { start: f.start.value, diaryId: Number(f.diary.value) }; d.close(); act('move', body, 'Given to the doctor.'); };
+      },
       move: () => {
         const d = openDialog(`<h2>Move ${esc(b.name)}</h2><p>Now: ${dayName(istDayOf(b.start))}, ${istTime(b.start)}. ${tell}</p><form id="mf"><input type="hidden" name="mode" value="${b.mode}">
           <label class="field"><span>New day</span><input class="input" type="date" name="day" min="${istToday()}" value="${istDayOf(b.start) < istToday() ? istToday() : istDayOf(b.start)}" required></label>
@@ -1897,14 +1916,14 @@ function bindBookings(list, rows, load) {
 }
 
 /** Picks a free time: fills the select from the chosen diary, kind and day. */
-async function fillSlots(f, diaryId) {
+async function fillSlots(f, diaryId, wish) {
   const sel = f.start;
   sel.innerHTML = '<option value="">Loading…</option>';
   const key = f.dataset.asked = `${diaryId}|${f.mode.value}|${f.day.value}`;
   try {
     const { slots } = await api('GET', `admin/bookings/slots?diary=${diaryId}&mode=${f.mode.value}&day=${f.day.value}`);
     if (f.dataset.asked !== key) return;
-    sel.innerHTML = slots.length ? slots.map(s => `<option value="${s}">${istTime(s)}</option>`).join('') : '<option value="">No free time on this day</option>';
+    sel.innerHTML = slots.length ? slots.map(s => `<option value="${s}" ${Date.parse(s) === Date.parse(wish) ? 'selected' : ''}>${istTime(s)}</option>`).join('') : '<option value="">No free time on this day</option>';
   } catch (ex) { if (f.dataset.asked === key) sel.innerHTML = `<option value="">${esc(ex.message)}</option>`; }
 }
 
@@ -2009,7 +2028,7 @@ async function viewReport(main) {
     const rows = [['New chats', n(w.new_chats)], ['Messages from women', n(w.messages_in)], ['Bookings', n(sum(w.bookings))], ['Missed visits', n(w.no_shows)], ['Call-backs asked for', n(w.call_leads)], ['Call-backs reached', n(w.call_leads_reached)],
       ['Emergencies', n(w.emergencies?.emergency)], ['Distress cases', n(w.emergencies?.distress)], ['Usual wait for an emergency call-back', w.emergency_callback_minutes == null ? 'Not known' : `${n(w.emergency_callback_minutes)} min`], ['Questions for a nurse', n(sum(w.drafts))]];
     const table = (head, body) => `<table class="rtable"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${body.map(([k, ...v]) => `<tr><th scope="row">${esc(k)}</th>${v.map(x => `<td>${n(x)}</td>`).join('')}</tr>`).join('')}</table>`;
-    $('#rbody').innerHTML = `<section class="box" style="margin-bottom:14px"><h3>Doctors, last ${days} days</h3><p class="muted">Outreached: women who wrote on WhatsApp through that doctor's link, counted once, on the first day they used one. Booked: women who made a booking that was not cancelled, by WhatsApp, phone or at the desk. Outreached and booked: women in both. Each woman counts once.</p>
+    $('#rbody').innerHTML = `<section class="box" style="margin-bottom:14px"><h3>Doctors, last ${days} days</h3><p class="muted">Outreached: women who wrote on WhatsApp through that doctor's link, counted once, on the first day they used one. Booked: women who made a booking that was not cancelled, by WhatsApp, phone or at the desk. Bookings nobody has given to a doctor yet count under Florem. Outreached and booked: women in both. Each woman counts once.</p>
       ${table(['Doctor', 'Outreached', 'Booked', 'Outreached and booked'], doctors.map(d => [d.name, d.outreached, d.booked, d.both]))}</section>
       <section class="box" style="margin-bottom:14px"><h3>Last 7 days</h3><table class="rtable">${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</table></section>
       <section class="box"><h3>Links and ads, last ${days} days</h3>${sources.length ? table(['Source', 'Clicks', 'Chats', 'Bookings'], sources.map(s => [s.source, s.clicks, s.chats, s.bookings])) : '<p class="muted">No clicks or chats from a link or ad in this period.</p>'}</section>`;

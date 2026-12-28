@@ -9,10 +9,10 @@ const hours = (from, to, mode) => [0, 1, 2, 3, 4, 5, 6].map(day => ({ day, from,
 export async function addDemoData() {
   await ensureSchema();
   const diary = (code, name, minutes, videoFee, visitFee, h) => one(`INSERT INTO diaries (code, name, slot_minutes, offers_video, video_fee, visit_fee, hours) VALUES ($1, $2, $3, true, $4, $5, $6) RETURNING id`, [code, name, minutes, videoFee, visitFee, JSON.stringify(h)]);
-  const florem = await diary('FLRM', 'Florem Hospital', 30, 500, 300, [...hours('10:00', '14:00', 'both'), ...hours('16:00', '19:00', 'both')]);
-  await diary('DEMO', 'Dr. Demo Kaur', 20, 400, 350, hours('11:00', '15:00', 'both'));
+  await diary('FLRM', 'Florem Hospital', 30, 500, 300, [...hours('10:00', '14:00', 'both'), ...hours('16:00', '19:00', 'both')]);
+  const own = await diary('DEMO', 'Dr. Demo Kaur', 20, 400, 350, hours('11:00', '15:00', 'both'));
   const password = tempPassword(), hash = await hashPassword(password);
-  const people = STAFF_ROLES.map(role => [role, `Demo ${role.replace('_', ' ')}`, role === 'doctor' ? florem.id : null]);
+  const people = STAFF_ROLES.map(role => [role, role === 'doctor' ? 'Dr. Demo Kaur' : `Demo ${role.replace('_', ' ')}`, role === 'doctor' ? own.id : null]);
   for (const [role, name, diaryId] of people) {
     await q(`INSERT INTO users (email, name, password_hash, role, worlds, staff_role, clinician, diary_id) VALUES ($1, $2, $3, 'editor', '{}', $4, $5, $6)`,
       [`${role}@example.com`, name, hash, role, ['nurse', 'doctor', 'clinical_lead'].includes(role), diaryId]);
