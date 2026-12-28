@@ -4,6 +4,8 @@
 //
 //   ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=changeme123 npm run dev
 //
+// DEV_DB_MEMORY=1 forgets everything when stopped; with it, DEV_DEMO=1 adds made-up staff and diaries.
+//
 // If DATABASE_URL / BLOB_READ_WRITE_TOKEN are set (e.g. from `vercel env pull`),
 // the real Neon database and Blob store are used instead.
 import http from 'node:http';
@@ -33,6 +35,10 @@ if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) {
   console.log('Images: saved to .devdata/uploads');
 }
 
+if (process.env.DEV_DEMO) {
+  if (!globalThis.__FLOREM_DEV_DB__ || !process.env.DEV_DB_MEMORY || process.env.VERCEL_ENV) throw new Error('DEV_DEMO needs the in-memory database: set DEV_DB_MEMORY=1 and leave DATABASE_URL unset.');
+  await (await import('./demo-data.mjs')).addDemoData();
+}
 const { handle } = await import('../api/router.js');
 // Apply the same response headers as vercel.json (security headers, admin CSP).
 const VJSON = JSON.parse(await readFile(join(ROOT, 'vercel.json'), 'utf8'));

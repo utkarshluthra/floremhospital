@@ -19,6 +19,7 @@ BASE=http://localhost:3100 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=changeme
 ```
 
 - Without `DEV_DB_MEMORY`, data persists in `.devdata/pg`; uploads always go to `.devdata/uploads`. Delete `.devdata/` to start fresh.
+- `DEV_DEMO=1` with `DEV_DB_MEMORY=1` adds made-up staff and diaries and prints the sign-ins. Leave it unset for the tests.
 - If `DATABASE_URL`/`POSTGRES_URL` or a `BLOB_*` variable is set, the dev server uses the **real** service. Leave them unset for local work.
 - `npm test` runs two scripts, with no single-test option. `scripts/smoke-test.mjs` needs that server, writes data and wants a fresh one. `scripts/staff-test.mjs` (hospital roles, Connect, calendar) starts its own server and a stand-in for Connect and runs alone: `node scripts/staff-test.mjs`.
 - There is no lint, typecheck or build step and no CI workflow.
