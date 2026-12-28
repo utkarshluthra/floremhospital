@@ -86,6 +86,7 @@ After the admin account exists, the `ADMIN_*` variables aren't used again. You c
 - **WhatsApp report.** Counts from the assistant, and clicks, chats and bookings per link or ad, for clinical leads and admins.
 - **Access log** (admins). Who saw or closed which case, and who changed someone's role, admins included.
 - **Insights.** Visits per day, pages viewed, call-back requests, taps on call, WhatsApp and directions, where visitors came from (Google, WhatsApp, Instagram and so on), phone versus desktop, language, and the most-read articles, for 7, 30, 90 or 365 days. Counting is cookieless: no banner is needed, nothing personal is stored, and visits are kept 13 months. Give access under Team.
+- **Doctors** see emergencies, questions, chats, call-backs and bookings of their own patients only, once their sign-in is tied to a diary.
 - **Hospital staff.** Under Team, choose Nurse, Front desk, On-call, Doctor or Clinical lead instead of Editor. They get no articles, only the patient screens for their role.
 - **Team.** Admins add people under Team and choose which workspaces they can use, and whether they can see call-back requests or edit doctors. Request access is off by default because it shows patients' phone numbers. New people get a temporary password, with a ready message to send on WhatsApp, and must set their own password at first sign-in. Switching someone off signs them out at once.
 

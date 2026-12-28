@@ -1628,7 +1628,7 @@ function userDialog(u, after) {
 const waited = d => { const m = Math.max(0, Math.floor((Date.now() - new Date(d)) / 60_000)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
 const intlPhone = p => /^91\d{10}$/.test(p) ? `+91 ${p.slice(2, 7)} ${p.slice(7)}` : `+${p}`;
 
-function emergencyCard(c) {
+function emergencyCard(c, canMiss) {
   const title = c.noCall ? 'DO NOT PHONE' : c.kind === 'emergency' ? 'Emergency' : 'Distress';
   const kind = c.noCall ? 'She may be hurt at home and has not said that a call is safe' : c.kind === 'emergency' ? String(c.category || '').replaceAll('_', ' ') : 'Promised a call from the nurse';
   const contact = c.noCall
@@ -1641,8 +1641,8 @@ function emergencyCard(c) {
     <p class="ekind">${esc(kind)}</p>${c.summary ? `<p class="esum">${esc(c.summary)}</p>` : ''}
     ${contact}
     ${c.chatId ? `<a class="btn ${c.noCall ? 'btn-primary' : 'btn-line'}" href="#/${state.world}/chat/${esc(c.chatId)}">${I.chat}Open the chat</a>` : ''}
-    <footer><small>Since ${fmtDateTime(c.createdAt)}. ${c.alertedAt ? 'Staff phone alerted' : '<b>No staff phone was alerted</b>'}${c.escalatedAt ? ', then the next people' : ''}.${c.missedAt ? ' <b>Could not be reached</b>; the next people are told.' : ''}</small>
-      ${c.noCall || c.missedAt ? '' : '<button class="btn btn-line" data-missed>Could not reach</button>'}<button class="btn btn-line" data-done>${c.noCall ? 'Answered in the chat' : 'Called back'}</button></footer></article>`;
+    <footer><small>Since ${fmtDateTime(c.createdAt)}. ${c.alertedAt === undefined ? '' : `${c.alertedAt ? 'Staff phone alerted' : '<b>No staff phone was alerted</b>'}${c.escalatedAt ? ', then the next people' : ''}.`}${c.missedAt ? ' <b>Could not be reached</b>; the next people are told.' : ''}</small>
+      ${c.noCall || c.missedAt || !canMiss ? '' : '<button class="btn btn-line" data-missed>Could not reach</button>'}<button class="btn btn-line" data-done>${c.noCall ? 'Answered in the chat' : 'Called back'}</button></footer></article>`;
 }
 
 /**
@@ -1657,7 +1657,8 @@ async function liveList(main, { path, key, title, help, danger, paint }) {
     if (busyNow) return;
     busyNow = true;
     let rows = null, why = '';
-    try { rows = (await api('GET', path, undefined, { timeout: 15_000 }))[key]; if (!Array.isArray(rows)) throw new Error('The answer was not a list.'); }
+    let answer;
+    try { answer = await api('GET', path, undefined, { timeout: 15_000 }); rows = answer[key]; if (!Array.isArray(rows)) throw new Error('The answer was not a list.'); }
     catch (e) { rows = null; why = e.status === 0 ? 'This computer cannot reach the website.' : e.message; }
     busyNow = false;
     const list = $('#elist');
@@ -1676,7 +1677,7 @@ async function liveList(main, { path, key, title, help, danger, paint }) {
     }
     lastOk = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', second: '2-digit' }).format(new Date());
     $('#eat').textContent = `Updated ${lastOk}`;
-    paint(list, rows, load);
+    paint(list, rows, load, answer);
   };
   viewTimer = setInterval(load, 10_000);
   await load();
@@ -1686,9 +1687,9 @@ const viewEmergencies = main => liveList(main, {
   path: 'admin/emergencies', key: 'cases', title: 'Emergencies',
   help: 'Women waiting for Florem. A case stays here until someone records that she was called back or answered.',
   danger: 'Do not phone a distress case until the connection is back. There may be emergencies waiting: check the emergency phone.',
-  paint(list, cases, load) {
+  paint(list, cases, load, { canMiss }) {
     paintLink(true, cases.length);
-    const html = cases.map(emergencyCard).join('') || '<div class="empty-state"><h3>No open emergencies</h3><p>Connected to Connect. New cases appear here within about 10 seconds.</p></div>';
+    const html = cases.map(c => emergencyCard(c, canMiss)).join('') || '<div class="empty-state"><h3>No open emergencies</h3><p>Connected to Connect. New cases appear here within about 10 seconds.</p></div>';
     if (html === list.shown) return;
     list.shown = html;
     const focused = document.activeElement?.closest?.('.ecard')?.dataset.id;
@@ -1780,7 +1781,7 @@ const viewCallbacks = main => liveList(main, {
   path: 'admin/callbacks', key: 'callbacks', title: 'WhatsApp call-backs',
   help: 'Women who asked for a call in the WhatsApp chat, soonest first. After a second call she does not answer, the request closes.',
   danger: 'Women may be waiting for a call.',
-  paint(list, rows, load) {
+  paint(list, rows, load, { canMiss }) {
     const html = rows.map(c => {
       const due = c.dueAt && new Date(c.dueAt);
       return `<article class="ecard ${c.callUnsafe ? 'nocall' : ''}" data-id="${esc(c.id)}"><header><h2>${c.callUnsafe ? 'DO NOT PHONE' : esc(c.name || 'Name not given')}</h2><b>${due ? (due < Date.now() ? 'Due now' : `From ${fmtDateTime(due)}`) : 'No time chosen'}</b></header>
@@ -1789,7 +1790,7 @@ const viewCallbacks = main => liveList(main, {
         ${c.callUnsafe ? '<p class="ewarn">A call may not be safe for her now. Ask the nurse.</p>' : c.phone ? `<a class="btn btn-primary ecall" href="tel:+${esc(c.phone)}">${I.phone}Call ${intlPhone(esc(c.phone))}</a>` : '<p class="ewarn">There is no phone number.</p>'}
         ${c.chatId ? `<a class="btn btn-quiet btn-sm" href="#/${state.world}/chat/${esc(c.chatId)}">${I.chat}Open the chat</a>` : ''}
         <footer><small>Asked ${fmtDateTime(c.createdAt)}.${c.attempts ? ` <b>Called ${c.attempts} time, no answer.</b>` : ''}</small>
-          ${c.callUnsafe ? '' : '<button class="btn btn-line" data-r="no">Could not reach</button><button class="btn btn-line" data-r="yes">Reached her</button>'}</footer></article>`;
+          ${c.callUnsafe ? '' : `${canMiss ? '<button class="btn btn-line" data-r="no">Could not reach</button>' : ''}<button class="btn btn-line" data-r="yes">Reached her</button>`}</footer></article>`;
     }).join('') || '<div class="empty-state"><h3>No call-backs waiting</h3><p>New requests appear here within about 10 seconds.</p></div>';
     if (html === list.shown) return;
     list.shown = html; list.innerHTML = html;
@@ -2055,7 +2056,8 @@ async function viewChat(main, id) {
     busy(btn, false);
     load();
   };
-  viewTimer = setInterval(load, 10_000);
+  // Connect records every opening of a chat in its doctor view, so a doctor's chat asks less often.
+  viewTimer = setInterval(load, state.user.staffRole === 'doctor' ? 60_000 : 10_000);
   await load();
 }
 
