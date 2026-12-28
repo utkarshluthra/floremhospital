@@ -327,6 +327,7 @@ function renderShell() {
       <i class="dot ${w}"></i><b>${W[w].name}</b><small>${w === 'mc' ? 'Mother and child' : 'Advanced care'}</small><em data-count="${w}">–</em></button>` : '';
   $('#app').innerHTML = `
   <div class="mbar"><button class="icon-btn" id="openRail" aria-label="Open menu">${I.menu}</button><img src="/assets/img/florem-logo.png" alt="Florem">
+    ${canOpen('emergencies') ? '<a class="mstat" id="mstat" hidden></a>' : ''}
     <div class="mw">${u.worlds.map(w => `<button data-world="${w}" aria-current="${state.world === w}"><i class="dot ${w}"></i>${W[w].name}</button>`).join('')}</div></div>
   <div class="scrim" id="scrim"></div>
   <div class="shell">
@@ -497,6 +498,12 @@ function paintCounts() {
   if (em) { em.textContent = open || ''; em.classList.toggle('hot', !!open); }
   const wn = $('[data-waiting]');
   if (wn) wn.textContent = state.waiting || '';
+  const ms = $('#mstat');
+  if (ms) {
+    ms.hidden = !open;
+    ms.href = `#/${state.world}/emergencies`;
+    ms.textContent = open === '?' ? 'Connect NOT WORKING' : `${open} emergenc${open === 1 ? 'y' : 'ies'}`;
+  }
   document.title = `${open === '?' ? 'CONNECT NOT WORKING | ' : open ? `${open} EMERGENC${open === 1 ? 'Y' : 'IES'} | ` : ''}${n ? `(${n}) ` : ''}Website editor | Florem Hospital`;
 }
 // Keep the new-request count fresh while the editor is open.
@@ -1713,6 +1720,7 @@ const viewAnswers = main => liveList(main, {
   danger: 'Questions may be waiting.',
   paint(list, rows, load) {
     state.waiting = rows.length; paintCounts();
+    const mine = state.user.role !== 'admin' && state.user.staffRole === 'nurse';
     list.querySelector(':scope > .empty-state')?.remove();
     // A card in use is never redrawn: an answer half written must stay.
     $$('.ecard', list).filter(el => !rows.some(q => q.id === el.dataset.id)).forEach(el => {
@@ -1729,11 +1737,12 @@ const viewAnswers = main => liveList(main, {
       el.innerHTML = `<header><h2>${esc(q.name || 'Name not given')}</h2><b data-wait>Waiting ${waited(q.createdAt)}</b></header>
         ${q.aiDown ? '<p class="ewarn">The assistant was down: read this now. It may be urgent.</p>' : ''}
         <p class="ekind">${esc(herFacts(q))}</p><p class="esum">${esc(q.question)}</p>
-        ${q.private ? '<p class="ekind">Only a nurse can read and answer this.</p>' : `<label class="field" style="width:100%"><span>${q.draft ? 'Draft by the assistant. Check it before you send it' : 'No draft. Write the answer'}</span><textarea class="textarea" rows="5" maxlength="2000">${esc(q.draft || '')}</textarea></label>
+        ${q.private && mine ? '<p class="ekind">Private: only nurses can read and answer this.</p>' : ''}
+        ${q.private && !mine ? '<p class="ekind">Only a nurse can read and answer this.</p>' : `<label class="field" style="width:100%"><span>${q.draft ? 'Draft by the assistant. Check it before you send it' : 'No draft. Write the answer'}</span><textarea class="textarea" rows="5" maxlength="2000">${esc(q.draft || '')}</textarea></label>
         <div class="eacts"><button class="btn btn-primary" data-send>Send to her</button><button class="btn btn-line" data-no>Close without an answer</button></div>`}
         <a class="btn btn-quiet btn-sm" href="#/${state.world}/chat/${esc(q.chatId)}">${I.chat}Open the chat</a>`;
       if (q.aiDown) list.prepend(el); else list.append(el);
-      if (q.private) return;
+      if (q.private && !mine) return;
       const t = el.querySelector('textarea'), send = el.querySelector('[data-send]');
       const act = async (body, done) => {
         busy(send, true);
