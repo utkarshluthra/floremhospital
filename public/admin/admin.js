@@ -336,6 +336,8 @@ function renderShell() {
         ${canOpen('emergencies') ? `<a href="#" data-view="emergencies">${I.phone}Emergencies<em data-emerg></em></a>` : ''}
         ${canOpen('answers') ? `<a href="#" data-view="answers">${I.edit}Questions<em data-waiting></em></a>` : ''}
         ${canOpen('chats') ? `<a href="#" data-view="chats">${I.chat}Chats</a>` : ''}
+        ${canOpen('callbacks') ? `<a href="#" data-view="callbacks">${I.inbox}WhatsApp call-backs</a>` : ''}
+        ${canOpen('report') ? `<a href="#" data-view="report">${I.chart}WhatsApp report</a>` : ''}
         ${u.screens.length && writes() ? '<hr>' : ''}
         ${writes() ? `<a href="#" data-view="articles">${I.doc}Articles</a>
         <a href="#" data-view="new">${I.plus}New article</a>
@@ -422,6 +424,8 @@ async function route() {
   try {
     if (view === 'emergencies' && canOpen('emergencies')) await viewEmergencies(main);
     else if (view === 'answers' && canOpen('answers')) await viewAnswers(main);
+    else if (view === 'callbacks' && canOpen('callbacks')) await viewCallbacks(main);
+    else if (view === 'report' && canOpen('report')) await viewReport(main);
     else if (view === 'chats' && canOpen('chats')) await viewChats(main);
     else if (view === 'chat' && id && canOpen('chats')) await viewChat(main, id);
     else if (view === 'articles') await viewArticles(main);
@@ -1752,6 +1756,62 @@ const viewChats = main => liveList(main, {
   },
 });
 
+/* ================= call-backs from WhatsApp ================= */
+const WINDOW = { morning: 'morning, 10 to 12', afternoon: 'afternoon, 2 to 4', evening: 'evening, 5 to 7' };
+const viewCallbacks = main => liveList(main, {
+  path: 'admin/callbacks', key: 'callbacks', title: 'WhatsApp call-backs',
+  help: 'Women who asked for a call in the WhatsApp chat, soonest first. After a second call she does not answer, the request closes.',
+  danger: 'Women may be waiting for a call.',
+  paint(list, rows, load) {
+    const html = rows.map(c => {
+      const due = c.dueAt && new Date(c.dueAt);
+      return `<article class="ecard ${c.callUnsafe ? 'nocall' : ''}" data-id="${esc(c.id)}"><header><h2>${c.callUnsafe ? 'DO NOT PHONE' : esc(c.name || 'Name not given')}</h2><b>${due ? (due < Date.now() ? 'Due now' : `From ${fmtDateTime(due)}`) : 'No time chosen'}</b></header>
+        <p class="ekind">${esc(c.reason || 'Needs a call from Florem')}${c.window ? `. She chose ${esc(WINDOW[c.window] || c.window)}` : ''}</p>
+        ${c.forWhom && c.forWhom !== 'self' ? `<p>For: ${esc(String(c.forWhom).replaceAll('_', ' '))}</p>` : ''}
+        ${c.callUnsafe ? '<p class="ewarn">A call may not be safe for her now. Ask the nurse.</p>' : c.phone ? `<a class="btn btn-primary ecall" href="tel:+${esc(c.phone)}">${I.phone}Call ${intlPhone(esc(c.phone))}</a>` : '<p class="ewarn">There is no phone number.</p>'}
+        ${c.chatId ? `<a class="btn btn-quiet btn-sm" href="#/${state.world}/chat/${esc(c.chatId)}">${I.chat}Open the chat</a>` : ''}
+        <footer><small>Asked ${fmtDateTime(c.createdAt)}.${c.attempts ? ` <b>Called ${c.attempts} time, no answer.</b>` : ''}</small>
+          ${c.callUnsafe ? '' : '<button class="btn btn-line" data-r="no">Could not reach</button><button class="btn btn-line" data-r="yes">Reached her</button>'}</footer></article>`;
+    }).join('') || '<div class="empty-state"><h3>No call-backs waiting</h3><p>New requests appear here within about 10 seconds.</p></div>';
+    if (html === list.shown) return;
+    list.shown = html; list.innerHTML = html;
+    $$('[data-r]', list).forEach(b => (b.onclick = () => {
+      const c = rows.find(x => x.id === b.closest('.ecard').dataset.id), reached = b.dataset.r === 'yes';
+      const d = openDialog(`<h2>${reached ? 'You reached her' : 'You could not reach her'}</h2><p>${reached ? 'This closes the request.' : c.attempts ? 'This is the second try: the request closes, and she gets a message.' : 'She gets a message and can choose another time.'}</p>
+        <form id="cbf"><label class="field"><span>Note for the team (optional)</span><textarea class="textarea" name="note" rows="3" maxlength="1000"></textarea></label>
+        <div class="dlg-acts"><button type="button" class="btn btn-line" data-close>Cancel</button><button class="btn btn-primary">Record</button></div></form>`);
+      d.querySelector('#cbf').onsubmit = async e => {
+        e.preventDefault();
+        const btn = e.target.querySelector('.btn-primary');
+        busy(btn, true);
+        try { await api('POST', `admin/callbacks/${c.id}`, { reached, note: e.target.note.value }); d.close(); toast('Recorded.'); }
+        catch (ex) { toast(`NOT confirmed. ${ex.message}`, { bad: true }); busy(btn, false); }
+        load();
+      };
+    }));
+  },
+});
+
+/* ================= WhatsApp report ================= */
+async function viewReport(main) {
+  let days = 30;
+  main.innerHTML = `<div class="topline"><div><h1>WhatsApp report</h1><p>How the WhatsApp assistant is used. Counts only, no patient details.</p></div><a class="btn btn-line" id="rcsv" download>${I.download}Download for Excel</a></div>
+    <div class="filters"><div class="seg" role="group" aria-label="Period for links and ads" id="rseg">${[7, 30, 90, 365].map(d => `<button data-d="${d}">${d} days</button>`).join('')}</div></div><div id="rbody" data-screen="report"></div>`;
+  const load = async () => {
+    $$('#rseg button').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.d) === days));
+    $('#rcsv').href = `/api/admin/whatsapp-report.csv?days=${days}`;
+    const { week: w, sources } = await api('GET', `admin/whatsapp-report?days=${days}`);
+    if (!$('#rbody')) return;
+    const n = v => nf(v ?? 0), sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
+    const rows = [['New chats', n(w.new_chats)], ['Messages from women', n(w.messages_in)], ['Bookings', n(sum(w.bookings))], ['Missed visits', n(w.no_shows)], ['Call-backs asked for', n(w.call_leads)], ['Call-backs reached', n(w.call_leads_reached)],
+      ['Emergencies', n(w.emergencies?.emergency)], ['Distress cases', n(w.emergencies?.distress)], ['Usual wait for an emergency call-back', w.emergency_callback_minutes == null ? 'Not known' : `${n(w.emergency_callback_minutes)} min`], ['Questions for a nurse', n(sum(w.drafts))]];
+    $('#rbody').innerHTML = `<section class="box" style="margin-bottom:14px"><h3>Last 7 days</h3><table class="rtable">${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</table></section>
+      <section class="box"><h3>Links and ads, last ${days} days</h3>${sources.length ? `<table class="rtable"><tr><th>Source</th><th>Clicks</th><th>Chats</th><th>Bookings</th></tr>${sources.map(s => `<tr><th scope="row">${esc(s.source)}</th><td>${n(s.clicks)}</td><td>${n(s.chats)}</td><td>${n(s.bookings)}</td></tr>`).join('')}</table>` : '<p class="muted">No clicks or chats from a link or ad in this period.</p>'}</section>`;
+  };
+  $$('#rseg button').forEach(b => (b.onclick = () => { days = Number(b.dataset.d); load().catch(ex => toast(ex.message, { bad: true })); }));
+  await load();
+}
+
 /* ================= one chat ================= */
 async function viewChat(main, id) {
   main.innerHTML = `<div class="topline"><div><a class="btn btn-quiet btn-sm" href="#/${state.world}/chats">${I.back}Chats</a><h1 id="cname">Chat</h1><p id="cfacts"></p></div></div>
@@ -1811,18 +1871,21 @@ async function viewChat(main, id) {
 }
 
 /* ================= access log ================= */
-async function viewAccessLog(main) {
+async function viewAccessLog(main, connect = false) {
   main.innerHTML = `<div class="topline"><div><h1>Access log</h1><p>Who opened or acted on a patient case, and who changed someone's role. Admins are recorded too. Times are when it happened; case numbers match Connect.</p></div></div>
+    <div class="filters"><div class="seg" role="group" aria-label="Which record"><button data-log="" aria-pressed="${!connect}">This website</button><button data-log="1" aria-pressed="${connect}">WhatsApp assistant</button></div></div>
     <div class="list" id="alist"><div class="lrow head"><span>When</span><span>Who</span><span>What</span><span>Item</span></div></div>
     <button class="btn btn-line" id="amore" style="margin-top:14px" hidden>Show older</button>`;
   let before = '';
   const load = async () => {
-    const { entries } = await api('GET', `admin/access-log${before ? `?before=${before}` : ''}`);
+    const { entries } = await api('GET', `admin/${connect ? 'connect-audit' : 'access-log'}${before ? `?before=${encodeURIComponent(before)}` : ''}`);
+    if (!$('#alist')) return;
     if (!entries.length && !before) $('#alist').innerHTML = '<div class="empty-state"><h3>Nothing recorded yet</h3></div>';
-    else $('#alist').insertAdjacentHTML('beforeend', entries.map(e => `<div class="lrow"><span class="when">${fmtDateTime(e.at)}</span><span><b>${esc(e.userName)}</b><small>${esc(e.role.replace('_', ' '))}</small></span><span>${esc(e.action)}${e.detail ? `<small>${esc(e.detail)}</small>` : ''}</span><code>${esc(e.item)}</code></div>`).join(''));
-    before = entries.at(-1)?.id;
-    $('#amore').hidden = entries.length < 100;
+    else $('#alist').insertAdjacentHTML('beforeend', entries.map(e => `<div class="lrow"><span class="when">${fmtDateTime(e.at)}</span><span><b>${esc(e.userName)}</b><small>${esc((e.role || '').replace('_', ' '))}</small></span><span>${esc(e.action)}${e.detail ? `<small>${esc(e.detail)}</small>` : ''}</span><code>${esc(e.item)}</code></div>`).join(''));
+    before = connect ? entries.at(-1)?.at : entries.at(-1)?.id;
+    $('#amore').hidden = entries.length < (connect ? 200 : 100);
   };
+  $$('[data-log]', main).forEach(b => (b.onclick = () => viewAccessLog(main, !!b.dataset.log).catch(ex => toast(ex.message, { bad: true }))));
   $('#amore').onclick = () => load().catch(ex => toast(ex.message, { bad: true }));
   await load();
 }

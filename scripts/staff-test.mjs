@@ -70,7 +70,7 @@ const routes = [...src.matchAll(/\['(GET|POST|PUT|DELETE)', \/\^(admin.*?)\$\/,/
   .replace(/\\\//g, '/').replace(/\\\./g, '.').replaceAll('(\\d+)', '1').replace('(hi|pa)', 'hi').replace('([a-z0-9-]+)', 'x').replace('([0-9a-f-]{36})', UUID).replace('(called-back|could-not-reach|answered)', 'called-back')]);
 ok(routes.length >= 55 && !routes.some(([, p]) => /[()\\]/.test(p)), 'the route list was read', routes.length);
 // What each hospital role may reach; everything else must be 401 or 403.
-const MAY = { anyone: ['admin/stats', 'admin/connect'], patients: ['nurse', 'on_call', 'clinical_lead'], emergencies: ['nurse', 'on_call', 'clinical_lead', 'front_desk'] };
+const MAY = { callbacks: ['nurse', 'on_call', 'front_desk'], 'whatsapp-report': ['clinical_lead'],  anyone: ['admin/stats', 'admin/connect'], patients: ['nurse', 'on_call', 'clinical_lead'], emergencies: ['nurse', 'on_call', 'clinical_lead', 'front_desk'] };
 const leaks = [];
 for (const [method, path] of routes) {
   const body = method === 'GET' ? undefined : { world: 'mc', title: 'x', ids: [] };
@@ -79,6 +79,7 @@ for (const [method, path] of routes) {
   for (const role of ['nurse', 'front_desk', 'on_call', 'doctor', 'clinical_lead']) {
     if (MAY.anyone.includes(path)) continue;
     if (/^admin\/(chats|answers)/.test(path) && MAY.patients.includes(role)) continue;
+    if ((MAY[path.match(/^admin\/([a-z-]+)/)[1]] || []).includes(role) && /^admin\/(callbacks|whatsapp)/.test(path)) continue;
     if (/^admin\/emergencies/.test(path) && MAY.emergencies.includes(role)) continue;
     const s = (await people[role](method, url, body)).status;
     if (s !== 403) leaks.push(`${role} ${method} ${path} ${s}`);
@@ -197,6 +198,25 @@ for (const role of ['front_desk', 'doctor', 'website']) ok((await people[role]('
 connect.answer = () => [200, [{ conversation_id: UUID, phone: '919800000003', name: 'Asha', last_text: 'hello', last_at: 'T1' }]];
 r = await people.clinical_lead('GET', 'admin/chats');
 ok(r.data.chats?.[0].lastText === 'hello' && !JSON.stringify(r.data).includes('98000'), 'chats are listed without a number', r);
+
+/* ---------- call-backs, report, Connect's audit ---------- */
+const lead = (n, over) => ({ id: UUID.replace(/^1/, n), conversation_id: UUID, phone: `91980000000${n}`, name: 'Asha', reason: 'She asked for a call', last_text: 'her words', attempts: 0, created_at: new Date().toISOString(), ...over });
+connect.answer = req => (req.method === 'POST' ? [204] : req.url.endsWith('/call-leads') ? [200, [lead(2), lead(3), lead(4, { call_unsafe: true })]] : req.url.endsWith('/emergencies') ? [200, open] : null);
+r = await people.nurse('GET', 'admin/callbacks');
+ok(r.data.callbacks?.[0].phone && r.data.callbacks[1].callUnsafe && r.data.callbacks[1].phone === null && r.data.callbacks[2].phone === null && !JSON.stringify(r.data).includes('her words'), 'a call-back to a woman with a do-not-phone case carries no number', r);
+r = await people.front_desk('GET', 'admin/callbacks');
+ok(r.data.callbacks?.[2].callUnsafe && r.data.callbacks.every(c => c.chatId === null), 'the front desk gets call-backs without the chat', r);
+r = await people.front_desk('POST', `admin/callbacks/${UUID}`, { reached: false, note: ' busy ' });
+ok(r.status === 200 && connect.calls.at(-1).body === '{"reached":false,"note":"busy"}' && connect.calls.at(-1).who.role === 'front_desk', 'a call attempt reaches Connect', r);
+ok((await people.nurse('POST', `admin/callbacks/${UUID}`, { reached: 'yes' })).status === 400, 'a call attempt must say reached or not');
+ok((await people.clinical_lead('GET', 'admin/callbacks')).status === 403, 'the clinical lead has no call-back list');
+connect.answer = req => (req.url.includes('/insights') ? [200, { new_chats: 4 }] : req.url.includes('/clicks') ? [200, [{ day: '2026-12-01', source: '=A1', clicks: 2, chats: 1, bookings: 0 }, { day: '2026-12-02', source: '=A1', clicks: 3, chats: 1, bookings: 1 }]] : req.url.includes('/audit') ? [200, [{ at: 'T', who: 'Asha', action: 'chat_opened', conversation_id: UUID, detail: { text: 'her words' } }]] : null);
+r = await people.clinical_lead('GET', 'admin/whatsapp-report?days=7');
+ok(r.data.week?.new_chats === 4 && r.data.sources[0].clicks === 5 && r.data.sources[0].bookings === 1, 'the report adds up each source', r);
+r = await people.clinical_lead('GET', 'admin/whatsapp-report.csv');
+ok(/^Day,Source/.test(r.data) && r.data.includes(`"'=A1"`), 'the download is safe to open in Excel', r);
+r = await admin('GET', 'admin/connect-audit');
+ok(r.data.entries?.[0].action === 'chat opened' && !JSON.stringify(r.data).includes('her words'), "Connect's record is shown to admins, without details", r);
 
 connect.answer = () => [500];
 const logged = (await admin('GET', 'admin/access-log')).data.entries.length;
