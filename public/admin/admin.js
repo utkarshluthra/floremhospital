@@ -1848,7 +1848,7 @@ const istDayOf = d => new Date(new Date(d).getTime() + 330 * 60_000).toISOString
 const bookingRow = (b, canEdit) => `<div class="brow st-${b.status}" data-id="${esc(b.id)}"><b class="bt">${istTime(b.start)}</b>
   <span><b>${esc(b.name)}</b><small>${b.age ? `Age ${b.age}. ` : ''}<a href="tel:+${esc(b.phone)}">${intlPhone(esc(b.phone))}</a></small></span>
   <span>${esc(b.diaryName)}<small>${b.mode === 'video' ? 'Video' : 'Visit'}, ${BSOURCE[b.source]}</small></span>
-  <span><span class="chip">${BSTATUS[b.status]}</span>${b.untold ? '<small class="ewarn">She has not been told yet. Trying again.</small>' : ''}${b.note ? `<small>${esc(b.note)}</small>` : ''}</span>
+  <span><span class="chip">${b.status === 'held' && new Date(b.holdUntil) < new Date() ? 'Not paid in time' : BSTATUS[b.status]}</span>${b.fee ? `<small>₹${b.fee}${b.refund ? (b.refundedAt ? ', refunded' : ', <b class="ewarn">refund due</b>') : b.paidAt ? ' paid' : ' not paid'}</small>` : ''}${b.untold ? '<small class="ewarn">She has not been told yet. Trying again.</small>' : ''}${b.note ? `<small>${esc(b.note)}</small>` : ''}</span>
   <span class="menu">${canEdit && ['booked', 'held'].includes(b.status) ? `<button class="icon-btn" data-menu aria-label="Actions for ${esc(b.name)}">${I.more}</button><div class="menu-pop">
     ${b.status === 'booked' && istDayOf(b.start) <= istToday() ? '<button data-act="attended">She came</button>' : ''}${b.status === 'booked' && new Date(b.start) <= new Date() ? '<button data-act="missed">She did not come</button>' : ''}
     <button data-act="move">Move</button><button data-act="cancel" class="bad">Cancel the booking</button></div>` : ''}</span></div>`;

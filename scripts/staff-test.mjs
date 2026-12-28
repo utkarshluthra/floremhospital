@@ -14,8 +14,13 @@ const ok = (cond, label, extra) => { cond ? pass++ : fail++; console.log(`${cond
 const SECRET = 'staff-test-secret-staff-test-secret';
 const connect = { calls: [], answer: null }; // answer: (req) => [status, body] to break it
 const fakeConnect = http.createServer(async (req, res) => {
-  let body = '';
-  for await (const c of req) body += c;
+  const chunks = [];
+  for await (const c of req) chunks.push(c);
+  const bytes = Buffer.concat(chunks), body = bytes.toString();
+  if (req.url === '/webhook/whatsapp') { // Connect checks AiSensy's own signature
+    connect.calls.push({ path: req.url, bytes, signature: req.headers['x-aisensy-signature'] });
+    return res.writeHead(connect.answer ? connect.answer(req)[0] : 200).end();
+  }
   const staff = req.headers['x-florem-staff'] || '';
   const signed = verifySignature(SECRET, { method: req.method, path: req.url, body, staff }, req.headers['x-florem-timestamp'], req.headers['x-florem-signature']);
   const who = JSON.parse(staff || 'null');
@@ -27,7 +32,7 @@ const fakeConnect = http.createServer(async (req, res) => {
 await new Promise(r => fakeConnect.listen(0, '127.0.0.1', r));
 const CONNECT_PORT = fakeConnect.address().port;
 
-Object.assign(process.env, { DEV_DB_MEMORY: '1', PORT, ADMIN_EMAIL: ADMIN.email, ADMIN_PASSWORD: ADMIN.password, CONNECT_URL: `http://127.0.0.1:${CONNECT_PORT}/`, BRIDGE_SECRET: SECRET });
+Object.assign(process.env, { DEV_DB_MEMORY: '1', PORT, ADMIN_EMAIL: ADMIN.email, ADMIN_PASSWORD: ADMIN.password, CONNECT_URL: `http://127.0.0.1:${CONNECT_PORT}/`, BRIDGE_SECRET: SECRET, PAYMENT_PROVIDER: 'simulated' });
 for (const k of ['DATABASE_URL', 'POSTGRES_URL', 'BLOB_READ_WRITE_TOKEN', 'BLOB_STORE_ID', 'VERCEL_ENV']) delete process.env[k]; // never a real service
 await import('./dev-server.mjs');
 const sql = (text, params) => globalThis.__FLOREM_DEV_DB__.query(text, params); // to move time along
@@ -324,6 +329,63 @@ ok((await people.nurse('POST', `admin/bookings/${w3}/attended`, {})).status === 
 ok((await bridge('/patients/lookup', { phone: '919800000104' })).data.patient === true, 'a woman who came is a patient');
 connect.answer = null;
 
+/* ---------- paying for a video consultation ---------- */
+await admin('PUT', `admin/diaries/${diary.id}`, { ...FLRM, videoFee: 500 });
+connect.answer = req => (req.url === '/bridge/events' ? [200] : null);
+const video = (n, time, d = 8) => bridge('/bookings', her(n, { mode: 'video', start: at(d, time) }));
+const pay = id => fetch(`${BASE}/api/pay/${id}`, { method: 'POST' }).then(x => x.status);
+const status = async id => (await sql('SELECT * FROM bookings WHERE id = $1', [id]))[0];
+const runOut = id => sql(`UPDATE bookings SET hold_until = now() - interval '1 second' WHERE id = $1`, [id]);
+const expire = async id => { const x = await bridge('/holds/expire', { bookingId: id }); return x.data.status || x.status; };
+r = await video(1, '10:00');
+const v1 = r.data;
+ok(v1.payment.amount === 500 && v1.payment.url === `${BASE}/api/pay/${v1.bookingId}` && Date.parse(v1.payment.expiresAt) > Date.now() + 14 * 60_000 && !(await slots(8)).includes(at(8, '10:00')), 'a paid video consultation is held, with a link', r);
+ok((await video(1, '10:00')).data.payment.url === v1.payment.url && (await video(2, '10:00')).status === 409, 'the same request gives the same link; another woman is refused');
+ok((await expire(v1.bookingId)) === 409, 'a hold that has not run out stays');
+ok((await fetch(v1.payment.url).then(x => x.text())).includes('No money is taken') && (await status(v1.bookingId)).status === 'held', 'opening the page pays nothing');
+connect.calls.length = 0;
+await pay(v1.bookingId); await pay(v1.bookingId);
+ok((await status(v1.bookingId)).status === 'booked' && told().length === 1 && told()[0].type === 'booking.paid', 'paying twice books once and tells Connect once', told());
+await runOut(v1.bookingId);
+ok((await expire(v1.bookingId)) === 'paid', 'a paid hold answers paid');
+r = await bridge('/bookings/cancel', { bookingId: v1.bookingId });
+ok(r.data.refund === 500 && told().length === 1, 'cancelled in time: the full fee back', r);
+await people.nurse('GET', 'admin/connect'); await people.nurse('GET', 'admin/connect');
+ok((await status(v1.bookingId)).refunded_at && told().slice(1).map(e => `${e.type} ${e.amount}`).join() === 'payment.refunded 500', 'refunded once, and she is told once', told());
+ok((await bridge('/bookings/cancel', { bookingId: v1.bookingId })).data.refund === 500, 'asking again gives the same answer');
+
+const v2 = (await video(2, '10:30')).data.bookingId;
+await runOut(v2);
+ok((await slots(8)).includes(at(8, '10:30')) && (await expire(v2)) === 'released' && (await expire(v2)) === 'released', 'unpaid in time: the slot is free again, and asking twice is safe');
+await pay(v2);
+ok((await status(v2)).refund === 500 && (await status(v2)).refunded_at, 'paid after the slot was given up: the money goes back');
+const v3 = (await video(3, '11:00')).data.bookingId;
+await runOut(v3);
+ok((await video(4, '11:00')).status === 200 && (await expire(v3)) === 'released', 'another woman gets a time whose hold ran out');
+const v5 = (await video(5, '11:30')).data.bookingId;
+await pay(v5);
+await sql(`UPDATE bookings SET start_at = now() + interval '119 minutes', end_at = now() + interval '125 minutes' WHERE id = $1`, [v5]);
+ok((await bridge('/bookings/cancel', { bookingId: v5 })).data.refund === null, 'cancelled less than 2 hours before: no refund');
+const v6 = (await video(6, '11:30')).data.bookingId;
+await pay(v6);
+await sql(`UPDATE bookings SET start_at = now() + interval '60 minutes', end_at = now() + interval '70 minutes' WHERE id = $1`, [v6]);
+await people.front_desk('POST', `admin/bookings/${v6}/cancel`, {});
+ok(told().slice(-2).map(e => `${e.type} ${e.refund || e.amount}`).sort().join() === 'booking.cancelled 500,payment.refunded 500', 'the clinic cancels late: still the full fee back', told().slice(-2));
+ok((await expire('nonsense')) === 'released' && (await bridge('/holds/expire', { bookingId: UUID }, 'another-secret-another-secret-12345')).status === 401, 'an unknown hold is released; a wrong secret is refused');
+process.env.VERCEL_ENV = 'preview'; process.env.SESSION_SECRET = 'x'.repeat(32);
+ok((await video(7, '10:30')).status === 503 && !(await slots(8, 'video')).length && (await pay(v2)) === 404, 'on a deployed site the practice payment does not exist');
+delete process.env.VERCEL_ENV; delete process.env.SESSION_SECRET;
+connect.answer = null;
+
+/* ---------- WhatsApp deliveries ---------- */
+const raw = Buffer.from('{"text":  "ਸਤ ਸ੍ਰੀ ਅਕਾਲ",\n "odd":"\\u0a28 "}  ');
+const deliver = headers => fetch(`${BASE}/api/webhook/whatsapp`, { method: 'POST', body: raw, headers }).then(x => x.status);
+connect.calls.length = 0;
+ok((await deliver({ 'x-aisensy-signature': 'abc' })) === 200 && connect.calls.length === 1 && connect.calls[0].bytes.equals(raw) && connect.calls[0].signature === 'abc', 'a WhatsApp delivery goes on byte for byte, with its signature');
+ok((await deliver({})) === 401 && connect.calls.length === 1, 'an unsigned one does not');
+for (const [theirs, ours] of [[401, 401], [500, 502]]) { connect.answer = () => [theirs]; ok((await deliver({ 'x-aisensy-signature': 'abc' })) === ours, `Connect says ${theirs}: AiSensy gets ${ours}`); }
+connect.answer = null;
+
 /* ---------- Connect switched off (last: it stays off) ---------- */
 fakeConnect.closeAllConnections();
 await new Promise(r => fakeConnect.close(r));
@@ -331,6 +393,7 @@ r = await people.nurse('GET', 'admin/connect');
 ok(r.data.link === 'down', 'Connect switched off shows as not working', r);
 r = await people.nurse('GET', 'admin/emergencies');
 ok(r.status === 502 && !r.data.cases, 'Connect switched off is a failure on the emergency screen', r);
+ok((await deliver({ 'x-aisensy-signature': 'abc' })) === 502, 'Connect switched off: AiSensy is asked to send again');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

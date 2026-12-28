@@ -51,7 +51,8 @@ Everything runs as one Vercel project:
    | `ADMIN_PASSWORD` | That admin's starting password, at least 10 characters |
    | `ADMIN_NAME` | Optional, for example `Dr. Josan` |
    | `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` | Recommended. Cloudflare Turnstile protects the call-back form from bots. It's free: in Cloudflare, open Turnstile, add a widget for `floremhospital.com`, and copy the two keys. Without them, the form asks a simple "What is 3 + 4?" question instead |
-   | `CONNECT_URL`, `BRIDGE_SECRET` | Optional. The WhatsApp assistant (Florem Pregnancy Connect): its https address, and the shared secret of at least 32 characters that signs every request both ways. Use the same secret on Connect, and set Connect's `BRIDGE_URL` to `https://<this site>/api/bridge` |
+   | `CONNECT_URL`, `BRIDGE_SECRET` | Optional. The WhatsApp assistant (Florem Pregnancy Connect): its https address, and the shared secret of at least 32 characters that signs every request both ways. Use the same secret on Connect, and set Connect's `BRIDGE_URL` to `https://<this site>/api/bridge`. In AiSensy, set the webhook to `https://<this site>/api/webhook/whatsapp`; deliveries go on to Connect unchanged |
+   | `PAYMENT_PROVIDER`, `PAYMENT_HOLD_MINUTES` | For local work only: `simulated` turns on a practice payment page for video consultations. It is ignored on Vercel; a real provider is not chosen yet, so paid video times are not offered. The second is how long a time is held, 15 minutes if empty |
    | `QUERY_WEBHOOK_URL` | Optional. Posts every new call-back request to Slack, Google Chat, n8n, Zapier or Make, so the desk gets an alert |
    | `ANTHROPIC_API_KEY` | Optional. Lets "Suggest labels" ask Claude as well as matching keywords, and turns on "Draft with Claude" for Hindi and Punjabi article versions |
    | `ANTHROPIC_TRANSLATE_MODEL` | Optional. The Claude model used for translation drafts. Default `claude-sonnet-5-5` |
