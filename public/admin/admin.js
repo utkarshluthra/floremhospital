@@ -333,7 +333,10 @@ function renderShell() {
       <div class="logo"><img src="/assets/img/florem-logo.png" alt="Florem Hospital"><small>Website<br>editor</small></div>
       ${writes() ? `<div class="wswitch"><p>Workspace</p>${tile('mc')}${tile('care')}</div>` : ''}
       <nav class="rnav">
-        ${canOpen('emergencies') ? `<a href="#" data-view="emergencies">${I.phone}Emergencies<em data-emerg></em></a><hr>` : ''}
+        ${canOpen('emergencies') ? `<a href="#" data-view="emergencies">${I.phone}Emergencies<em data-emerg></em></a>` : ''}
+        ${canOpen('answers') ? `<a href="#" data-view="answers">${I.edit}Questions<em data-waiting></em></a>` : ''}
+        ${canOpen('chats') ? `<a href="#" data-view="chats">${I.chat}Chats</a>` : ''}
+        ${u.screens.length && writes() ? '<hr>' : ''}
         ${writes() ? `<a href="#" data-view="articles">${I.doc}Articles</a>
         <a href="#" data-view="new">${I.plus}New article</a>
         <a href="#" data-view="labels">${I.tag}Labels</a>
@@ -410,7 +413,7 @@ async function route() {
   if (!writes() && ['articles', 'new', 'edit', 'labels', 'images', 'trash'].includes(view)) return go(`#/${w}/${homeView()}`, true);
   setWorld(w);
   state.lastHash = location.hash;
-  $$('.rnav a[data-view]').forEach(a => a.setAttribute('aria-current', a.dataset.view === (view === 'edit' ? 'articles' : view) ? 'page' : 'false'));
+  $$('.rnav a[data-view]').forEach(a => a.setAttribute('aria-current', a.dataset.view === ({ edit: 'articles', chat: 'chats' }[view] || view) ? 'page' : 'false'));
   document.body.classList.toggle('hiring-mode', ['hiring', 'jobs'].includes(view));
   const main = $('#main');
   clearInterval(viewTimer);
@@ -418,6 +421,8 @@ async function route() {
   scrollTo(0, 0);
   try {
     if (view === 'emergencies' && canOpen('emergencies')) await viewEmergencies(main);
+    else if (view === 'answers' && canOpen('answers')) await viewAnswers(main);
+    else if (view === 'chats' && canOpen('chats')) await viewChats(main);
     else if (view === 'chat' && id && canOpen('chats')) await viewChat(main, id);
     else if (view === 'articles') await viewArticles(main);
     else if (view === 'new') await viewEditor(main, null);
@@ -446,6 +451,7 @@ async function refreshLink() {
   if (!$('#clink')) return;
   let r;
   try { r = await api('GET', 'admin/connect', undefined, { timeout: 15_000 }); } catch { r = { link: 'down', message: 'This site did not answer.' }; }
+  if (r.link === 'ok') state.waiting = r.waiting;
   paintLink(r.link === 'ok', r.open, r.message);
 }
 function paintLink(ok, open, message = '') {
@@ -480,6 +486,8 @@ function paintCounts() {
   if (qn) { qn.textContent = n || ''; qn.classList.toggle('hot', n > 0); }
   const em = $('[data-emerg]'), open = canOpen('emergencies') ? state.emergencies : 0;
   if (em) { em.textContent = open || ''; em.classList.toggle('hot', !!open); }
+  const wn = $('[data-waiting]');
+  if (wn) wn.textContent = state.waiting || '';
   document.title = `${open === '?' ? 'CONNECT NOT WORKING | ' : open ? `${open} EMERGENC${open === 1 ? 'Y' : 'IES'} | ` : ''}${n ? `(${n}) ` : ''}Website editor | Florem Hospital`;
 }
 // Keep the new-request count fresh while the editor is open.
@@ -1610,44 +1618,59 @@ function emergencyCard(c) {
     : `<a class="btn btn-primary ecall" href="tel:+${esc(c.phone)}">${I.phone}Call ${intlPhone(esc(c.phone))}</a>`;
   return `<article class="ecard ${c.noCall ? 'nocall' : c.kind === 'emergency' ? 'urgent' : ''}" data-id="${esc(c.id)}">
     <header><h2>${title}</h2><b>Waiting ${waited(c.createdAt)}</b></header>
-    <p class="ekind">${esc(kind)}</p><p class="esum">${esc(c.summary || 'No details.')}</p>
+    <p class="ekind">${esc(kind)}</p>${c.summary ? `<p class="esum">${esc(c.summary)}</p>` : ''}
     ${contact}
     ${c.chatId ? `<a class="btn ${c.noCall ? 'btn-primary' : 'btn-line'}" href="#/${state.world}/chat/${esc(c.chatId)}">${I.chat}Open the chat</a>` : ''}
     <footer><small>Since ${fmtDateTime(c.createdAt)}. ${c.alertedAt ? 'Staff phone alerted' : '<b>No staff phone was alerted</b>'}${c.escalatedAt ? ', then the next people' : ''}.${c.missedAt ? ' <b>Could not be reached</b>; the next people are told.' : ''}</small>
       ${c.noCall || c.missedAt ? '' : '<button class="btn btn-line" data-missed>Could not reach</button>'}<button class="btn btn-line" data-done>${c.noCall ? 'Answered in the chat' : 'Called back'}</button></footer></article>`;
 }
 
-async function viewEmergencies(main) {
-  main.innerHTML = `<div class="topline"><div><h1>Emergencies</h1><p>Women waiting for Florem. A case stays here until someone records that she was called back or answered.</p></div>
-    <span class="when" id="eat"></span></div><div class="notice bad efail" id="efail" role="alert" hidden></div><div class="egrid" id="elist" aria-live="off"><div class="empty-state">Loading…</div></div>`;
-  let shown = null, lastOk = null, busyNow = false;
+/**
+ * A list that asks again every 10 seconds, also in a background tab. When that fails it says so loudly and keeps what was
+ * there, marked as old: a broken link must never look like "nothing waiting".
+ */
+async function liveList(main, { path, key, title, help, danger, paint }) {
+  main.innerHTML = `<div class="topline"><div><h1>${title}</h1><p>${help}</p></div><span class="when" id="eat"></span></div>
+    <div class="notice bad efail" id="efail" role="alert" hidden></div><div class="egrid" id="elist" data-screen="${key}"><div class="empty-state">Loading…</div></div>`;
+  let lastOk = null, busyNow = false;
   const load = async () => {
     if (busyNow) return;
     busyNow = true;
-    let cases = null, why = '';
-    try { cases = (await api('GET', 'admin/emergencies', undefined, { timeout: 15_000 })).cases; if (!Array.isArray(cases)) throw new Error('The answer was not a list.'); }
-    catch (e) { cases = null; why = e.status ? e.message : 'This computer cannot reach the website.'; }
+    let rows = null, why = '';
+    try { rows = (await api('GET', path, undefined, { timeout: 15_000 }))[key]; if (!Array.isArray(rows)) throw new Error('The answer was not a list.'); }
+    catch (e) { rows = null; why = e.status === 0 ? 'This computer cannot reach the website.' : e.message; }
     busyNow = false;
     const list = $('#elist');
-    if (!list || !main.contains(list)) return; // another screen is open
+    if (!list || !main.contains(list) || list.dataset.screen !== key) return; // another screen is open
     const fail = $('#efail');
-    fail.hidden = !!cases;
-    list.classList.toggle('stale', !cases);
-    if (!cases) {
-      const text = `NOT CONNECTED. ${why} ${lastOk ? `The cases below are from ${lastOk} and may be out of date: do not phone a distress case until the connection is back.` : 'The cases cannot be shown.'} There may be emergencies waiting: check the emergency phone. Trying again every 10 seconds.`;
+    fail.hidden = !!rows;
+    list.classList.toggle('stale', !rows);
+    if (!rows) {
+      const text = `NOT CONNECTED. ${why} ${lastOk ? `What you see is from ${lastOk} and may be out of date.` : 'Nothing can be shown.'} ${danger} Trying again every 10 seconds.`;
       if (fail.textContent !== text) fail.textContent = text;
       if (!lastOk) list.innerHTML = '';
-      else if (!list.querySelector('.ecard')) list.innerHTML = '<div class="empty-state"><h3>Not known</h3><p>The connection was lost, so new cases would not show here.</p></div>';
-      shown = null;
+      else if (list.querySelector('.empty-state')) list.innerHTML = '<div class="empty-state"><h3>Not known</h3><p>The connection was lost, so anything new would not show here.</p></div>';
+      list.shown = null;
       paintLink(false, 0, why);
       return;
     }
     lastOk = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', second: '2-digit' }).format(new Date());
     $('#eat').textContent = `Updated ${lastOk}`;
+    paint(list, rows, load);
+  };
+  viewTimer = setInterval(load, 10_000);
+  await load();
+}
+
+const viewEmergencies = main => liveList(main, {
+  path: 'admin/emergencies', key: 'cases', title: 'Emergencies',
+  help: 'Women waiting for Florem. A case stays here until someone records that she was called back or answered.',
+  danger: 'Do not phone a distress case until the connection is back. There may be emergencies waiting: check the emergency phone.',
+  paint(list, cases, load) {
     paintLink(true, cases.length);
     const html = cases.map(emergencyCard).join('') || '<div class="empty-state"><h3>No open emergencies</h3><p>Connected to Connect. New cases appear here within about 10 seconds.</p></div>';
-    if (html === shown) return;
-    shown = html;
+    if (html === list.shown) return;
+    list.shown = html;
     const focused = document.activeElement?.closest?.('.ecard')?.dataset.id;
     list.innerHTML = html;
     $$('.ecard', list).forEach(card => {
@@ -1665,52 +1688,111 @@ async function viewEmergencies(main) {
         record(c.noCall ? 'answered' : 'called-back', 'Recorded. The case is closed.');
       };
     });
-  };
-  // Keeps running in a background tab, so the tab title shows a new case.
-  viewTimer = setInterval(load, 10_000);
-  await load();
-}
+  },
+});
+
+/* ================= questions for a nurse ================= */
+const herFacts = p => [p.weeks ? `${p.weeks} weeks` : (p.stage || '').replaceAll('_', ' '), p.age && `age ${p.age}`].filter(Boolean).join(', ');
+
+const viewAnswers = main => liveList(main, {
+  path: 'admin/answers', key: 'questions', title: 'Questions',
+  help: 'Health questions waiting for an answer, oldest first. Send the draft as it is, change it, or write your own. She gets it on WhatsApp.',
+  danger: 'Questions may be waiting.',
+  paint(list, rows, load) {
+    state.waiting = rows.length; paintCounts();
+    list.querySelector(':scope > .empty-state')?.remove();
+    // A card in use is never redrawn: an answer half written must stay.
+    $$('.ecard', list).filter(el => !rows.some(q => q.id === el.dataset.id)).forEach(el => {
+      const t = el.querySelector('textarea');
+      if (!t || t.value === t.defaultValue || el.classList.contains('gone')) return el.classList.contains('gone') || el.remove();
+      el.classList.add('gone');
+      el.querySelector('.eacts').innerHTML = '<p class="ewarn">Someone else has already dealt with this question. Your text was not sent.</p>';
+    });
+    rows.forEach(q => {
+      const old = $$('.ecard', list).find(el => el.dataset.id === q.id);
+      if (old) { old.querySelector('[data-wait]').textContent = `Waiting ${waited(q.createdAt)}`; return; }
+      const el = document.createElement('article');
+      el.className = 'ecard'; el.dataset.id = q.id;
+      el.innerHTML = `<header><h2>${esc(q.name || 'Name not given')}</h2><b data-wait>Waiting ${waited(q.createdAt)}</b></header>
+        ${q.aiDown ? '<p class="ewarn">The assistant was down: read this now. It may be urgent.</p>' : ''}
+        <p class="ekind">${esc(herFacts(q))}</p><p class="esum">${esc(q.question)}</p>
+        ${q.private ? '<p class="ekind">Only a nurse can read and answer this.</p>' : `<label class="field" style="width:100%"><span>${q.draft ? 'Draft by the assistant. Check it before you send it' : 'No draft. Write the answer'}</span><textarea class="textarea" rows="5" maxlength="2000">${esc(q.draft || '')}</textarea></label>
+        <div class="eacts"><button class="btn btn-primary" data-send>Send to her</button><button class="btn btn-line" data-no>Close without an answer</button></div>`}
+        <a class="btn btn-quiet btn-sm" href="#/${state.world}/chat/${esc(q.chatId)}">${I.chat}Open the chat</a>`;
+      if (q.aiDown) list.prepend(el); else list.append(el);
+      if (q.private) return;
+      const t = el.querySelector('textarea'), send = el.querySelector('[data-send]');
+      const act = async (body, done) => {
+        busy(send, true);
+        try { await api('POST', `admin/answers/${q.id}`, body); toast(done); el.remove(); load(); }
+        catch (ex) { toast(`Not confirmed. ${ex.message}`, { bad: true, ms: 9000 }); busy(send, false); }
+      };
+      send.onclick = () => {
+        const text = t.value.trim();
+        if (!text) return toast('Write the answer first.', { bad: true });
+        act(q.draft && text === q.draft.trim() ? { action: 'approve' } : { action: 'edit', text }, 'Sent to her.');
+      };
+      el.querySelector('[data-no]').onclick = async () => {
+        if (await confirmDialog({ title: 'Close without an answer?', body: 'She gets no reply to this question. Do this only if you answered her in the chat or by phone.', ok: 'Close it', danger: true })) act({ action: 'reject' }, 'Closed. Nothing was sent.');
+      };
+    });
+    if (!rows.length && !list.children.length) list.innerHTML = '<div class="empty-state"><h3>No questions waiting</h3><p>New questions appear here within about 10 seconds.</p></div>';
+  },
+});
+
+/* ================= chats ================= */
+const viewChats = main => liveList(main, {
+  path: 'admin/chats', key: 'chats', title: 'Chats', help: 'The newest 100 WhatsApp chats. Opening one is recorded.', danger: 'New messages may be missing.',
+  paint(list, rows) {
+    const html = rows.map(c => `<a class="ecard" href="#/${state.world}/chat/${esc(c.id)}"><header><h2>${esc(c.name || 'Name not given')}</h2><small>${ago(c.lastAt)}</small></header>
+      <p class="ekind">${esc(herFacts(c))}</p><p class="esum">${esc(c.lastText || 'Photo, voice note or file')}</p>
+      <span class="chips">${c.emergency ? '<span class="chip hot">Open emergency</span>' : ''}${c.question ? '<span class="chip">Question waiting</span>' : ''}${c.callLead ? '<span class="chip">Wants a call</span>' : ''}</span></a>`).join('') || '<div class="empty-state"><h3>No chats yet</h3></div>';
+    if (html === list.shown) return;
+    list.shown = html; list.innerHTML = html;
+  },
+});
 
 /* ================= one chat ================= */
 async function viewChat(main, id) {
-  main.innerHTML = `<div class="topline"><div><a class="btn btn-quiet btn-sm" href="#/${state.world}/emergencies">${I.back}Emergencies</a><h1 id="cname">Chat</h1><p id="cfacts"></p></div></div>
+  main.innerHTML = `<div class="topline"><div><a class="btn btn-quiet btn-sm" href="#/${state.world}/chats">${I.back}Chats</a><h1 id="cname">Chat</h1><p id="cfacts"></p></div></div>
     <div class="notice bad efail" id="cfail" role="alert" hidden></div><div class="notice bad efail" id="cnocall" hidden>DO NOT PHONE. She may be hurt at home and has not said that a call is safe. Answer her only here.</div>
-    <div class="chat" id="cmsgs" tabindex="0" aria-label="Messages"></div><div id="cbar"></div>
+    <div class="chat" id="cmsgs" data-screen="chat" tabindex="0" aria-label="Messages"></div><div id="cbar"></div>
     <form class="cform" id="cform" hidden><label class="field"><span>Your message. She reads it on WhatsApp as “Florem: …”</span><textarea class="textarea" name="text" maxlength="2000" rows="3" required></textarea></label>
       <button class="btn btn-primary">Send</button></form>`;
   const here = () => main.contains($('#cmsgs')) && location.hash.includes(id);
   const failed = (why = '') => { $('#cfail').hidden = !why; if (why) $('#cfail').textContent = `NOT CONNECTED. ${why} New messages may be missing. Trying again every 10 seconds.`; };
   const url = `admin/chats/${id}`;
-  let seen, stale = true, busyNow = false;
+  let shown = null, busyNow = false;
 
   const paint = c => {
     $('#cname').textContent = c.name || 'Name not given';
-    $('#cfacts').textContent = [c.weeks ? `${c.weeks} weeks` : (c.stage || '').replaceAll('_', ' '), c.age && `age ${c.age}`].filter(Boolean).join(', ');
+    $('#cfacts').textContent = herFacts(c);
     $('#cnocall').hidden = !c.noCall;
     const box = $('#cmsgs');
-    box.innerHTML = c.messages.map(m => `<div class="cmsg ${m.fromHer ? 'her' : 'us'}${m.private ? ' private' : ''}"><small>${m.fromHer ? 'Her' : m.byStaff ? 'Florem staff' : 'Florem assistant'}, ${fmtDateTime(m.at)}</small>${esc(m.text ?? (m.template ? 'Standard message' : 'Photo, voice note or file'))}</div>`).join('') || '<div class="empty-state">No messages yet.</div>';
+    box.innerHTML = c.messages.map(m => `<div class="cmsg ${m.fromHer ? 'her' : 'us'}${m.private ? ' private' : ''}"><small>${m.fromHer ? 'Her' : esc(m.by || 'Florem assistant')}, ${fmtDateTime(m.at)}</small>${esc(m.text ?? (m.template ? 'Standard message' : 'Photo, voice note or file'))}</div>`).join('') || '<div class="empty-state">No messages yet.</div>';
     box.scrollTop = box.scrollHeight;
     $('#cform').hidden = !(c.takenOver && c.canReply);
     $('#cbar').innerHTML = !c.canReply ? `<div class="notice">She has not written in the last 24 hours, so WhatsApp does not let Florem write to her now.${c.noCall ? ' Do not phone her: ask the clinical lead.' : ''}</div>`
-      : c.takenOver ? '<div class="notice">The assistant is silent while staff have this chat. Hand it back when you have finished. <button class="btn btn-line btn-sm" type="button" data-take>Hand back to the assistant</button></div>'
+      : c.takenOver ? `<div class="notice">The assistant is silent while ${esc(c.takenOverBy || 'staff')} has this chat. Hand it back when you have finished. <button class="btn btn-line btn-sm" type="button" data-take>Hand back to the assistant</button></div>`
       : '<div class="notice">The assistant is answering her. Take over to write to her yourself. <button class="btn btn-primary btn-sm" type="button" data-take>Take over the chat</button></div>';
     const t = $('[data-take]', main);
     if (t) t.onclick = async () => {
       busy(t, true);
       try { await api('POST', `${url}/takeover`, { on: !c.takenOver }); } catch (ex) { toast(ex.message, { bad: true }); }
-      stale = true; await load(); if (!c.takenOver) $('#cform textarea')?.focus();
+      await load(); if (!c.takenOver) $('#cform textarea')?.focus();
     };
   };
   const load = async () => {
     if (busyNow) return;
     busyNow = true;
     try {
-      const { lastAt } = await api('GET', `${url}/latest`, undefined, { timeout: 15_000 });
-      if (stale || lastAt !== seen) {
-        const { chat } = await api('GET', url, undefined, { timeout: 15_000 });
-        if (here()) { paint(chat); stale = false; seen = lastAt; }
+      const { chat } = await api('GET', url, undefined, { timeout: 15_000 });
+      if (here()) {
+        const now = JSON.stringify(chat);
+        if (now !== shown) paint(chat);
+        shown = now;
+        failed();
       }
-      if (here()) failed();
     } catch (e) { if (here()) failed(e.status ? e.message : 'This computer cannot reach the website.'); }
     busyNow = false;
   };
@@ -1722,7 +1804,7 @@ async function viewChat(main, id) {
     try { await api('POST', `${url}/messages`, { text: f.text.value }); f.text.value = ''; toast('Sent.'); }
     catch (ex) { toast(`Not confirmed as sent. ${ex.message} Look at the chat before you send it again.`, { bad: true, ms: 9000 }); }
     busy(btn, false);
-    stale = true; load();
+    load();
   };
   viewTimer = setInterval(load, 10_000);
   await load();

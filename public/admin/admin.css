@@ -690,3 +690,9 @@ dialog.wide .msec{border:0;padding:0;margin:0}
 .cmsg.private{font-style:italic}
 .cform{display:grid;gap:10px;justify-items:start}
 .cform .field{width:100%;margin:0}
+
+/* ---------- questions and chat list ---------- */
+a.ecard{text-decoration:none}
+a.ecard:hover{border-color:var(--ink)}
+.ecard .eacts{display:flex;gap:8px;flex-wrap:wrap}
+.ecard .chip.hot{background:var(--bad);color:#fff}
