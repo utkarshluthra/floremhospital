@@ -718,3 +718,6 @@ a.ecard:hover{border-color:var(--ink)}
 @media (max-width:620px){.hline{grid-template-columns:1fr 1fr}}
 
 .mstat{background:var(--bad);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:5px 12px;text-decoration:none;white-space:nowrap}
+
+.qwords{display:grid;gap:8px;width:100%}
+.qwords small{display:block;color:var(--muted);font-size:12px}

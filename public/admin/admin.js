@@ -1718,51 +1718,77 @@ const herFacts = p => [p.weeks ? `${p.weeks} weeks` : (p.stage || '').replaceAll
 
 const viewAnswers = main => liveList(main, {
   path: 'admin/answers', key: 'questions', title: 'Questions',
-  help: 'Health questions waiting for an answer, oldest first. Send the draft as it is, change it, or write your own. She gets it on WhatsApp.',
+  help: 'Health questions waiting for an answer, one card for each woman, oldest first. A card closes by itself when a nurse answers her here or in the chat.',
   danger: 'Questions may be waiting.',
   paint(list, rows, load) {
     state.waiting = rows.length; paintCounts();
-    const mine = isNurse();
     list.querySelector(':scope > .empty-state')?.remove();
-    // A card in use is never redrawn: an answer half written must stay.
-    $$('.ecard', list).filter(el => !rows.some(q => q.id === el.dataset.id)).forEach(el => {
+    const cards = $$('.ecard', list);
+    // A card with a half-written answer is never taken away or emptied.
+    cards.filter(el => !rows.some(q => q.id === el.dataset.id)).forEach(el => {
       const t = el.querySelector('textarea');
-      if (!t || t.value === t.defaultValue || el.classList.contains('gone')) return el.classList.contains('gone') || el.remove();
+      if (el.classList.contains('gone')) return;
+      if (!t || t.value === t.defaultValue) return el.remove();
       el.classList.add('gone');
-      el.querySelector('.eacts').innerHTML = '<p class="ewarn">Someone else has already dealt with this question. Your text was not sent.</p>';
+      el.querySelector('.eacts').innerHTML = '<p class="ewarn">This question has already been answered or closed. Your text was not sent.</p>';
     });
     rows.forEach(q => {
-      const old = $$('.ecard', list).find(el => el.dataset.id === q.id);
-      if (old) { old.querySelector('[data-wait]').textContent = `Waiting ${waited(q.createdAt)}`; return; }
-      const el = document.createElement('article');
-      el.className = 'ecard'; el.dataset.id = q.id;
-      el.innerHTML = `<header><h2>${esc(q.name || 'Name not given')}</h2><b data-wait>Waiting ${waited(q.createdAt)}</b></header>
-        ${q.aiDown ? '<p class="ewarn">The assistant was down: read this now. It may be urgent.</p>' : ''}
-        <p class="ekind">${esc(herFacts(q))}</p><p class="esum">${esc(q.question)}</p>
-        ${q.private && mine ? '<p class="ekind">Private: only nurses can read and answer this.</p>' : ''}
-        ${q.private && !mine ? '<p class="ekind">Only a nurse can read and answer this.</p>' : `<label class="field" style="width:100%"><span>${q.draft ? 'Draft by the assistant. Check it before you send it' : 'No draft. Write the answer'}</span><textarea class="textarea" rows="5" maxlength="2000">${esc(q.draft || '')}</textarea></label>
-        <div class="eacts"><button class="btn btn-primary" data-send>Send to her</button><button class="btn btn-line" data-no>Close without an answer</button></div>`}
-        <a class="btn btn-quiet btn-sm" href="#/${state.world}/chat/${esc(q.chatId)}">${I.chat}Open the chat</a>`;
-      if (q.aiDown) list.prepend(el); else list.append(el);
-      if (q.private && !mine) return;
-      const t = el.querySelector('textarea'), send = el.querySelector('[data-send]');
-      const act = async (body, done) => {
-        busy(send, true);
-        try { await api('POST', `admin/answers/${q.id}`, body); toast(done); el.remove(); load(); }
-        catch (ex) { toast(`Not confirmed. ${ex.message}`, { bad: true, ms: 9000 }); busy(send, false); }
-      };
-      send.onclick = () => {
-        const text = t.value.trim();
-        if (!text) return toast('Write the answer first.', { bad: true });
-        act(q.draft && text === q.draft.trim() ? { action: 'approve' } : { action: 'edit', text }, 'Sent to her.');
-      };
-      el.querySelector('[data-no]').onclick = async () => {
-        if (await confirmDialog({ title: 'Close without an answer?', body: 'She gets no reply to this question. Do this only if you answered her in the chat or by phone.', ok: 'Close it', danger: true })) act({ action: 'reject' }, 'Closed. Nothing was sent.');
-      };
+      const el = cards.find(x => x.dataset.id === q.id);
+      if (el) return el.update(q);
+      const fresh = questionCard(q, load);
+      if (q.aiDown) list.prepend(fresh); else list.append(fresh);
     });
     if (!rows.length && !list.children.length) list.innerHTML = '<div class="empty-state"><h3>No questions waiting</h3><p>New questions appear here within about 10 seconds.</p></div>';
   },
 });
+
+function questionCard(q, load) {
+  const mine = isNurse(), el = document.createElement('article');
+  el.className = 'ecard'; el.dataset.id = q.id;
+  el.innerHTML = `<header><h2>${esc(q.name || 'Name not given')}</h2><b data-wait></b></header>
+    <p class="ewarn" data-down hidden>The assistant was down: read this now. It may be urgent.</p>
+    <p class="ekind">${esc(herFacts(q))}</p><div class="qwords" data-words></div>
+    ${q.private ? `<p class="ekind">${mine ? 'Private: only nurses can read and answer this.' : 'Only a nurse can read and answer this.'}</p>` : ''}
+    ${q.private && !mine ? '' : `<label class="field" style="width:100%"><span data-hint></span><textarea class="textarea" rows="5" maxlength="2000"></textarea></label>
+    <div class="eacts"><button class="btn btn-primary" data-send>Send to her</button><button class="btn btn-line" data-done>Mark as complete</button><button class="btn btn-line" data-no>Close without an answer</button></div>`}
+    <a class="btn btn-quiet btn-sm" href="#/${state.world}/chat/${esc(q.chatId)}">${I.chat}Open the chat</a>`;
+  const t = el.querySelector('textarea');
+  let words = '';
+  el.update = next => {
+    q = next;
+    el.querySelector('[data-wait]').textContent = `Waiting ${waited(q.createdAt)}`;
+    el.querySelector('[data-down]').hidden = !q.aiDown;
+    const html = q.messages.map(m => `<p class="esum">${m.at ? `<small>${fmtDateTime(m.at)}</small>` : ''}${esc(m.text)}</p>`).join('');
+    if (html !== words) el.querySelector('[data-words]').innerHTML = words = html;
+    if (!t) return;
+    el.querySelector('[data-hint]').textContent = q.draft ? 'Draft by the assistant. Check it before you send it' : 'No draft. Write the answer';
+    // A new draft replaces the old one only while nobody has changed it.
+    if (t.value === t.defaultValue && t.defaultValue !== (q.draft || '')) t.value = q.draft || '';
+    t.defaultValue = q.draft || '';
+  };
+  el.update(q);
+  if (!t) return el;
+  const send = el.querySelector('[data-send]');
+  const act = async (body, seen, done) => {
+    busy(send, true);
+    try { await api('POST', `admin/answers/${q.id}`, { ...body, seen }); toast(done); el.remove(); }
+    catch (ex) { toast(`Not confirmed. ${ex.message}`, { bad: true, ms: 9000 }); busy(send, false); }
+    load();
+  };
+  const newest = () => q.messages.at(-1).at; // what is on the screen when the nurse decides
+  send.onclick = () => {
+    const text = t.value.trim();
+    if (!text) return toast('Write the answer first.', { bad: true });
+    act(q.draft && text === q.draft.trim() ? { action: 'approve' } : { action: 'edit', text }, newest(), 'Sent to her.');
+  };
+  const close = async (action, seen, dialog, done) => {
+    const unsent = t.value !== t.defaultValue ? ' <b>What you have written here is not sent.</b>' : '';
+    if (await confirmDialog({ ...dialog, body: dialog.body + unsent })) act({ action }, seen, done);
+  };
+  el.querySelector('[data-done]').onclick = () => close('done', newest(), { title: 'Mark as complete?', body: 'Choose this when she already has her answer, for example by phone. Nothing is sent to her. Your name is recorded.', ok: 'Mark as complete' }, 'Marked as complete.');
+  el.querySelector('[data-no]').onclick = () => close('reject', newest(), { title: 'Close without an answer?', body: 'She gets no answer to this question, and nothing is sent to her. Your name is recorded.', ok: 'Close it', danger: true }, 'Closed. Nothing was sent.');
+  return el;
+}
 
 /* ================= chats ================= */
 const viewChats = main => liveList(main, {

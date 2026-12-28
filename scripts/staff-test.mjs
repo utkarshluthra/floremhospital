@@ -202,11 +202,19 @@ ok(r.some(e => e.action === 'decided that a call is safe' && e.role === 'nurse')
 const draft = { id: UUID, conversation_id: UUID, question: 'swollen feet?', draft: 'Rest.', private: false, tier: 'amber', phone: '919800000003', name: 'Asha', created_at: new Date().toISOString() };
 connect.answer = req => (req.method === 'POST' ? [204] : [200, [draft, { ...draft, id: UUID.replace(/^1/, '7'), ai_down: true }]]);
 r = await people.on_call('GET', 'admin/answers');
-ok(r.data.questions?.[1].question === 'swollen feet?' && r.data.questions[1].draft === 'Rest.' && r.data.questions[0].aiDown && !JSON.stringify(r.data).includes('98000'), 'waiting questions are listed without a number, unread ones first', r);
+ok(r.data.questions?.[1].messages[0].text === 'swollen feet?' && r.data.questions[1].draft === 'Rest.' && r.data.questions[0].aiDown && !JSON.stringify(r.data).includes('98000'), 'waiting questions are listed without a number, unread ones first', r);
 for (const [body, sentAs] of [[{ action: 'approve', text: 'ignored' }, '{"action":"approve"}'], [{ action: 'edit', text: ' Drink water. ' }, '{"action":"edit","text":"Drink water."}'], [{ action: 'reject' }, '{"action":"reject"}']]) {
   r = await people.nurse('POST', `admin/answers/${UUID}`, body);
   ok(r.status === 200 && connect.calls.at(-1).body === sentAs, `${body.action} reaches Connect`, r);
 }
+connect.answer = req => (req.method === 'POST' ? [409, { error: 'She has written again. Read it first.' }] : [200, [{ ...draft, question: 'one\ntwo', questions: [{ text: 'one', at: 'T1' }, { text: 'two', at: '2026-12-28T10:00:00.000Z' }] }]]);
+r = (await people.nurse('GET', 'admin/answers')).data.questions[0];
+ok(r.messages.map(m => m.text).join() === 'one,two' && r.messages[1].at, 'all her waiting words are on one card, in order', r);
+r = await people.nurse('POST', `admin/answers/${UUID}`, { action: 'done', seen: r.messages[1].at });
+ok(connect.calls.at(-1).body === '{"action":"done","seen":"2026-12-28T10:00:00.000Z"}' && r.status === 409 && /written again/.test(r.data.error), 'mark as complete says what was read, and is refused if she wrote more', r);
+connect.answer = req => (req.method === 'POST' ? [204] : [200, []]);
+await people.nurse('POST', `admin/answers/${UUID}`, { action: 'done', seen: 'nonsense' });
+ok(connect.calls.at(-1).body === '{"action":"done"}' && (await admin('GET', 'admin/access-log')).data.entries.some(e => e.action === 'question marked as complete' && e.role === 'nurse'), 'and is logged with the name');
 for (const body of [{ action: 'edit', text: ' ' }, { action: 'edit', text: 'x'.repeat(2001) }, { action: 'constructor' }, {}]) ok([400, 422].includes((await people.nurse('POST', `admin/answers/${UUID}`, body)).status), `refused: ${JSON.stringify(body).slice(0, 40)}`);
 for (const role of ['front_desk', 'website']) ok((await people[role]('GET', 'admin/answers')).status === 403 && (await people[role]('GET', 'admin/chats')).status === 403, `${role} sees no questions and no chats`);
 connect.answer = () => [200, [{ conversation_id: UUID, phone: '919800000003', name: 'Asha', last_text: 'hello', last_at: 'T1' }]];
