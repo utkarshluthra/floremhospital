@@ -451,7 +451,8 @@ await Promise.all([pay(p1.bookingId), pay(p1.bookingId)]);
 ok((await status(p1.bookingId)).paid_at && events(p1.bookingId) === 'booking.paid', 'after a move the link still works; paid twice counts once', events(p1.bookingId));
 r = await deskPaid(p1.bookingId);
 ok(r.status === 409 && /Do not charge her/.test(r.data.error) && (await link(p1.bookingId)).data.code === 'paid', 'paid on WhatsApp: the desk is told not to charge her', r);
-ok((await bridge('/bookings/cancel', { bookingId: p1.bookingId })).data.refund === 300, 'cancelled in time: the money goes back');
+r = await bridge('/bookings/cancel', { bookingId: p1.bookingId });
+ok(r.data.refund === 300 && !('refundAtDesk' in r.data), 'cancelled in time: the money goes back', r);
 await settle();
 ok(events(p1.bookingId) === 'booking.paid,payment.refunded 300', 'once', events(p1.bookingId));
 
@@ -464,7 +465,7 @@ r = await status(p2);
 ok(r.status === 'booked' && r.refund === 350 && r.refunded_at && events(p2) === 'booking.paid_at_desk,payment.refunded 350 paid_at_desk', 'paid by link after the desk: that money goes back, the visit stands', { r, e: events(p2) });
 r = (await people.nurse('GET', `admin/bookings?day=${day(10)}`)).data.bookings.find(b => b.id === p2);
 ok(r.deskPaidAt && r.refundedAt, 'the list shows both', r);
-ok((await bridge('/bookings/cancel', { bookingId: p2 })).data.refund === null, 'money taken at the desk is not refunded on WhatsApp');
+for (const time of ['first', 'second']) { r = await bridge('/bookings/cancel', { bookingId: p2 }); ok(r.data.refund === null && r.data.refundAtDesk === true, `money taken at the desk: Connect hears it waits at the desk (${time} time)`, r); }
 await settle();
 ok(events(p2) === 'booking.paid_at_desk,payment.refunded 350 paid_at_desk', 'and the other is not refunded again', events(p2));
 const back = id => people.front_desk('POST', `admin/bookings/${id}/desk-refunded`, {});
@@ -477,14 +478,14 @@ const p6 = (await visit(6, '11:00')).bookingId, p7 = (await visit(7, '10:00')).b
 ok((await back(p6)).status === 409, 'nothing to give back for a visit that stands');
 await deskPaid(p6); await deskPaid(p7);
 await sql(`UPDATE bookings SET start_at = now() + interval '90 minutes', end_at = now() + interval '100 minutes' WHERE id = $1`, [p6]);
-await bridge('/bookings/cancel', { bookingId: p6 }); await people.front_desk('POST', `admin/bookings/${p7}/cancel`, {});
-ok(!(await status(p6)).desk_refund_due && (await status(p7)).desk_refund_due && (await back(p7)).status === 200, 'less than 2 hours before, she gets nothing back; if the clinic cancels, she does');
+ok(!('refundAtDesk' in (await bridge('/bookings/cancel', { bookingId: p6 })).data), 'too late: nothing waits at the desk'); await people.front_desk('POST', `admin/bookings/${p7}/cancel`, {});
+ok(!(await status(p6)).desk_refund_due && (await status(p7)).desk_refund_due && (await back(p7)).status === 200 && told().find(e => e.bookingId === p7 && e.type === 'booking.cancelled').refundAtDesk === true, 'less than 2 hours before, she gets nothing back; if the clinic cancels, she does');
 
 const p3 = (await visit(3, '11:30')).bookingId;
 await link(p3);
 await sql(`UPDATE bookings SET start_at = now() + interval '30 minutes', end_at = now() + interval '40 minutes' WHERE id = $1`, [p3]);
 await pay(p3);
-ok((await people.front_desk('POST', `admin/bookings/${p3}/cancel`, {})).status === 200 && events(p3) === 'booking.paid,booking.cancelled 350,payment.refunded 350', 'the clinic cancels late: the full fee back', events(p3));
+ok((await people.front_desk('POST', `admin/bookings/${p3}/cancel`, {})).status === 200 && events(p3) === 'booking.paid,booking.cancelled 350,payment.refunded 350' && !told().some(e => e.bookingId === p3 && 'refundAtDesk' in e), 'the clinic cancels late: the full fee back', events(p3));
 const p4 = (await visit(4, '10:00')).bookingId;
 await link(p4);
 await bridge('/bookings/cancel', { bookingId: p4 });
