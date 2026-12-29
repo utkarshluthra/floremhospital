@@ -58,7 +58,7 @@ Everything runs as one Vercel project:
    | `ANTHROPIC_TRANSLATE_MODEL` | Optional. The Claude model used for translation drafts. Default `claude-sonnet-5-5` |
 
 6. **Redeploy** (Deployments, then the latest one, then Redeploy).
-7. **Check it.** Open `/api/health`. Every value should be `true`. Then open `/admin` and sign in with the admin email and password. On the first request, the database tables, starter labels and the 13 existing articles are created automatically.
+7. **Check it.** Open `/api/health`: `ok` should be `true`. If it is not, the Vercel function logs say which setting is missing. Then open `/admin` and sign in with the admin email and password; `/api/health` now lists every setting. On the first request, the database tables, starter labels and the 13 existing articles are created automatically.
 8. **Connect the domain.** Under Settings, Domains, add `www.floremhospital.com` and `floremhospital.com`, then update the DNS records where the domain is registered (currently pointed at Wix) to the values Vercel shows.
 
 After the admin account exists, the `ADMIN_*` variables aren't used again. You can remove `ADMIN_PASSWORD` from Vercel once you've signed in and changed your password.
@@ -112,7 +112,7 @@ Every live article has a clean address, `/blog/<article-address>`. WhatsApp, Lin
 ## Security
 
 - Passwords are hashed with scrypt. Sessions use signed, HTTP-only cookies that last 7 days. Changing a password, resetting it, or changing someone's access signs them out everywhere.
-- After 5 failed sign-ins for one email, or 20 from one network, sign-in pauses for 15 minutes.
+- After 5 failed sign-ins for one email from one network, 20 from one network, or 50 for one email from anywhere, sign-in pauses for 15 minutes.
 - Every change request must carry a custom header, which blocks forged requests from other sites.
 - Article HTML is cleaned on the server, so scripts and unsafe attributes can't reach the public site.
 - Uploads are checked by their file contents, not their name, and limited to 4 MB after compression.

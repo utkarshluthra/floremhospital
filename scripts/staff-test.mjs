@@ -54,6 +54,19 @@ const anon = client(), admin = client();
 let r = await admin('POST', 'auth/login', ADMIN);
 ok(r.data.user?.screens.includes('emergencies'), 'an admin may open patient screens', r.data);
 
+ok(Object.keys((await anon('GET', 'health')).data).join() === 'ok' && (await admin('GET', 'health')).data.databaseReachable, 'the health check lists the settings to admins only');
+
+/* ---------- sign-in limits and visit counting ---------- */
+const failures = (key, n) => sql(`INSERT INTO login_attempts (key, ok) SELECT $1, false FROM generate_series(1, $2::int)`, [key, n]);
+await failures(`e:${ADMIN.email}`, 49); await failures(`ei:${ADMIN.email}|203.0.113.9`, 5);
+ok((await client()('POST', 'auth/login', ADMIN)).status === 200, 'failed sign-ins from another address do not stop the right password');
+await failures(`e:${ADMIN.email}`, 1);
+ok((await client()('POST', 'auth/login', ADMIN)).status === 429, 'fifty failed sign-ins for one email over all addresses do');
+await sql(`DELETE FROM login_attempts`);
+await Promise.all(Array.from({ length: 130 }, () => fetch(`${BASE}/api/t`, { method: 'POST', headers: { 'user-agent': 'Mozilla/5.0 Safari' }, body: '{"k":"v","p":"/"}' })));
+r = (await sql(`SELECT count(*)::int AS n FROM hits`))[0].n;
+ok(r >= 120 && r < 130 || new Date().getSeconds() < 5, 'visits from one address are counted up to a limit each minute', r);
+
 /* ---------- one person per role ---------- */
 const people = {};
 for (const role of ['front_desk', 'on_call', 'doctor', 'clinical_lead', 'editor', 'website']) {
