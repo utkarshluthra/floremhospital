@@ -543,6 +543,66 @@ ok(r.payable === null && (await link(r.bookingId)).data.code === 'not_offered', 
 ok((await link(UUID)).status === 404 && (await link(v1.bookingId)).data.code === 'not_offered' && (await bridge('/bookings/pay', { bookingId: p2 }, 'another-secret-another-secret-12345')).status === 401, 'an unknown booking, a video booking and a wrong secret get no link');
 connect.answer = null;
 
+/* ---------- asked again, because the answer got lost ---------- */
+await admin('PUT', `admin/diaries/${diary.id}`, { ...FLRM, videoFee: 500, visitFee: 300 });
+connect.answer = req => (req.url === '/bridge/events' ? [200] : null);
+connect.calls.length = 0;
+for (const mode of ['visit', 'video']) {
+  const same = await Promise.all([1, 1, 1, 1].map(n => bridge('/bookings', her(n, { mode, start: at(16, mode === 'visit' ? '10:00' : '10:30') }))));
+  ok(same.every(x => x.status === 200 && JSON.stringify(x.data) === JSON.stringify(same[0].data)) && !!same[0].data.payment === (mode === 'video'), `the same ${mode} asked for four times at once is one booking, with one answer`, same);
+}
+ok((await bridge('/bookings', her(2, { start: at(16, '10:00') }))).data.code === 'slot_taken', "another woman's request for it is still refused");
+const again = (await bridge('/bookings', her(1, { start: at(16, '10:00') }))).data.bookingId;
+await pay((await link(again)).data.url.split('/').at(-1));
+const shift = () => bridge('/bookings/reschedule', { bookingId: again, start: at(16, '11:00') });
+r = [...await Promise.all([shift(), shift(), shift()]), await shift()];
+ok(r.every(x => x.status === 200 && x.data.start === at(16, '11:00')), 'the same move asked for again gives the same answer', r);
+r = [];
+for (let i = 0; i < 3; i++) { r.push((await bridge('/bookings/cancel', { bookingId: again })).data); await settle(); }
+ok(r.every(x => JSON.stringify(x) === '{"refund":300}') && events(again) === 'booking.paid,payment.refunded 300', 'cancelling again: the same answer, one refund, no other event', { r, e: events(again) });
+ok((await shift()).status === 409, 'a cancelled booking is not moved to its own time');
+
+/* ---------- removing her details on request ---------- */
+const HER = '919800000177', hers = (time, over) => bridge('/bookings', her(7, { phone: HER, name: 'Gone Woman', start: at(17, time), ...over })).then(x => x.data.bookingId);
+const [paid, atDesk, plain, lapsed, came, soon] = [await hers('10:00'), await hers('10:30'), await hers('11:00'), await hers('11:30', { mode: 'video' }), await hers('10:00', { start: at(18, '10:00') }), await hers('10:30', { start: at(18, '10:30') })];
+for (const id of [paid, soon]) { await link(id); await pay(id); }
+await deskPaid(atDesk);
+await runOut(lapsed);
+await sql(`UPDATE bookings SET note = 'her note', start_at = now() - interval '3 days', end_at = now() - interval '3 days' + interval '10 minutes', status = 'attended', fee = 300 WHERE id = $1`, [came]);
+await sql(`UPDATE bookings SET start_at = now() + interval '100 minutes', end_at = now() + interval '110 minutes' WHERE id = $1`, [soon]);
+const neighbour = (await bridge('/bookings', her(8, { start: at(18, '11:00') }))).data.bookingId;
+for (const phone of ['9800000177', '9800000178']) await sql(`INSERT INTO queries (name, phone, need, message) VALUES ('Gone Woman', $1, 'x', 'her words')`, [phone]);
+const eraseHer = (phone = HER, ...secret) => bridge('/patients/erase', { phone }, ...secret);
+ok((await eraseHer(HER, 'another-secret-another-secret-12345')).status === 401 && (await eraseHer('x')).status === 400 && (await status(paid)).name === 'Gone Woman', 'a wrong secret or no number removes nothing');
+connect.calls.length = 0;
+r = await eraseHer();
+ok(r.status === 200 && JSON.stringify(r.data) === '{"cancelled":4}', 'her future bookings are cancelled; a hold that had run out does not count', r);
+const left = await sql(`SELECT * FROM bookings WHERE id = ANY($1)`, [[paid, atDesk, plain, lapsed, came, soon]]);
+ok(left.length === 6 && left.every(b => b.name === '' && b.phone === '' && b.note === '' && b.age === null && b.start_at && b.diary_id === diary.id) && left.every(b => (b.id === came ? b.status === 'attended' && b.fee === 300 : b.status === 'cancelled' && b.cancelled_by === 'patient')), 'the date, diary and money stay; her details do not', left);
+const by = id => left.find(b => b.id === id);
+ok(by(paid).refund === 300 && by(paid).refunded_at && by(soon).refund === null && by(atDesk).desk_refund_due, 'the usual refunds, though her name is gone', left);
+ok(told().map(e => e.type).join() === 'payment.refunded', 'Connect hears of the refund, not of the cancellations', told());
+ok(!(await sql(`SELECT 1 FROM connect_outbox WHERE booking_id = ANY($1)`, [left.map(b => b.id)])).length, 'what was sent about her bookings is gone');
+ok((await sql(`SELECT phone FROM queries WHERE name = 'Gone Woman'`)).map(x => x.phone).join() === '9800000178', "her call-back request is gone, another woman's is not");
+for (const { t } of await sql(`SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'public'`)) { const n = (await sql(`SELECT count(*)::int AS n FROM "${t}" x WHERE x::text LIKE '%9800000177%'`))[0].n; if (n) ok(false, `${t} still holds her number`); }
+r = (await people.front_desk('GET', `admin/bookings?day=${day(17)}`)).data.bookings;
+ok(r.length === 4 && r.every(b => b.name === 'Details removed at her request' && !b.phone), 'staff see that her details were removed', r);
+ok((await back(atDesk)).status === 200 && (await bridge('/bookings/cancel', { bookingId: paid })).data.refund === 300, 'the desk can still record the money given back');
+r = (await admin('GET', 'admin/access-log')).data.entries.filter(e => e.action === 'details removed at her request');
+ok(r.length === 7 && r.every(e => /^([0-9a-f-]{36}|request \d+)$/.test(e.item) && !e.detail), 'the access log holds ids only', r);
+for (const phone of [HER, '919800000999']) ok(JSON.stringify((await eraseHer(phone)).data) === '{"cancelled":0}', 'asking again, or for an unknown number, is safe');
+ok((await status(neighbour)).name === 'Test 8' && (await admin('GET', 'admin/access-log')).data.entries.filter(e => e.action === 'details removed at her request').length === 7, 'nobody else is touched');
+
+/* ---------- new hours with bookings outside them ---------- */
+const only = (from, to, over) => admin('PUT', `admin/diaries/${diary.id}`, { ...FLRM, ...over, hours: every.map(h => ({ ...h, from, to })) });
+await sql(`DELETE FROM connect_outbox`); await sql(`DELETE FROM bookings`);
+const early = (await bridge('/bookings', her(1, { start: at(19, '10:00') }))).data.bookingId;
+await bridge('/bookings', her(2, { start: at(19, '11:30') }));
+r = [await only('10:00', '12:00'), await only('10:30', '12:00'), await only('10:30', '11:45'), await only('10:00', '12:00', { active: false })].map(x => x.data.outside.length);
+ok(r.join() === '0,1,2,2' && (await status(early)).status === 'booked' && (await status(early)).start_at.toISOString() === at(19, '10:00'), 'saving says how many bookings are outside the hours, and changes none', r);
+await admin('PUT', `admin/diaries/${diary.id}`, { ...FLRM, videoFee: 500 });
+connect.answer = null;
+
 /* ---------- outreached and booked ---------- */
 await sql(`DELETE FROM connect_outbox`); await sql(`DELETE FROM bookings`);
 const bk = async (n, time, code = 'FLRM') => (await bridge('/bookings', her(n, { start: at(11, time), doctorCode: code }))).data.bookingId;

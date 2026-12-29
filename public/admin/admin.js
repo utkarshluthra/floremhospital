@@ -1812,7 +1812,7 @@ function paidText(b) {
 }
 const canPayDesk = b => b.mode === 'visit' && ['booked', 'attended'].includes(b.status) && !b.paidAt && !b.deskPaidAt;
 const bookingRow = (b, canEdit) => `<div class="brow st-${b.status}" data-id="${esc(b.id)}"><b class="bt">${istTime(b.start)}</b>
-  <span><b>${esc(b.name)}</b><small>${b.age ? `Age ${b.age}. ` : ''}${b.callUnsafe ? '<b class="ewarn">Do not phone her. Ask the clinical lead.</b>' : b.phone ? `<a href="tel:+${esc(b.phone)}">${intlPhone(esc(b.phone))}</a>` : 'Number hidden'}</small></span>
+  <span><b>${esc(b.name)}</b><small>${b.age ? `Age ${b.age}. ` : ''}${b.callUnsafe ? '<b class="ewarn">Do not phone her. Ask the clinical lead.</b>' : b.phone ? `<a href="tel:+${esc(b.phone)}">${intlPhone(esc(b.phone))}</a>` : b.phone === '' ? '' : 'Number hidden'}</small></span>
   <span>${esc(b.diaryName)}${b.shared && ['booked', 'held'].includes(b.status) ? '<small>No doctor yet</small>' : ''}<small>${b.mode === 'video' ? 'Video' : 'Visit'}, ${BSOURCE[b.source]}</small></span>
   <span><span class="chip">${b.status === 'held' && new Date(b.holdUntil) < new Date() ? 'Not paid in time' : BSTATUS[b.status]}</span>${paidText(b)}${b.untold ? '<small class="ewarn">She has not been told yet. Trying again.</small>' : ''}${b.note ? `<small>${esc(b.note)}</small>` : ''}</span>
   <span class="menu">${canEdit && (['booked', 'held'].includes(b.status) || canPayDesk(b) || b.deskRefundDue) ? `<button class="icon-btn" data-menu aria-label="Actions for ${esc(b.name)}">${I.more}</button><div class="menu-pop">
@@ -2023,7 +2023,12 @@ function diaryDialog(x, after, focusDay = null) {
     const data = { name: f.name.value, about: f.about.value, code: f.code.value, slotMinutes: f.slot.value, offersVideo: f.video.checked, visitFee: f.vfee.value, videoFee: f.fee.value, active: f.active.checked, hours: $$('.hday', box).flatMap(read) };
     const btn = f.querySelector('.dstick .btn-primary');
     busy(btn, true);
-    try { await api(x ? 'PUT' : 'POST', `admin/diaries${x ? `/${x.id}` : ''}`, data); d.close(); toast('Saved.'); after(); }
+    try {
+      const { outside } = await api(x ? 'PUT' : 'POST', `admin/diaries${x ? `/${x.id}` : ''}`, data), on = [...new Set(outside)];
+      d.close(); toast('Saved.');
+      if (outside.length) await confirmDialog({ title: `${outside.length} booked outside these hours`, body: `On ${on.slice(0, 6).map(shortDay).join(', ')}${on.length > 6 ? ` and ${on.length - 6} more days` : ''}. They stay booked and are not told: move or cancel them under Bookings.`, ok: 'I will do that', cancel: 'Close' });
+      after();
+    }
     catch (ex) { const el = d.querySelector('#yErr'); el.textContent = ex.message; el.hidden = false; el.scrollIntoView({ block: 'center' }); busy(btn, false); }
   };
 }
