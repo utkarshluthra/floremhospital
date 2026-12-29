@@ -3,7 +3,8 @@
   "outputDirectory": "public",
   "git": {
     "deploymentEnabled": {
-      "claude/connect-staff-panel": false
+      "claude/connect-staff-panel": false,
+      "claude/doctor-first-screens": false
     }
   },
   "regions": [
