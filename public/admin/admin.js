@@ -1640,7 +1640,7 @@ function emergencyCard(c, canMiss) {
     <p class="ekind">${esc(kind)}</p>${c.summary ? `<p class="esum">${esc(c.summary)}</p>` : ''}
     ${contact}
     ${c.chatId ? `<a class="btn ${c.noCall ? 'btn-primary' : 'btn-line'}" href="#/${state.world}/chat/${esc(c.chatId)}">${I.chat}${(c.noCall || c.callUnsafe) && state.user.decidesCallSafe ? 'Open the chat, or decide if a call is safe' : 'Open the chat'}</a>` : ''}
-    <footer><small>Since ${fmtDateTime(c.createdAt)}. ${c.alertedAt === undefined ? '' : c.alertedAt || c.escalatedAt ? 'Emergency desk alerted.' : '<b>The emergency desk was not alerted.</b>'}${c.missedAt ? ' <b>Could not be reached</b>: try again.' : ''}</small>
+    <footer><small>Since ${fmtDateTime(c.createdAt)}. ${c.alertedAt === undefined ? '' : c.alertedAt || c.escalatedAt ? `Emergency desk alerted${c.escalatedAt ? ' and reminded' : ''}.` : '<b>The emergency desk was not alerted.</b>'}${c.missedAt ? ' <b>Could not be reached</b>: try again.' : ''}</small>
       ${c.noCall || c.missedAt || !canMiss ? '' : '<button class="btn btn-line" data-missed>Could not reach</button>'}<button class="btn btn-line" data-done>${c.noCall ? 'Answered in the chat' : 'Called back'}</button></footer></article>`;
 }
 
@@ -1702,7 +1702,7 @@ const viewEmergencies = main => liveList(main, {
         load();
       };
       const missed = card.querySelector('[data-missed]');
-      if (missed) missed.onclick = () => record('could-not-reach', 'Recorded. The case stays open: someone must try again.');
+      if (missed) missed.onclick = () => record('could-not-reach', 'Recorded. The case stays open, and the emergency desk is reminded once.');
       btn.onclick = async () => {
         if (!(await confirmDialog({ title: c.noCall ? 'Was she answered in the chat?' : 'Did you speak to her?', body: `<b>${esc(c.summary || '')}</b><br>This closes the case for everyone. If nobody has reached her yet, leave it open.`, ok: c.noCall ? 'Yes, she was answered' : 'Yes, she was called back', cancel: 'No, leave it open' }))) return;
         record(c.noCall ? 'answered' : 'called-back', 'Recorded. The case is closed.');
@@ -1737,7 +1737,7 @@ const viewCallbacks = main => liveList(main, {
       return `<article class="ecard ${c.callUnsafe ? 'nocall' : ''}" data-id="${esc(c.id)}"><header><h2>${c.callUnsafe ? 'DO NOT PHONE' : esc(c.name || 'Name not given')}</h2><b>${due ? (due < Date.now() ? 'Due now' : `From ${fmtDateTime(due)}`) : 'No time chosen'}</b></header>
         <p class="ekind">${esc(c.reason || 'Needs a call from Florem')}${c.window ? `. She chose ${esc(WINDOW[c.window] || c.window)}` : ''}</p>
         ${c.forWhom && c.forWhom !== 'self' ? `<p>For: ${esc(String(c.forWhom).replaceAll('_', ' '))}</p>` : ''}
-        ${c.callUnsafe ? '<p class="ewarn">A call may not be safe for her now. Ask the on-call staff.</p>' : c.phone ? `<a class="btn btn-primary ecall" href="tel:+${esc(c.phone)}">${I.phone}Call ${intlPhone(esc(c.phone))}</a>` : '<p class="ewarn">There is no phone number.</p>'}
+        ${c.callUnsafe ? '<p class="ewarn">A call may not be safe for her now. Ask the clinical lead.</p>' : c.phone ? `<a class="btn btn-primary ecall" href="tel:+${esc(c.phone)}">${I.phone}Call ${intlPhone(esc(c.phone))}</a>` : '<p class="ewarn">There is no phone number.</p>'}
         ${c.chatId ? `<a class="btn btn-quiet btn-sm" href="#/${state.world}/chat/${esc(c.chatId)}">${I.chat}Open the chat</a>` : ''}
         <footer><small>Asked ${fmtDateTime(c.createdAt)}.${c.attempts ? ` <b>Called ${c.attempts} time, no answer.</b>` : ''}</small>
           ${c.callUnsafe ? '' : `${canMiss ? '<button class="btn btn-line" data-r="no">Could not reach</button>' : ''}<button class="btn btn-line" data-r="yes">Reached her</button>`}</footer></article>`;
@@ -1783,7 +1783,7 @@ async function viewBookings(main) {
     if (!$('#blist') || asked !== day) return;
     canEdit = r.canEdit;
     $('#berr').hidden = !r.numbersHidden;
-    if (r.numbersHidden) $('#berr').textContent = 'Phone numbers are hidden: Connect is not answering, so this site cannot tell who must not be phoned. Ask the on-call staff before you call anyone.';
+    if (r.numbersHidden) $('#berr').textContent = 'Phone numbers are hidden: Connect is not answering, so this site cannot tell who must not be phoned. Ask the clinical lead before you call anyone.';
     $('#badd').hidden = !canEdit;
     $('#bowed').hidden = !r.deskRefundDays.length;
     $('#bowed').innerHTML = `Money to give back at Florem for cancelled visits on: ${r.deskRefundDays.map(d => `<button class="btn btn-line btn-sm" data-owed="${d}">${dayName(d)}</button>`).join(' ')}`;
@@ -1812,7 +1812,7 @@ function paidText(b) {
 }
 const canPayDesk = b => b.mode === 'visit' && ['booked', 'attended'].includes(b.status) && !b.paidAt && !b.deskPaidAt;
 const bookingRow = (b, canEdit) => `<div class="brow st-${b.status}" data-id="${esc(b.id)}"><b class="bt">${istTime(b.start)}</b>
-  <span><b>${esc(b.name)}</b><small>${b.age ? `Age ${b.age}. ` : ''}${b.callUnsafe ? '<b class="ewarn">Do not phone her. Ask the on-call staff.</b>' : b.phone ? `<a href="tel:+${esc(b.phone)}">${intlPhone(esc(b.phone))}</a>` : 'Number hidden'}</small></span>
+  <span><b>${esc(b.name)}</b><small>${b.age ? `Age ${b.age}. ` : ''}${b.callUnsafe ? '<b class="ewarn">Do not phone her. Ask the clinical lead.</b>' : b.phone ? `<a href="tel:+${esc(b.phone)}">${intlPhone(esc(b.phone))}</a>` : 'Number hidden'}</small></span>
   <span>${esc(b.diaryName)}${b.shared && ['booked', 'held'].includes(b.status) ? '<small>No doctor yet</small>' : ''}<small>${b.mode === 'video' ? 'Video' : 'Visit'}, ${BSOURCE[b.source]}</small></span>
   <span><span class="chip">${b.status === 'held' && new Date(b.holdUntil) < new Date() ? 'Not paid in time' : BSTATUS[b.status]}</span>${paidText(b)}${b.untold ? '<small class="ewarn">She has not been told yet. Trying again.</small>' : ''}${b.note ? `<small>${esc(b.note)}</small>` : ''}</span>
   <span class="menu">${canEdit && (['booked', 'held'].includes(b.status) || canPayDesk(b) || b.deskRefundDue) ? `<button class="icon-btn" data-menu aria-label="Actions for ${esc(b.name)}">${I.more}</button><div class="menu-pop">
@@ -1831,7 +1831,7 @@ function bindBookings(list, rows, load) {
       } catch (ex) { toast(ex.message, { bad: true }); }
       load();
     };
-    const tell = chat ? 'She is told on WhatsApp.' : b.callUnsafe ? 'She must not be phoned now: ask the on-call staff how to tell her.' : 'She did not book on WhatsApp, so tell her yourself.';
+    const tell = chat ? 'She is told on WhatsApp.' : b.callUnsafe ? 'She must not be phoned now: ask the clinical lead how to tell her.' : 'She did not book on WhatsApp, so tell her yourself.';
     bindMenu(row, {
       attended: () => act('attended', null, 'Recorded.'),
       back: async () => { if (await confirmDialog({ title: `${esc(b.name)} has her money back?`, body: 'Record this only when she has it. The reminder then goes away.', ok: 'Yes, she has it' })) act('desk-refunded', null, 'Recorded.'); },

@@ -215,23 +215,22 @@ for (const what of ['could-not-reach', 'answered']) {
 connect.answer = () => [409, { error: 'Do not phone her.' }];
 r = await people.on_call('POST', `admin/emergencies/${UUID}/called-back`, {});
 ok(r.status === 409 && r.data.error === 'Do not phone her.', "Connect's refusal and its reason are shown", r);
-const chat = { id: UUID, phone: '919800000003', name: 'Asha', no_call: true, taken_over: false, can_reply: true, messages: [{ id: '1', direction: 'in', text: 'Private', private: true, by: null, created_at: new Date().toISOString() }] };
+const chat = { id: UUID, phone: '919800000003', name: 'Asha', no_call: true, taken_over: false, can_reply: true, messages: [{ id: '1', direction: 'in', text: 'Private: for the clinical lead', private: true, by: null, created_at: new Date().toISOString() }] };
 connect.answer = req => (req.method === 'POST' ? [204] : req.url.endsWith('/inbox') ? [200, [{ conversation_id: UUID, phone: '919800000003', last_text: 'her words', last_at: 'T1' }]] : [200, chat]);
 r = await admin('GET', `admin/chats/${UUID}`);
-ok(r.data.chat?.messages[0].text === 'Private' && r.data.chat.noCall && !JSON.stringify(r.data).includes('98000'), "a chat shows Connect's private line as it is, and no number", r);
+ok(r.data.chat?.messages[0].text === 'Private: for the clinical lead' && r.data.chat.noCall && !JSON.stringify(r.data).includes('98000'), "a chat shows Connect's private line as it is, and no number", r);
 ok(r.data.chat.phone === null && r.data.chat.openEmergency === null, 'a chat says when the open cases could not be read', r);
 ok((await people.on_call('POST', `admin/chats/${UUID}/takeover`, { on: true })).status === 200 && connect.calls.at(-1).body === '{"on":true}', 'taking over reaches Connect');
 ok((await people.on_call('POST', `admin/chats/${UUID}/messages`, { text: ' Are you safe? ' })).status === 200 && connect.calls.at(-1).body === '{"text":"Are you safe?"}', 'a message reaches Connect');
 ok((await people.on_call('POST', `admin/chats/${UUID}/messages`, { text: ' ' })).status === 422, 'an empty message is refused');
 for (const role of ['front_desk', 'website']) ok((await people[role]('GET', `admin/chats/${UUID}`)).status === 403, `${role} cannot open a chat`);
 const safe = (who, body = { seen: '2026-12-28T10:00:00.000Z' }) => people[who]('POST', `admin/chats/${UUID}/call-safe`, body);
-ok((await safe('on_call')).status === 200 && connect.calls.at(-1).path === `/bridge/ops/conversations/${UUID}/call-safe` && connect.calls.at(-1).body === '{"seen":"2026-12-28T10:00:00.000Z"}' && connect.calls.at(-1).who.role === 'on_call', 'on-call staff decide that a call is safe');
-ok((await safe('clinical_lead')).status === 200 && connect.calls.at(-1).who.role === 'clinical_lead', 'and so does the clinical lead');
+ok((await safe('clinical_lead')).status === 200 && connect.calls.at(-1).path === `/bridge/ops/conversations/${UUID}/call-safe` && connect.calls.at(-1).body === '{"seen":"2026-12-28T10:00:00.000Z"}' && connect.calls.at(-1).who.role === 'clinical_lead', 'the clinical lead decides that a call is safe');
 const asked = connect.calls.length;
-for (const role of ['front_desk', 'doctor', 'website']) ok((await safe(role)).status === 403, `${role} does not`);
-ok((await admin('POST', `admin/chats/${UUID}/call-safe`, { seen: '2026-12-28T10:00:00.000Z' })).status === 403 && (await safe('on_call', {})).status === 400 && connect.calls.length === asked, 'nor an admin, nor anyone who has not read the chat; Connect is not asked');
+for (const role of ['on_call', 'front_desk', 'doctor', 'website']) ok((await safe(role)).status === 403, `${role} does not`);
+ok((await admin('POST', `admin/chats/${UUID}/call-safe`, { seen: '2026-12-28T10:00:00.000Z' })).status === 403 && (await safe('clinical_lead', {})).status === 400 && connect.calls.length === asked, 'nor an admin, nor anyone who has not read the chat; Connect is not asked');
 r = (await admin('GET', 'admin/access-log')).data.entries;
-ok(r.some(e => e.action === 'decided that a call is safe' && e.role === 'on_call') && r.some(e => e.action === 'chat opened' && e.role === 'admin') && r.some(e => e.action === 'message sent' && e.role === 'on_call') && !JSON.stringify(r).includes('safe?'), 'opening and writing are logged, without the words');
+ok(r.some(e => e.action === 'decided that a call is safe' && e.role === 'clinical_lead') && r.some(e => e.action === 'chat opened' && e.role === 'admin') && r.some(e => e.action === 'message sent' && e.role === 'on_call') && !JSON.stringify(r).includes('safe?'), 'opening and writing are logged, without the words');
 
 /* ---------- the chat list; no questions wait for staff ---------- */
 for (const role of ['front_desk', 'website']) ok((await people[role]('GET', 'admin/chats')).status === 403, `${role} sees no chats`);
