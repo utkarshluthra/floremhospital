@@ -143,6 +143,7 @@ ok(r.data.user?.staffRole === 'front_desk' && (await former('GET', 'admin/diarie
 ok(await sql(`UPDATE users SET staff_role = 'nurse' WHERE id = $1`, [formerId]).then(() => false, () => true), 'the database refuses the old role');
 
 /* ---------- the signed link, both ways ---------- */
+// Checks the signing maths only; the old role and path in it no longer exist.
 const VECTOR = { method: 'POST', path: '/bridge/ops/drafts/1', body: '{"action":"approve"}', staff: '{"id":"7","name":"\\u0a28","role":"nurse","clinician":true}' };
 ok(signHeaders('test-secret-test-secret-test-secret', VECTOR, 1767000000000)['x-florem-signature'] === 'caec5c7174d7fb4c589ff1a1f508e16f4fee6abcb4b35aad80ccd8c0607bd82e', "signatures match one made by Connect's own code");
 

@@ -358,8 +358,11 @@ body[data-world="care"] .toast{background:#EEF1FF;color:#0A0A21}
   .scrim.open{display:block}
   .mbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:40;background:var(--rail);color:var(--rail-ink);padding:10px 14px;transition:background-color .7s}
   .mbar img{width:92px;filter:brightness(0) invert(1)}
+  /* The emergency badge and both workspace buttons need the logo's room. */
+  .mbar:has(.mstat:not([hidden])):has(.mw button) img{display:none}
+  .mbar:has(.mstat:not([hidden])):has(.mw button){gap:8px}
   .mbar .icon-btn{color:var(--rail-ink)}
-  .mbar .mw{margin-left:auto;display:flex;gap:4px;background:rgba(255,255,255,.08);border-radius:999px;padding:3px}
+  .mbar .mw{margin-left:auto;flex:none;display:flex;gap:4px;background:rgba(255,255,255,.08);border-radius:999px;padding:3px}
   .mbar .mw button{height:30px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--rail-muted);display:flex;align-items:center;gap:6px}
   .mbar .mw button[aria-current="true"]{background:rgba(255,255,255,.14);color:var(--rail-ink)}
   .main{padding:20px 14px 90px}
@@ -857,4 +860,4 @@ a.ecard:hover{border-color:var(--ink)}
 }
 
 
-.mstat{background:var(--bad);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:5px 12px;text-decoration:none;white-space:nowrap}
+.mstat{background:var(--bad);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:5px 12px;text-decoration:none;line-height:1.2;text-align:center}

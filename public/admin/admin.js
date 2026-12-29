@@ -1640,7 +1640,7 @@ function emergencyCard(c, canMiss) {
     <p class="ekind">${esc(kind)}</p>${c.summary ? `<p class="esum">${esc(c.summary)}</p>` : ''}
     ${contact}
     ${c.chatId ? `<a class="btn ${c.noCall ? 'btn-primary' : 'btn-line'}" href="#/${state.world}/chat/${esc(c.chatId)}">${I.chat}${(c.noCall || c.callUnsafe) && state.user.decidesCallSafe ? 'Open the chat, or decide if a call is safe' : 'Open the chat'}</a>` : ''}
-    <footer><small>Since ${fmtDateTime(c.createdAt)}. ${c.alertedAt === undefined ? '' : c.alertedAt || c.escalatedAt ? `Emergency desk alerted${c.escalatedAt ? ' and reminded' : ''}.` : '<b>The emergency desk was not alerted.</b>'}${c.missedAt ? ' <b>Could not be reached</b>: try again.' : ''}</small>
+    <footer><small>Since ${fmtDateTime(c.createdAt)}. ${c.alertedAt === undefined ? '' : `${c.alertedAt ? 'Emergency desk alerted.' : '<b>The emergency desk was not alerted.</b>'}${c.escalatedAt ? ' Desk reminded.' : ''}`}${c.missedAt ? ' <b>Could not be reached</b>: try again.' : ''}</small>
       ${c.noCall || c.missedAt || !canMiss ? '' : '<button class="btn btn-line" data-missed>Could not reach</button>'}<button class="btn btn-line" data-done>${c.noCall ? 'Answered in the chat' : 'Called back'}</button></footer></article>`;
 }
 
