@@ -256,9 +256,10 @@ ok(r.data.chats?.[0].lastText === 'hello' && !JSON.stringify(r.data).includes('9
 
 /* ---------- call-backs, report, Connect's audit ---------- */
 const lead = (n, over) => ({ id: UUID.replace(/^1/, n), conversation_id: UUID, phone: `91980000000${n}`, name: 'Asha', reason: 'She asked for a call', last_text: 'her words', attempts: 0, created_at: new Date().toISOString(), ...over });
-connect.answer = req => (req.method === 'POST' ? [204] : req.url.endsWith('/call-leads') ? [200, [lead(2), lead(3), lead(4, { call_unsafe: true })]] : req.url.endsWith('/emergencies') ? [200, open] : null);
+connect.answer = req => (req.method === 'POST' ? [204] : req.url.endsWith('/call-leads') ? [200, [lead(2), lead(3, { rule: 'tell-her', tell: 'Your visit is now at 4 pm.' }), lead(4, { call_unsafe: true })]] : req.url.endsWith('/emergencies') ? [200, open] : null);
 r = await people.on_call('GET', 'admin/callbacks');
 ok(r.data.callbacks?.[0].phone && r.data.callbacks[1].callUnsafe && r.data.callbacks[1].phone === null && r.data.callbacks[2].phone === null && !JSON.stringify(r.data).includes('her words'), 'a call-back to a woman with a do-not-phone case carries no number', r);
+ok(r.data.callbacks[1].tell === 'Your visit is now at 4 pm.' && r.data.callbacks[1].callUnsafe && !r.data.callbacks[0].tell, 'a call-back with something to tell her carries it, still marked do not phone', r);
 r = await people.front_desk('GET', 'admin/callbacks');
 ok(r.data.callbacks?.[2].callUnsafe && r.data.callbacks.every(c => c.chatId === null), 'the front desk gets call-backs without the chat', r);
 r = await people.front_desk('POST', `admin/callbacks/${UUID}`, { reached: false, note: ' busy ' });

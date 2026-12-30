@@ -1736,6 +1736,7 @@ const viewCallbacks = main => liveList(main, {
       const due = c.dueAt && new Date(c.dueAt);
       return `<article class="ecard ${c.callUnsafe ? 'nocall' : ''}" data-id="${esc(c.id)}"><header><h2>${c.callUnsafe ? 'DO NOT PHONE' : esc(c.name || 'Name not given')}</h2><b>${due ? (due < Date.now() ? 'Due now' : `From ${fmtDateTime(due)}`) : 'No time chosen'}</b></header>
         <p class="ekind">${esc(c.reason || 'Needs a call from Florem')}${c.window ? `. She chose ${esc(WINDOW[c.window] || c.window)}` : ''}</p>
+        ${c.tell ? `<p class="esum"><b>Tell her:</b> ${esc(c.tell)}</p>` : ''}
         ${c.forWhom && c.forWhom !== 'self' ? `<p>For: ${esc(String(c.forWhom).replaceAll('_', ' '))}</p>` : ''}
         ${c.callUnsafe ? '<p class="ewarn">A call may not be safe for her now. Ask the clinical lead.</p>' : c.phone ? `<a class="btn btn-primary ecall" href="tel:+${esc(c.phone)}">${I.phone}Call ${intlPhone(esc(c.phone))}</a>` : '<p class="ewarn">There is no phone number.</p>'}
         ${c.chatId ? `<a class="btn btn-quiet btn-sm" href="#/${state.world}/chat/${esc(c.chatId)}">${I.chat}Open the chat</a>` : ''}
