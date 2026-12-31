@@ -25,7 +25,7 @@ const fakeConnect = http.createServer(async (req, res) => {
   const signed = verifySignature(SECRET, { method: req.method, path: req.url, body, staff }, req.headers['x-florem-timestamp'], req.headers['x-florem-signature']);
   const who = JSON.parse(staff || 'null');
   connect.calls.push({ method: req.method, path: req.url, body, who, signed });
-  const [status, out] = !signed ? [401] : connect.answer?.(req, body) || ({ '/bridge/ops/me': [200, who], '/bridge/ops/emergencies': [200, []], '/bridge/ops/drafts': [200, []] }[req.url] || [404]);
+  const [status, out] = !signed ? [401] : connect.answer?.(req, body) || ({ '/bridge/ops/me': [200, who], '/bridge/ops/emergencies': [200, []] }[req.url] || [404]);
   res.writeHead(status, { 'content-type': 'application/json' });
   res.end(out === undefined ? '' : typeof out === 'string' ? out : JSON.stringify(out));
 });
@@ -54,18 +54,30 @@ const anon = client(), admin = client();
 let r = await admin('POST', 'auth/login', ADMIN);
 ok(r.data.user?.screens.includes('emergencies'), 'an admin may open patient screens', r.data);
 
+ok(Object.keys((await anon('GET', 'health')).data).join() === 'ok' && (await admin('GET', 'health')).data.databaseReachable, 'the health check lists the settings to admins only');
+
+/* ---------- sign-in limits and visit counting ---------- */
+const failures = (key, n) => sql(`INSERT INTO login_attempts (key, ok) SELECT $1, false FROM generate_series(1, $2::int)`, [key, n]);
+await failures(`e:${ADMIN.email}`, 49); await failures(`ei:${ADMIN.email}|203.0.113.9`, 5);
+ok((await client()('POST', 'auth/login', ADMIN)).status === 200, 'failed sign-ins from another address do not stop the right password');
+await failures(`e:${ADMIN.email}`, 1);
+ok((await client()('POST', 'auth/login', ADMIN)).status === 429, 'fifty failed sign-ins for one email over all addresses do');
+await sql(`DELETE FROM login_attempts`);
+await Promise.all(Array.from({ length: 130 }, () => fetch(`${BASE}/api/t`, { method: 'POST', headers: { 'user-agent': 'Mozilla/5.0 Safari' }, body: '{"k":"v","p":"/"}' })));
+r = (await sql(`SELECT count(*)::int AS n FROM hits`))[0].n;
+ok(r >= 120 && r < 130 || new Date().getSeconds() < 5, 'visits from one address are counted up to a limit each minute', r);
+
 /* ---------- one person per role ---------- */
 const people = {};
-for (const role of ['nurse', 'front_desk', 'on_call', 'doctor', 'clinical_lead', 'editor', 'website']) {
+for (const role of ['front_desk', 'on_call', 'doctor', 'clinical_lead', 'editor', 'website']) {
   const email = `${role}@example.com`;
-  r = await admin('POST', 'admin/users', { name: `Test ${role} ਨਰਸ`, email, role: 'editor', worlds: ['mc'], ...(!['editor', 'website'].includes(role) && { staffRole: role, clinician: role === 'nurse' }) });
+  r = await admin('POST', 'admin/users', { name: `Test ${role} ਕੌਰ`, email, role: 'editor', worlds: ['mc'], ...(!['editor', 'website'].includes(role) && { staffRole: role, clinician: role === 'on_call' }) });
   people[role] = Object.assign(client(), { id: r.data.user?.id, user: r.data.user });
   await people[role]('POST', 'auth/login', { email, password: r.data.tempPassword });
   await people[role]('POST', 'auth/password', { current: r.data.tempPassword, next: 'another-pass-1' });
 }
-ok(people.nurse.user.staffRole === 'nurse' && people.nurse.user.clinician && !people.nurse.user.worlds.length, 'a nurse has a role and clinician flag, and no article workspace', people.nurse.user);
-r = await admin('POST', 'admin/users', { name: 'Someone', email: 'x@example.com', role: 'editor', staffRole: 'superuser', worlds: ['mc'] });
-ok(r.status === 422, 'an unknown hospital role is refused', r);
+ok(people.on_call.user.staffRole === 'on_call' && people.on_call.user.clinician && !people.on_call.user.worlds.length, 'on-call staff have a role and clinician flag, and no article workspace', people.on_call.user);
+for (const staffRole of ['superuser', 'nurse']) ok((await admin('POST', 'admin/users', { name: 'Someone', email: 'x@example.com', role: 'editor', staffRole, worlds: ['mc'] })).status === 422, `${staffRole} is not a hospital role`);
 
 /* ---------- every role against every admin route ---------- */
 const src = (await Promise.all((await import('node:fs')).readdirSync('lib').map(f => readFile(`lib/${f}`, 'utf8')))).join('\n');
@@ -74,19 +86,19 @@ const routes = [...src.matchAll(/\['(GET|POST|PUT|DELETE)', \/\^(admin.*?)\$\/,/
   .replace(/\\\//g, '/').replace(/\\\./g, '.').replaceAll('(\\d+)', '1').replace('(hi|pa)', 'hi').replace('([a-z0-9-]+)', 'x').replace('([0-9a-f-]{36})', UUID).replace('(called-back|could-not-reach|answered)', 'called-back').replace('(\\d{4}-\\d{2}-\\d{2})', '2099-01-01').replace('(move|cancel|attended|no-show|paid-at-desk|desk-refunded)', 'cancel')]);
 ok(routes.length >= 55 && !routes.some(([, p]) => /[()\\]/.test(p)), 'the route list was read', routes.length);
 // What each hospital role may reach; everything else must be 401 or 403.
-const MAY = { bookings: ['nurse', 'on_call', 'clinical_lead', 'front_desk'], diaries: ['clinical_lead', 'front_desk'],  callbacks: ['nurse', 'on_call', 'front_desk'], 'whatsapp-report': ['clinical_lead'], doctor: /^admin\/(emergencies|chats|answers|callbacks)/,  anyone: ['admin/stats', 'admin/connect'], patients: ['nurse', 'on_call', 'clinical_lead'], emergencies: ['nurse', 'on_call', 'clinical_lead', 'front_desk'] };
+const MAY = { bookings: ['on_call', 'clinical_lead', 'front_desk'], diaries: ['clinical_lead', 'front_desk'],  callbacks: ['on_call', 'front_desk'], 'whatsapp-report': ['clinical_lead'], doctor: /^admin\/(emergencies|chats|callbacks)/,  anyone: ['admin/stats', 'admin/connect'], patients: ['on_call', 'clinical_lead'], emergencies: ['on_call', 'clinical_lead', 'front_desk'] };
 const leaks = [];
 for (const [method, path] of routes) {
   const body = method === 'GET' ? undefined : { world: 'mc', title: 'x', ids: [] };
   const url = path + (path === 'admin/upload' || method === 'GET' ? '?world=mc' : '');
   if ((await anon(method, url, body)).status !== 401) leaks.push(`signed out ${method} ${path}`);
-  for (const role of ['nurse', 'front_desk', 'on_call', 'doctor', 'clinical_lead']) {
+  for (const role of ['front_desk', 'on_call', 'doctor', 'clinical_lead']) {
     if (MAY.anyone.includes(path)) continue;
     if (role === 'doctor' && MAY.doctor.test(path)) { // not tied to a diary yet: Connect is not asked
       if (![400, 403, 409, 422].includes((await people.doctor(method, url, body)).status)) leaks.push(`doctor ${method} ${path}`);
       continue;
     }
-    if (/^admin\/(chats|answers)/.test(path) && MAY.patients.includes(role)) continue;
+    if (/^admin\/chats/.test(path) && MAY.patients.includes(role)) continue;
     if ((MAY[path.match(/^admin\/([a-z-]+)/)[1]] || []).includes(role) && /^admin\/(callbacks|whatsapp|bookings|diaries)/.test(path)) continue;
     if (method === 'GET' && (path === 'admin/diaries' || (path === 'admin/bookings' && role === 'doctor'))) continue; // who works when; a doctor's own diary
     if (/^admin\/emergencies/.test(path) && MAY.emergencies.includes(role)) continue;
@@ -97,8 +109,8 @@ for (const [method, path] of routes) {
 ok(!leaks.length, `${routes.length} admin routes refuse signed-out visitors and staff without the right`, leaks);
 
 /* ---------- changing roles ---------- */
-r = await people.nurse('PUT', `admin/users/${people.nurse.id}`, { role: 'admin' });
-ok(r.status === 403, 'a nurse cannot make themselves an admin', r);
+r = await people.on_call('PUT', `admin/users/${people.on_call.id}`, { role: 'admin' });
+ok(r.status === 403, 'on-call staff cannot make themselves an admin', r);
 r = await admin('PUT', `admin/users/${people.editor.id}`, { staffRole: 'on_call' });
 ok(r.data.user?.staffRole === 'on_call' && !r.data.user.worlds.length, 'giving an editor a hospital role removes article access', r.data);
 ok((await people.editor('GET', 'admin/stats')).status === 401, 'and signs them out');
@@ -109,13 +121,48 @@ ok(r.data.user?.staffRole === null && r.data.user.worlds[0] === 'mc', 'back to e
 r = await admin('GET', 'admin/access-log');
 ok(r.data.entries.some(e => e.detail.endsWith(': editor to on_call') && e.role === 'admin'), 'role changes are in the access log', r.data);
 
+/* ---------- people who had the nurse role before the update ---------- */
+const former = client();
+r = await admin('POST', 'admin/users', { name: 'Former Staff', email: 'former@example.com', role: 'editor', staffRole: 'on_call', clinician: true, perms: ['queries'] });
+const formerId = r.data.user.id, signIn = password => former('POST', 'auth/login', { email: 'former@example.com', password });
+await signIn(r.data.tempPassword);
+await former('POST', 'auth/password', { current: r.data.tempPassword, next: 'another-pass-1' });
+await sql(`ALTER TABLE users DROP CONSTRAINT users_staff_role_check, ADD CONSTRAINT users_staff_role_check CHECK (staff_role IN ('nurse','front_desk','on_call','doctor','clinical_lead'))`);
+await sql(`UPDATE users SET staff_role = 'nurse' WHERE id = $1`, [formerId]);
+await sql(`UPDATE meta SET value = '11' WHERE key = 'schema_version'`);
+ok((await former('GET', 'admin/stats')).status === 200, 'signed in before the update');
+const others = async () => JSON.stringify(await sql(`SELECT id, role, staff_role, worlds, perms, token_version FROM users WHERE id <> $1 ORDER BY id`, [formerId]));
+const othersBefore = await others();
+for (const n of [1, 2]) { await sql(`UPDATE meta SET value = '11' WHERE key = 'schema_version'`); await (await import(`../lib/migrate.js?again=${n}`)).ensureSchema(); }
+ok((await former('GET', 'admin/stats')).status === 401 && (await others()) === othersBefore, 'the update signs them out, and changes nobody else');
+r = await signIn('another-pass-1');
+ok(r.status === 200 && r.data.user.role === 'editor' && r.data.user.staffRole === null && !r.data.user.clinician && !r.data.user.decidesCallSafe && ['worlds', 'perms', 'screens'].every(k => !r.data.user[k].length), 'they can sign in, with no role, workspace, permission or screen', r);
+const reached = [];
+for (const [method, path] of routes) {
+  if (MAY.anyone.includes(path)) continue;
+  const s = (await former(method, path + (path === 'admin/upload' || method === 'GET' ? '?world=mc' : ''), method === 'GET' ? undefined : { world: 'mc', title: 'x', ids: [] })).status;
+  if (s !== 403) reached.push(`${method} ${path} ${s}`);
+}
+ok(!reached.length, 'and every admin route refuses them', reached);
+r = [await former('GET', 'admin/stats'), await former('GET', 'admin/connect')];
+ok(!Object.keys(r[0].data.stats).length && !r[0].data.activity.length && r[0].data.queriesNew === null && r[1].data.link === null, 'the menu counts tell them nothing', r);
+r = (await admin('GET', 'admin/access-log')).data.entries.filter(e => e.item === `user ${formerId}` && e.userName === 'Website update');
+ok(r.length === 1 && r[0].detail === 'Former Staff: nurse to no role, had also queries', 'the access log says it once, with what they had', r);
+ok((await admin('GET', 'admin/users')).data.users.some(u => u.id === formerId && u.staffRole === null && !u.worlds.length), 'an admin sees them in the team');
+ok((await admin('PUT', `admin/users/${formerId}`, { active: false })).status === 200 && (await admin('PUT', `admin/users/${formerId}`, { active: true })).status === 200 && (await admin('PUT', `admin/users/${formerId}`, { role: 'editor', staffRole: null, worlds: [] })).status === 422, 'can switch them off and on, and cannot save them as an editor by accident');
+r = await admin('PUT', `admin/users/${formerId}`, { staffRole: 'front_desk' });
+await signIn('another-pass-1');
+ok(r.data.user?.staffRole === 'front_desk' && (await former('GET', 'admin/diaries')).status === 200, 'and can give them another role', r);
+ok(await sql(`UPDATE users SET staff_role = 'nurse' WHERE id = $1`, [formerId]).then(() => false, () => true), 'the database refuses the old role');
+
 /* ---------- the signed link, both ways ---------- */
+// Checks the signing maths only; the old role and path in it no longer exist.
 const VECTOR = { method: 'POST', path: '/bridge/ops/drafts/1', body: '{"action":"approve"}', staff: '{"id":"7","name":"\\u0a28","role":"nurse","clinician":true}' };
 ok(signHeaders('test-secret-test-secret-test-secret', VECTOR, 1767000000000)['x-florem-signature'] === 'caec5c7174d7fb4c589ff1a1f508e16f4fee6abcb4b35aad80ccd8c0607bd82e', "signatures match one made by Connect's own code");
 
-r = await people.nurse('GET', 'admin/connect');
+r = await people.on_call('GET', 'admin/connect');
 const call = connect.calls.at(-1);
-ok(r.data.link === 'ok' && call.signed && call.who.role === 'nurse' && call.who.clinician && call.who.name === 'Test nurse ਨਰਸ' && call.who.id === String(people.nurse.id), 'a call names the nurse, with a Punjabi name intact', { r, call });
+ok(r.data.link === 'ok' && call.signed && call.who.role === 'on_call' && call.who.clinician && call.who.name === 'Test on_call ਕੌਰ' && call.who.id === String(people.on_call.id), 'a call names the person, with a Punjabi name intact', { r, call });
 ok((await admin('GET', 'admin/connect')).data.link === 'ok' && connect.calls.at(-1).who.role === 'admin', 'an admin acts on Connect as admin');
 const before = connect.calls.length;
 r = await people.website('GET', 'admin/connect');
@@ -123,7 +170,7 @@ ok(r.data.link === null && connect.calls.length === before, 'a website editor ne
 ok(!JSON.stringify([r, await admin('GET', 'admin/connect'), await anon('GET', 'health')]).includes(SECRET), 'the secret is in no answer');
 for (const [name, answer] of [['a refused signature', () => [401]], ['a crash', () => [500, 'boom']], ['a web page instead of data', () => [200, '<html>']]]) {
   connect.answer = answer;
-  r = await people.nurse('GET', 'admin/connect');
+  r = await people.on_call('GET', 'admin/connect');
   ok(r.status === 200 && r.data.link === 'down' && r.data.message, `${name} shows as not working`, r);
 }
 connect.answer = null;
@@ -131,7 +178,7 @@ connect.answer = null;
 const feed = async ({ secret = SECRET, at = Date.now(), path = '/api/bridge/events', body = JSON.stringify({ type: 'emergency.created', id: UUID, item: { summary: 'PATIENT WORDS' } }), sent = body } = {}) =>
   (await fetch(`${BASE}/api/bridge/events`, { method: 'POST', body: sent, headers: signHeaders(secret, { method: 'POST', path, body }, at) })).status;
 ok((await feed()) === 204, "Connect's feed is accepted");
-ok((await people.nurse('GET', 'admin/connect')).data.lastEventAt, 'and its time is kept');
+ok((await people.on_call('GET', 'admin/connect')).data.lastEventAt, 'and its time is kept');
 ok((await feed({ secret: 'another-secret-another-secret-12345' })) === 401, 'wrong secret refused');
 ok((await feed({ at: Date.now() - 6 * 60_000 })) === 401, 'old timestamp refused');
 ok((await feed({ at: Date.now() + 6 * 60_000 })) === 401, 'future timestamp refused');
@@ -144,7 +191,7 @@ ok((await feed({ body: '{}' })) === 400, 'a signed message that is not an event 
 const row = (n, over) => ({ id: UUID.replace(/^1/, n), kind: 'emergency', category: 'bleeding_in_pregnancy', summary: '20 weeks. "bleeding"', created_at: new Date().toISOString(), doctor_alerted_at: null, ops_alerted_at: null, doctor_code: null, phone: `91980000000${n}`, ...over });
 const open = [row(2), row(3, { kind: 'distress', category: 'distress_no_call' }), row(4, { kind: 'distress', category: 'distress' }), row(5, { kind: 'distress', category: 'something_new' }), row(6, { phone: '919800000003' }), row(7, { call_unsafe: true })];
 connect.answer = req => (req.url === '/bridge/ops/emergencies' ? [200, open] : /called-back$/.test(req.url) ? [204] : null);
-for (const role of ['nurse', 'on_call', 'clinical_lead']) ok((await people[role]('GET', 'admin/emergencies')).data.cases?.length === 6, `${role} sees every open case`);
+for (const role of ['on_call', 'clinical_lead']) ok((await people[role]('GET', 'admin/emergencies')).data.cases?.length === 6, `${role} sees every open case`);
 ok((await admin('GET', 'admin/emergencies')).data.cases?.length === 6, 'an admin sees every open case');
 r = await people.front_desk('GET', 'admin/emergencies');
 ok(r.data.cases.length === 3 && r.data.cases[2].callUnsafe && r.data.cases.every(c => c.kind === 'emergency' && c.summary === null && c.chatId === null && c.phone), 'the front desk sees medical cases only, without her words or chat', r);
@@ -152,25 +199,25 @@ for (const role of ['website']) {
   const n = connect.calls.length;
   ok((await people[role]('GET', 'admin/emergencies')).status === 403 && (await people[role]('POST', `admin/emergencies/${UUID}/called-back`, {})).status === 403 && connect.calls.length === n, `${role} is refused before Connect is asked`);
 }
-r = await people.nurse('GET', 'admin/emergencies');
+r = await people.on_call('GET', 'admin/emergencies');
 const [bleeding, unsafe, distress, unknown, same, flagged] = r.data.cases;
 ok(bleeding.phone === '919800000002' && !bleeding.noCall && !bleeding.callUnsafe, 'an emergency can be phoned');
 ok(unsafe.noCall && unsafe.phone === null, 'a do-not-phone case carries no number');
 ok(!distress.noCall && distress.phone, 'a distress case that may be phoned has its number');
 ok(unknown.noCall && unknown.phone === null, 'an unknown kind of case is do-not-phone');
 ok(same.callUnsafe && flagged.callUnsafe, 'an emergency of a woman with a do-not-phone case is marked');
-connect.answer = req => (req.url === '/bridge/ops/drafts' ? [200, [{}, {}]] : [200, open]);
-r = await people.nurse('GET', 'admin/connect');
-ok(r.data.open === 6 && r.data.waiting === 2, 'the menu count matches');
+connect.answer = () => [200, open];
+r = await people.on_call('GET', 'admin/connect');
+ok(r.data.open === 6, 'the menu count matches');
 r = await admin('GET', 'admin/access-log');
-ok(r.data.entries.filter(e => e.action === 'case seen' && e.role === 'nurse').length === 6, 'each case seen is logged once, not at every refresh', r.data.entries.length);
+ok(r.data.entries.filter(e => e.action === 'case seen' && e.role === 'on_call').length === 6, 'each case seen is logged once, not at every refresh', r.data.entries.length);
 ok(r.data.entries.some(e => e.action === 'case seen' && e.role === 'admin'), 'admins are logged too');
 ok(!/bleeding|98000/.test(JSON.stringify(r.data)), 'the log holds no patient details');
-r = await people.nurse('POST', `admin/emergencies/${UUID}/called-back`, {});
-ok(r.status === 200 && connect.calls.at(-1).path === `/bridge/ops/emergencies/${UUID}/called-back` && connect.calls.at(-1).who.role === 'nurse', 'a call-back reaches Connect in the name of the nurse', r);
+r = await people.on_call('POST', `admin/emergencies/${UUID}/called-back`, {});
+ok(r.status === 200 && connect.calls.at(-1).path === `/bridge/ops/emergencies/${UUID}/called-back` && connect.calls.at(-1).who.role === 'on_call', 'a call-back reaches Connect in the name of who made it', r);
 for (const [name, answer] of [['an error', () => [500]], ['a refused signature', () => [401]], ['an object instead of a list', () => [200, {}]], ['an empty body', () => [200]]]) {
   connect.answer = answer;
-  r = await people.nurse('GET', 'admin/emergencies');
+  r = await people.on_call('GET', 'admin/emergencies');
   ok(r.status === 502 && r.data.code === 'connect_down' && !r.data.cases, `${name} is a failure, not an empty list`, r);
 }
 /* ---------- could not reach, answered, and the chat ---------- */
@@ -180,58 +227,49 @@ for (const what of ['could-not-reach', 'answered']) {
   ok(r.status === 200 && connect.calls.at(-1).path === `/bridge/ops/emergencies/${UUID}/${what}`, `${what} reaches Connect`, r);
 }
 connect.answer = () => [409, { error: 'Do not phone her.' }];
-r = await people.nurse('POST', `admin/emergencies/${UUID}/called-back`, {});
+r = await people.on_call('POST', `admin/emergencies/${UUID}/called-back`, {});
 ok(r.status === 409 && r.data.error === 'Do not phone her.', "Connect's refusal and its reason are shown", r);
-const chat = { id: UUID, phone: '919800000003', name: 'Asha', no_call: true, taken_over: false, can_reply: true, messages: [{ id: '1', direction: 'in', text: 'Private: with the nurse', private: true, by: null, created_at: new Date().toISOString() }] };
+const chat = { id: UUID, phone: '919800000003', name: 'Asha', no_call: true, taken_over: false, can_reply: true, messages: [{ id: '1', direction: 'in', text: 'Private: for the clinical lead', private: true, by: null, created_at: new Date().toISOString() }] };
 connect.answer = req => (req.method === 'POST' ? [204] : req.url.endsWith('/inbox') ? [200, [{ conversation_id: UUID, phone: '919800000003', last_text: 'her words', last_at: 'T1' }]] : [200, chat]);
 r = await admin('GET', `admin/chats/${UUID}`);
-ok(r.data.chat?.messages[0].text === 'Private: with the nurse' && r.data.chat.noCall && !JSON.stringify(r.data).includes('98000'), "a chat shows Connect's private line as it is, and no number", r);
+ok(r.data.chat?.messages[0].text === 'Private: for the clinical lead' && r.data.chat.noCall && !JSON.stringify(r.data).includes('98000'), "a chat shows Connect's private line as it is, and no number", r);
 ok(r.data.chat.phone === null && r.data.chat.openEmergency === null, 'a chat says when the open cases could not be read', r);
-ok((await people.nurse('POST', `admin/chats/${UUID}/takeover`, { on: true })).status === 200 && connect.calls.at(-1).body === '{"on":true}', 'taking over reaches Connect');
-ok((await people.nurse('POST', `admin/chats/${UUID}/messages`, { text: ' Are you safe? ' })).status === 200 && connect.calls.at(-1).body === '{"text":"Are you safe?"}', 'a message reaches Connect');
-ok((await people.nurse('POST', `admin/chats/${UUID}/messages`, { text: ' ' })).status === 422, 'an empty message is refused');
+ok((await people.on_call('POST', `admin/chats/${UUID}/takeover`, { on: true })).status === 200 && connect.calls.at(-1).body === '{"on":true}', 'taking over reaches Connect');
+ok((await people.on_call('POST', `admin/chats/${UUID}/messages`, { text: ' Are you safe? ' })).status === 200 && connect.calls.at(-1).body === '{"text":"Are you safe?"}', 'a message reaches Connect');
+ok((await people.on_call('POST', `admin/chats/${UUID}/messages`, { text: ' ' })).status === 422, 'an empty message is refused');
 for (const role of ['front_desk', 'website']) ok((await people[role]('GET', `admin/chats/${UUID}`)).status === 403, `${role} cannot open a chat`);
+ok(!('story' in r.data.chat), 'a chat without a story has none');
+chat.story = [{ kind: 'symptom', text: 'I keep vomiting', means: null, topic: 'Nausea and vomiting', at: '2026-12-31T10:00:00Z' }];
+r = await people.on_call('GET', `admin/chats/${UUID}`);
+ok(JSON.stringify(r.data.chat.story) === JSON.stringify(chat.story), 'other staff who may open the chat get her story', r);
+for (const role of ['front_desk', 'website']) { r = await people[role]('GET', `admin/chats/${UUID}`); ok(r.status === 403 && !JSON.stringify(r.data).includes('vomiting'), `${role} gets nothing of her story`, r); }
 const safe = (who, body = { seen: '2026-12-28T10:00:00.000Z' }) => people[who]('POST', `admin/chats/${UUID}/call-safe`, body);
-ok((await safe('nurse')).status === 200 && connect.calls.at(-1).path === `/bridge/ops/conversations/${UUID}/call-safe` && connect.calls.at(-1).body === '{"seen":"2026-12-28T10:00:00.000Z"}' && connect.calls.at(-1).who.role === 'nurse', 'a nurse decides that a call is safe');
+ok((await safe('clinical_lead')).status === 200 && connect.calls.at(-1).path === `/bridge/ops/conversations/${UUID}/call-safe` && connect.calls.at(-1).body === '{"seen":"2026-12-28T10:00:00.000Z"}' && connect.calls.at(-1).who.role === 'clinical_lead', 'the clinical lead decides that a call is safe');
 const asked = connect.calls.length;
-for (const role of ['on_call', 'clinical_lead', 'front_desk', 'doctor', 'website']) ok((await safe(role)).status === 403, `${role} does not`);
-ok((await admin('POST', `admin/chats/${UUID}/call-safe`, { seen: '2026-12-28T10:00:00.000Z' })).status === 403 && (await safe('nurse', {})).status === 400 && connect.calls.length === asked, 'nor an admin, nor a nurse who has not read the chat; Connect is not asked');
+for (const role of ['on_call', 'front_desk', 'doctor', 'website']) ok((await safe(role)).status === 403, `${role} does not`);
+ok((await admin('POST', `admin/chats/${UUID}/call-safe`, { seen: '2026-12-28T10:00:00.000Z' })).status === 403 && (await safe('clinical_lead', {})).status === 400 && connect.calls.length === asked, 'nor an admin, nor anyone who has not read the chat; Connect is not asked');
 r = (await admin('GET', 'admin/access-log')).data.entries;
-ok(r.some(e => e.action === 'decided that a call is safe' && e.role === 'nurse') && r.some(e => e.action === 'chat opened' && e.role === 'admin') && r.some(e => e.action === 'message sent' && e.role === 'nurse') && !JSON.stringify(r).includes('safe?'), 'opening and writing are logged, without the words');
+ok(r.some(e => e.action === 'decided that a call is safe' && e.role === 'clinical_lead') && r.some(e => e.action === 'chat opened' && e.role === 'admin') && r.some(e => e.action === 'message sent' && e.role === 'on_call') && !JSON.stringify(r).includes('safe?'), 'opening and writing are logged, without the words');
 
-/* ---------- questions ---------- */
-const draft = { id: UUID, conversation_id: UUID, question: 'swollen feet?', draft: 'Rest.', private: false, tier: 'amber', phone: '919800000003', name: 'Asha', created_at: new Date().toISOString() };
-connect.answer = req => (req.method === 'POST' ? [204] : [200, [draft, { ...draft, id: UUID.replace(/^1/, '7'), ai_down: true }]]);
-r = await people.on_call('GET', 'admin/answers');
-ok(r.data.questions?.[1].messages[0].text === 'swollen feet?' && r.data.questions[1].draft === 'Rest.' && r.data.questions[0].aiDown && !JSON.stringify(r.data).includes('98000'), 'waiting questions are listed without a number, unread ones first', r);
-for (const [body, sentAs] of [[{ action: 'approve', text: 'ignored' }, '{"action":"approve"}'], [{ action: 'edit', text: ' Drink water. ' }, '{"action":"edit","text":"Drink water."}'], [{ action: 'reject' }, '{"action":"reject"}']]) {
-  r = await people.nurse('POST', `admin/answers/${UUID}`, body);
-  ok(r.status === 200 && connect.calls.at(-1).body === sentAs, `${body.action} reaches Connect`, r);
-}
-connect.answer = req => (req.method === 'POST' ? [409, { error: 'She has written again. Read it first.' }] : [200, [{ ...draft, question: 'one\ntwo', questions: [{ text: 'one', at: 'T1' }, { text: 'two', at: '2026-12-28T10:00:00.000Z' }] }]]);
-r = (await people.nurse('GET', 'admin/answers')).data.questions[0];
-ok(r.messages.map(m => m.text).join() === 'one,two' && r.messages[1].at, 'all her waiting words are on one card, in order', r);
-r = await people.nurse('POST', `admin/answers/${UUID}`, { action: 'done', seen: r.messages[1].at });
-ok(connect.calls.at(-1).body === '{"action":"done","seen":"2026-12-28T10:00:00.000Z"}' && r.status === 409 && /written again/.test(r.data.error), 'mark as complete says what was read, and is refused if she wrote more', r);
-connect.answer = req => (req.method === 'POST' ? [204] : [200, []]);
-await people.nurse('POST', `admin/answers/${UUID}`, { action: 'done', seen: 'nonsense' });
-ok(connect.calls.at(-1).body === '{"action":"done"}' && (await admin('GET', 'admin/access-log')).data.entries.some(e => e.action === 'question marked as complete' && e.role === 'nurse'), 'and is logged with the name');
-for (const body of [{ action: 'edit', text: ' ' }, { action: 'edit', text: 'x'.repeat(2001) }, { action: 'constructor' }, {}]) ok([400, 422].includes((await people.nurse('POST', `admin/answers/${UUID}`, body)).status), `refused: ${JSON.stringify(body).slice(0, 40)}`);
-for (const role of ['front_desk', 'website']) ok((await people[role]('GET', 'admin/answers')).status === 403 && (await people[role]('GET', 'admin/chats')).status === 403, `${role} sees no questions and no chats`);
+/* ---------- the chat list; no questions wait for staff ---------- */
+for (const role of ['front_desk', 'website']) ok((await people[role]('GET', 'admin/chats')).status === 403, `${role} sees no chats`);
+const asks = connect.calls.length;
+for (const who of [admin, people.on_call, people.doctor]) ok((await who('GET', 'admin/answers')).status === 404 && (await who('POST', `admin/answers/${UUID}`, { action: 'approve' })).status === 404 && connect.calls.length === asks, 'the questions route is gone');
 connect.answer = () => [200, [{ conversation_id: UUID, phone: '919800000003', name: 'Asha', last_text: 'hello', last_at: 'T1' }]];
 r = await people.clinical_lead('GET', 'admin/chats');
 ok(r.data.chats?.[0].lastText === 'hello' && !JSON.stringify(r.data).includes('98000'), 'chats are listed without a number', r);
 
 /* ---------- call-backs, report, Connect's audit ---------- */
 const lead = (n, over) => ({ id: UUID.replace(/^1/, n), conversation_id: UUID, phone: `91980000000${n}`, name: 'Asha', reason: 'She asked for a call', last_text: 'her words', attempts: 0, created_at: new Date().toISOString(), ...over });
-connect.answer = req => (req.method === 'POST' ? [204] : req.url.endsWith('/call-leads') ? [200, [lead(2), lead(3), lead(4, { call_unsafe: true })]] : req.url.endsWith('/emergencies') ? [200, open] : null);
-r = await people.nurse('GET', 'admin/callbacks');
+connect.answer = req => (req.method === 'POST' ? [204] : req.url.endsWith('/call-leads') ? [200, [lead(2), lead(3, { rule: 'tell-her', tell: 'Your visit is now at 4 pm.' }), lead(4, { call_unsafe: true })]] : req.url.endsWith('/emergencies') ? [200, open] : null);
+r = await people.on_call('GET', 'admin/callbacks');
 ok(r.data.callbacks?.[0].phone && r.data.callbacks[1].callUnsafe && r.data.callbacks[1].phone === null && r.data.callbacks[2].phone === null && !JSON.stringify(r.data).includes('her words'), 'a call-back to a woman with a do-not-phone case carries no number', r);
+ok(r.data.callbacks[1].tell === 'Your visit is now at 4 pm.' && r.data.callbacks[1].callUnsafe && !r.data.callbacks[0].tell, 'a call-back with something to tell her carries it, still marked do not phone', r);
 r = await people.front_desk('GET', 'admin/callbacks');
 ok(r.data.callbacks?.[2].callUnsafe && r.data.callbacks.every(c => c.chatId === null), 'the front desk gets call-backs without the chat', r);
 r = await people.front_desk('POST', `admin/callbacks/${UUID}`, { reached: false, note: ' busy ' });
 ok(r.status === 200 && connect.calls.at(-1).body === '{"reached":false,"note":"busy"}' && connect.calls.at(-1).who.role === 'front_desk', 'a call attempt reaches Connect', r);
-ok((await people.nurse('POST', `admin/callbacks/${UUID}`, { reached: 'yes' })).status === 400, 'a call attempt must say reached or not');
+ok((await people.on_call('POST', `admin/callbacks/${UUID}`, { reached: 'yes' })).status === 400, 'a call attempt must say reached or not');
 ok((await people.clinical_lead('GET', 'admin/callbacks')).status === 403, 'the clinical lead has no call-back list');
 connect.answer = req => (req.url.includes('/insights') ? [200, { new_chats: 4 }] : req.url.includes('/clicks') ? [200, [{ day: '2026-12-01', source: '=A1', clicks: 2, chats: 1, bookings: 0 }, { day: '2026-12-02', source: '=A1', clicks: 3, chats: 1, bookings: 1 }]] : req.url.includes('/outreach') ? [200, []] : req.url.includes('/audit') ? [200, [{ at: 'T', who: 'Asha', action: 'chat_opened', conversation_id: UUID, detail: { text: 'her words' } }]] : null);
 r = await people.clinical_lead('GET', 'admin/whatsapp-report?days=7');
@@ -243,7 +281,7 @@ ok(r.data.entries?.[0].action === 'chat opened' && !JSON.stringify(r.data).inclu
 
 connect.answer = () => [500];
 const logged = (await admin('GET', 'admin/access-log')).data.entries.length;
-r = await people.nurse('POST', `admin/emergencies/${UUID}/called-back`, {});
+r = await people.on_call('POST', `admin/emergencies/${UUID}/called-back`, {});
 ok(r.status === 502 && (await admin('GET', 'admin/access-log')).data.entries.length === logged, 'a call-back that failed is not reported or logged as done', r);
 connect.answer = null;
 
@@ -259,9 +297,10 @@ const FLRM = { code: 'flrm', name: 'Florem Hospital', slotMinutes: 30, offersVid
 r = await people.front_desk('POST', 'admin/diaries', FLRM);
 const diary = r.data.diary;
 ok(r.status === 201 && diary.code === 'FLRM', 'the front desk adds a diary', r);
-ok((await people.nurse('POST', 'admin/diaries', { ...FLRM, code: 'X1' })).status === 403, 'a nurse cannot change diaries');
+ok((await people.on_call('POST', 'admin/diaries', { ...FLRM, code: 'X1' })).status === 403, 'on-call staff cannot change diaries');
+ok((await admin('POST', 'admin/diaries', { ...FLRM, code: 'X1' })).status === 422 && (await admin('POST', 'admin/diaries', { ...FLRM, code: 'X1', about: ' ' })).status === 422, 'a doctor who can be booked needs a speciality; the shared diary does not');
 ok((await admin('POST', 'admin/diaries', FLRM)).status === 409, 'a code is used once');
-for (const bad of [{ code: '!' }, { slotMinutes: 0 }, { videoFee: -1 }, { hours: [{ day: 7, from: '10:00', to: '11:00', mode: 'both' }] }, { hours: [{ day: 1, from: '12:00', to: '11:00', mode: 'both' }] }]) ok((await admin('POST', 'admin/diaries', { ...FLRM, code: 'BAD', ...bad })).status === 422, `refused: ${JSON.stringify(bad)}`);
+for (const bad of [{ code: '!' }, { slotMinutes: 0 }, { videoFee: -1 }, { hours: [{ day: 7, from: '10:00', to: '11:00', mode: 'both' }] }, { hours: [{ day: 1, from: '12:00', to: '11:00', mode: 'both' }] }]) ok((await admin('POST', 'admin/diaries', { ...FLRM, code: 'BAD', about: 'Fertility', ...bad })).status === 422, `refused: ${JSON.stringify(bad)}`);
 
 const day = n => new Date(Date.now() + 330 * 60_000 + n * 864e5).toISOString().slice(0, 10);
 const at = (n, time) => new Date(`${day(n)}T${time}:00+05:30`).toISOString();
@@ -278,7 +317,7 @@ ok(race.filter(x => x.status === 200).length === 1 && race.filter(x => x.status 
 const won = race.findIndex(x => x.status === 200), mine = race[won].data;
 ok(mine.payment === null && typeof mine.bookingId === 'string' && mine.start === at(2, '10:00'), 'the booking answers as agreed', mine);
 ok((await bridge('/bookings', her(won))).data.bookingId === mine.bookingId, 'the same request again gives the same booking');
-const herChat = (no_call, cases) => { connect.answer = req => [200, req.url.endsWith('/emergencies') ? cases : { ...chat, phone: her(won).phone, no_call }]; return people.nurse('GET', `admin/chats/${UUID}`); };
+const herChat = (no_call, cases) => { connect.answer = req => [200, req.url.endsWith('/emergencies') ? cases : { ...chat, phone: her(won).phone, no_call }]; return people.on_call('GET', `admin/chats/${UUID}`); };
 r = (await herChat(false, [])).data.chat;
 ok(r.phone === her(won).phone && r.openEmergency === false && r.bookings.length === 1 && r.bookings[0].start === at(2, '10:00') && !('phone' in r.bookings[0]), 'a chat brings her booking, and her number when a call is safe', r);
 r = await herChat(true, [{ id: UUID, conversation_id: UUID, kind: 'emergency', category: 'bleeding', no_call: false, call_unsafe: true, phone: her(won).phone, created_at: 'T1' }]);
@@ -305,7 +344,7 @@ r = await people.front_desk('POST', 'admin/bookings', { diaryId: diary.id, mode:
 ok(r.status === 201 && r.data.booking.phone === '919800000200' && r.data.booking.source === 'phone', 'the front desk books by phone', r);
 ok((await bridge('/bookings/reschedule', { bookingId: mine.bookingId, start: at(4, '11:30') })).status === 409, 'no moving onto a taken time');
 ok((await people.front_desk('POST', 'admin/bookings', { diaryId: diary.id, mode: 'visit', start: at(4, '11:00'), name: 'Second Caller', phone: '9800000201' })).status === 409, 'the front desk cannot take a WhatsApp booking\'s time');
-r = await people.nurse('GET', `admin/bookings?day=${day(4)}`);
+r = await people.on_call('GET', `admin/bookings?day=${day(4)}`);
 ok(r.data.bookings?.length === 2 && r.data.canEdit, 'the day shows both bookings', r);
 ok(r.data.numbersHidden && r.data.bookings.every(b => b.phone === null), 'when Connect cannot say who must not be phoned, no number is shown', r);
 connect.answer = req => (req.url.endsWith('/do-not-phone') ? [200, ['919800000200']] : null);
@@ -318,7 +357,7 @@ for (const id of ['x', UUID]) ok((await bridge('/bookings/cancel', { bookingId: 
 ok((await bridge('/patients/lookup', { phone: '919800000200' })).data.patient === false, 'someone who has not come yet is not a patient');
 
 /* ---------- giving a booking to a doctor ---------- */
-await admin('POST', 'admin/diaries', { ...FLRM, code: 'OTHER', name: 'Dr. Other', slotMinutes: 20 });
+await admin('POST', 'admin/diaries', { ...FLRM, code: 'OTHER', name: 'Dr. Other', about: 'Fertility', slotMinutes: 20 });
 const other = (await admin('GET', 'admin/diaries')).data.diaries.find(d => d.code === 'OTHER');
 ok((await admin('PUT', `admin/users/${people.doctor.id}`, { diaryId: diary.id })).status === 422, 'a sign-in cannot be tied to the shared diary');
 await admin('PUT', `admin/users/${people.doctor.id}`, { diaryId: other.id });
@@ -346,7 +385,7 @@ const CTX = '22222222-2222-4222-8222-222222222222';
 const desk = { '/emergencies': [{ id: UUID, context_id: CTX, conversation_id: UUID, kind: 'distress', category: 'distress_no_call', no_call: true, call_unsafe: true, summary: 'he hits me', phone: '919800000009', created_at: new Date().toISOString() }],
   '/conversations': [{ id: CTX, own: true, patient_name: 'Asha', last_text: 'hello', last_active_at: 'T1' }, { id: UUID, own: false, patient_name: null, last_text: null }],
   [`/conversations/${CTX}`]: { id: CTX, own: true, no_call: true, takenOver: false, messages: [{ direction: 'out', body: { to: '919800000009', text: 'Hello', by: 'OTHER' }, created_at: 'T1' }] }, [`/conversations/${UUID}`]: { id: UUID, own: false, messages: [] },
-  '/drafts': [{ ...draft, context_id: CTX }], '/call-leads': [{ ...lead(8), context_id: CTX, call_unsafe: false }] };
+  '/call-leads': [{ ...lead(8), context_id: CTX, call_unsafe: false }] };
 connect.answer = req => (req.method === 'POST' ? [204] : desk[req.url.replace('/bridge/desk', '')] && [200, desk[req.url.replace('/bridge/desk', '')]]);
 connect.calls.length = 0;
 r = await people.doctor('GET', 'admin/emergencies');
@@ -357,12 +396,40 @@ r = await people.doctor('GET', `admin/chats/${CTX}`);
 ok(r.data.chat?.noCall && r.data.chat.messages[0].text === 'Hello' && !JSON.stringify(r.data).includes('98000'), 'her chat says do not phone, and has no number', r);
 for (const [says, shown] of [[undefined, true], [false, false]]) { desk[`/conversations/${CTX}`].no_call = says; ok((await people.doctor('GET', `admin/chats/${CTX}`)).data.chat.noCall === shown, `no_call ${says}: ${shown ? 'counts as unsafe' : 'safe to phone'}`); }
 ok((await people.doctor('GET', `admin/chats/${UUID}`)).status === 404, "a colleague's chat stays closed");
+ok(!('story' in (await people.doctor('GET', `admin/chats/${CTX}`)).data.chat), "a doctor's chat without a story has none");
+const story = [{ kind: 'symptom', text: '<img src=x onerror=alert(1)>', means: null, topic: 'Headache', at: '2026-12-29T10:00:00Z' }, { kind: 'for_whom', text: 'for me', means: null, topic: null, at: '2026-12-31T11:00:00Z' },
+  { kind: 'symptom', text: 'I keep vomiting', means: null, topic: 'Nausea <b>', at: '2026-12-31T10:00:00Z' }, { kind: 'worse', text: 'haan ji', means: 'worse after meals', topic: 'Nausea <b>', at: '2026-12-31T20:00:00Z' }, { kind: 'new_<i>', text: 'x', means: '<u>', topic: 'Headache', at: '2026-12-29T10:01:00Z' }];
+desk[`/conversations/${CTX}`].story = story;
+desk[`/conversations/${UUID}`].story = story;
+r = await people.doctor('GET', `admin/chats/${CTX}`);
+ok(JSON.stringify(r.data.chat.story) === JSON.stringify(story), "a doctor's chat brings what she told the assistant", r);
+r = await people.doctor('GET', `admin/chats/${UUID}`);
+ok(r.status === 404 && !JSON.stringify(r.data).includes('vomiting'), "nothing of a colleague's patient's story", r);
+// The card's own code, taken out of the panel: there is no browser here.
+const panel = await readFile('public/admin/admin.js', 'utf8');
+const card = new Function(`${['const esc = ', 'const fmtDate = ', 'const istDayOf = '].map(s => panel.split('\n').find(l => l.startsWith(s))).join('\n')}\n${panel.match(/const STORY = [\s\S]*?\n}\n/)[0]}return chatStory;`)()(story);
+ok(!/<(img|i|u)\b/.test(card) && card.includes('<q>&lt;img src=x onerror=alert(1)&gt;</q>') && card.includes('<h3>Nausea &lt;b&gt;</h3>') && card.includes('new &lt;i&gt;') && card.includes('&lt;u&gt;'), 'HTML in her words is shown as text', card);
+ok([...card.matchAll(/<h3>(\w+)/g)].map(m => m[1]).join() === 'Nausea,Headache,Also' && card.includes('<b>Worse with</b>') && card.includes('worse after meals <q>haan ji</q>') && card.includes('1 Jan 2027'), 'the latest trouble first, the meaning before her words, dates in India time', card);
 const beside = [];
 for (const [doctorCode, time] of [['OTHER', '10:00'], ['FLRM', '11:00']]) beside.push((await bridge('/bookings', her(9, { doctorCode, start: at(20, time), phone: '919800000009' }))).data.bookingId);
 r = (await people.doctor('GET', `admin/chats/${CTX}`)).data.chat;
 ok(beside.every(Boolean) && r.bookings.length === 1 && r.bookings[0].id === beside[0] && !('phone' in r.bookings[0]), "a doctor's chat brings her booking in their own diary only", r);
+for (const name of ['Asha', null, undefined]) { desk[`/conversations/${CTX}`].name = name; ok((await people.doctor('GET', `admin/chats/${CTX}`)).data.chat.name === name, `a doctor's chat passes on her name: ${name}`); }
+const links = async (who = people.doctor) => { const x = await who('GET', 'admin/chats/bookings'); return x.data.chats ? JSON.stringify(x.data.chats) : x.status; };
+ok(await links() === '{}', 'an older assistant names no bookings: no links');
+desk['/conversations'][0].appointments = [...beside, UUID, 'x'];
+ok(await links() === JSON.stringify({ [beside[0]]: CTX }), "a doctor's booking leads to her chat; one in another diary, or unknown, does not");
+desk['/conversations'][0].appointments = []; desk['/conversations'][1].appointments = [beside[0]];
+ok(await links() === '{}', "no link without a match, nor to a colleague's chat");
+desk['/conversations'][0].appointments = beside; desk['/conversations'][1].appointments = [];
+for (const who of [people.on_call, people.clinical_lead, people.front_desk, admin]) ok(await links(who) === 403, 'the links are for doctors only');
+const answers = connect.answer;
+connect.answer = () => [500];
+ok(await links() === 502 && (await people.doctor('GET', `admin/bookings?day=${day(20)}`)).data.bookings.length === 1, 'with the assistant not answering there are no links, and the calendar still opens');
+connect.answer = answers;
 for (const bookingId of beside) await bridge('/bookings/cancel', { bookingId });
-ok((await people.doctor('GET', 'admin/answers')).data.questions?.[0].chatId === CTX && (await people.doctor('GET', 'admin/callbacks')).data.callbacks?.[0].phone, "a doctor's questions and call-backs");
+ok(await links() === '{}', 'a cancelled booking has no link');
+ok((await people.doctor('GET', 'admin/callbacks')).data.callbacks?.[0].phone, "a doctor's call-backs");
 await people.doctor('POST', `admin/callbacks/${UUID}`, { reached: true, note: 'x' });
 ok(connect.calls.at(-1).body === '{"status":"called","note":"x"}', 'a doctor records a call');
 await people.doctor('POST', `admin/emergencies/${UUID}/answered`, {});
@@ -377,12 +444,12 @@ const w1 = (await bridge('/bookings', her(1, { start: at(5, '10:00') }))).data.b
 r = await people.front_desk('POST', `admin/bookings/${w1}/move`, { start: at(5, '11:00') });
 ok(r.data.told && JSON.stringify(told()) === JSON.stringify([{ type: 'booking.moved', start: at(5, '11:00').replace('.000', ''), bookingId: w1 }]) && connect.calls.at(-1).signed && !connect.calls.at(-1).who, 'a move reaches Connect, signed', { r, told: told() });
 ok((await people.front_desk('POST', `admin/bookings/${w1}/move`, { start: at(5, '10:30') })).status === 409 && told().length === 1, 'a refused move tells nobody');
-for (const what of ['attended', 'no-show']) ok((await people.nurse('POST', `admin/bookings/${w1}/${what}`, {})).status === 409, `${what} is refused before the day`);
+for (const what of ['attended', 'no-show']) ok((await people.on_call('POST', `admin/bookings/${w1}/${what}`, {})).status === 409, `${what} is refused before the day`);
 connect.answer = () => [500];
-r = await people.nurse('POST', `admin/bookings/${w1}/cancel`, {});
+r = await people.on_call('POST', `admin/bookings/${w1}/cancel`, {});
 ok(r.status === 200 && r.data.told === false && (await slots(5)).includes(at(5, '11:00')), 'with Connect failing, the cancellation stands and says she was not told', r);
-ok((await people.nurse('GET', `admin/bookings?day=${day(5)}`)).data.bookings.find(b => b.id === w1).untold, 'and the list shows it');
-await people.nurse('POST', `admin/bookings/${w2}/move`, { start: at(5, '11:30') });
+ok((await people.on_call('GET', `admin/bookings?day=${day(5)}`)).data.bookings.find(b => b.id === w1).untold, 'and the list shows it');
+await people.on_call('POST', `admin/bookings/${w2}/move`, { start: at(5, '11:30') });
 connect.calls.length = 0;
 // The older event keeps failing: only that booking waits.
 const w1Fails = (req, body) => (req.url === '/bridge/events' ? [body.includes(w1) ? 500 : 200] : null);
@@ -393,18 +460,18 @@ connect.calls.length = 0;
 connect.answer = req => (req.url === '/bridge/events' ? [200] : null);
 await feed();
 ok(told().map(e => `${e.type} ${e.bookingId}`).join() === `booking.cancelled ${w1}`, 'once Connect answers, what was waiting goes out', told());
-await people.nurse('GET', 'admin/connect');
+await people.on_call('GET', 'admin/connect');
 ok(told().length === 1, 'and only once');
-ok((await people.nurse('POST', `admin/bookings/${w1}/cancel`, {})).status === 409, 'a cancelled booking is not cancelled again');
+ok((await people.on_call('POST', `admin/bookings/${w1}/cancel`, {})).status === 409, 'a cancelled booking is not cancelled again');
 r = await people.front_desk('POST', 'admin/bookings', { diaryId: diary.id, start: at(6, '10:00'), name: 'Phone Caller', phone: '9800000202' });
 r = await people.front_desk('POST', `admin/bookings/${r.data.booking.id}/cancel`, {});
 ok(r.data.viaWhatsapp === false && told().length === 1, 'Connect hears nothing about a booking made by phone', r);
 const w3 = (await bridge('/bookings', her(3, { start: at(7, '10:00') }))).data.bookingId, w4 = (await bridge('/bookings', her(4, { start: at(7, '10:30') }))).data.bookingId;
 await sql(`UPDATE bookings SET start_at = now() - interval '20 minutes', end_at = now() - interval '10 minutes' WHERE id = $1`, [w3]);
 await sql(`UPDATE bookings SET start_at = now() - interval '50 minutes', end_at = now() - interval '40 minutes' WHERE id = $1`, [w4]);
-r = [await people.nurse('POST', `admin/bookings/${w3}/no-show`, {}), await people.nurse('POST', `admin/bookings/${w4}/attended`, {})];
+r = [await people.on_call('POST', `admin/bookings/${w3}/no-show`, {}), await people.on_call('POST', `admin/bookings/${w4}/attended`, {})];
 ok(r.every(x => x.status === 200 && x.data.told) && told().slice(-2).map(e => `${e.type} ${e.bookingId}`).join() === `booking.no_show ${w3},booking.attended ${w4}`, 'did not come, and came, reach Connect', told().slice(-2));
-ok((await people.nurse('POST', `admin/bookings/${w3}/attended`, {})).status === 409 && (await bridge('/bookings/cancel', { bookingId: w4 })).status === 409, 'a booking that is over does not change again');
+ok((await people.on_call('POST', `admin/bookings/${w3}/attended`, {})).status === 409 && (await bridge('/bookings/cancel', { bookingId: w4 })).status === 409, 'a booking that is over does not change again');
 ok((await bridge('/patients/lookup', { phone: '919800000104' })).data.patient === true, 'a woman who came is a patient');
 connect.answer = null;
 
@@ -429,7 +496,7 @@ await runOut(v1.bookingId);
 ok((await expire(v1.bookingId)) === 'paid', 'a paid hold answers paid');
 r = await bridge('/bookings/cancel', { bookingId: v1.bookingId });
 ok(r.data.refund === 500 && told().length === 1, 'cancelled in time: the full fee back', r);
-await people.nurse('GET', 'admin/connect'); await people.nurse('GET', 'admin/connect');
+await people.on_call('GET', 'admin/connect'); await people.on_call('GET', 'admin/connect');
 ok((await status(v1.bookingId)).refunded_at && told().slice(1).map(e => `${e.type} ${e.amount}`).join() === 'payment.refunded 500', 'refunded once, and she is told once', told());
 ok((await bridge('/bookings/cancel', { bookingId: v1.bookingId })).data.refund === 500, 'asking again gives the same answer');
 
@@ -463,7 +530,7 @@ const visit = async (n, time) => (await bridge('/bookings', her(n, { start: at(1
 const link = id => bridge('/bookings/pay', { bookingId: id });
 const deskPaid = id => people.front_desk('POST', `admin/bookings/${id}/paid-at-desk`, {});
 const events = id => told().filter(e => e.bookingId === id).map(e => [e.type, e.amount ?? e.refund, e.reason].filter(x => x !== undefined).join(' ')).join();
-const settle = () => people.nurse('GET', 'admin/connect');
+const settle = () => people.on_call('GET', 'admin/connect');
 connect.calls.length = 0;
 const p1 = await visit(1, '10:00');
 ok(p1.payment === null && p1.payable === 300 && v1.payable === null && (await status(p1.bookingId)).status === 'booked', 'a visit is booked at once, and may be paid', p1);
@@ -488,17 +555,17 @@ ok((await deskPaid(p2)).status === 200 && (await deskPaid(p2)).status === 409 &&
 await pay(p2);
 r = await status(p2);
 ok(r.status === 'booked' && r.refund === 350 && r.refunded_at && events(p2) === 'booking.paid_at_desk,payment.refunded 350 paid_at_desk', 'paid by link after the desk: that money goes back, the visit stands', { r, e: events(p2) });
-r = (await people.nurse('GET', `admin/bookings?day=${day(10)}`)).data.bookings.find(b => b.id === p2);
+r = (await people.on_call('GET', `admin/bookings?day=${day(10)}`)).data.bookings.find(b => b.id === p2);
 ok(r.deskPaidAt && r.refundedAt, 'the list shows both', r);
 for (const time of ['first', 'second']) { r = await bridge('/bookings/cancel', { bookingId: p2 }); ok(r.data.refund === null && r.data.refundAtDesk === true, `money taken at the desk: Connect hears it waits at the desk (${time} time)`, r); }
 await settle();
 ok(events(p2) === 'booking.paid_at_desk,payment.refunded 350 paid_at_desk', 'and the other is not refunded again', events(p2));
 const back = id => people.front_desk('POST', `admin/bookings/${id}/desk-refunded`, {});
 const owed = async who => (await who('GET', `admin/bookings?day=${day(1)}`)).data.deskRefundDays.join();
-r = (await people.nurse('GET', `admin/bookings?day=${day(10)}`)).data.bookings.find(b => b.id === p2);
-ok(r.status === 'cancelled' && r.deskRefundDue && (await owed(people.nurse)) === day(10) && (await owed(people.doctor)) === '', 'she cancelled on WhatsApp: staff are reminded on any day to give the desk money back', r);
+r = (await people.on_call('GET', `admin/bookings?day=${day(10)}`)).data.bookings.find(b => b.id === p2);
+ok(r.status === 'cancelled' && r.deskRefundDue && (await owed(people.on_call)) === day(10) && (await owed(people.doctor)) === '', 'she cancelled on WhatsApp: staff are reminded on any day to give the desk money back', r);
 const sentBefore = events(p2);
-ok((await back(p2)).status === 200 && (await back(p2)).status === 409 && (await owed(people.nurse)) === '' && events(p2) === sentBefore, 'recorded once, the reminder goes; Connect hears nothing');
+ok((await back(p2)).status === 200 && (await back(p2)).status === 409 && (await owed(people.on_call)) === '' && events(p2) === sentBefore, 'recorded once, the reminder goes; Connect hears nothing');
 const p6 = (await visit(6, '11:00')).bookingId, p7 = (await visit(7, '10:00')).bookingId;
 ok((await back(p6)).status === 409, 'nothing to give back for a visit that stands');
 await deskPaid(p6); await deskPaid(p7);
@@ -523,6 +590,66 @@ ok(r.payable === null && (await link(r.bookingId)).data.code === 'not_offered', 
 ok((await link(UUID)).status === 404 && (await link(v1.bookingId)).data.code === 'not_offered' && (await bridge('/bookings/pay', { bookingId: p2 }, 'another-secret-another-secret-12345')).status === 401, 'an unknown booking, a video booking and a wrong secret get no link');
 connect.answer = null;
 
+/* ---------- asked again, because the answer got lost ---------- */
+await admin('PUT', `admin/diaries/${diary.id}`, { ...FLRM, videoFee: 500, visitFee: 300 });
+connect.answer = req => (req.url === '/bridge/events' ? [200] : null);
+connect.calls.length = 0;
+for (const mode of ['visit', 'video']) {
+  const same = await Promise.all([1, 1, 1, 1].map(n => bridge('/bookings', her(n, { mode, start: at(16, mode === 'visit' ? '10:00' : '10:30') }))));
+  ok(same.every(x => x.status === 200 && JSON.stringify(x.data) === JSON.stringify(same[0].data)) && !!same[0].data.payment === (mode === 'video'), `the same ${mode} asked for four times at once is one booking, with one answer`, same);
+}
+ok((await bridge('/bookings', her(2, { start: at(16, '10:00') }))).data.code === 'slot_taken', "another woman's request for it is still refused");
+const again = (await bridge('/bookings', her(1, { start: at(16, '10:00') }))).data.bookingId;
+await pay((await link(again)).data.url.split('/').at(-1));
+const shift = () => bridge('/bookings/reschedule', { bookingId: again, start: at(16, '11:00') });
+r = [...await Promise.all([shift(), shift(), shift()]), await shift()];
+ok(r.every(x => x.status === 200 && x.data.start === at(16, '11:00')), 'the same move asked for again gives the same answer', r);
+r = [];
+for (let i = 0; i < 3; i++) { r.push((await bridge('/bookings/cancel', { bookingId: again })).data); await settle(); }
+ok(r.every(x => JSON.stringify(x) === '{"refund":300}') && events(again) === 'booking.paid,payment.refunded 300', 'cancelling again: the same answer, one refund, no other event', { r, e: events(again) });
+ok((await shift()).status === 409, 'a cancelled booking is not moved to its own time');
+
+/* ---------- removing her details on request ---------- */
+const HER = '919800000177', hers = (time, over) => bridge('/bookings', her(7, { phone: HER, name: 'Gone Woman', start: at(17, time), ...over })).then(x => x.data.bookingId);
+const [paid, atDesk, plain, lapsed, came, soon] = [await hers('10:00'), await hers('10:30'), await hers('11:00'), await hers('11:30', { mode: 'video' }), await hers('10:00', { start: at(18, '10:00') }), await hers('10:30', { start: at(18, '10:30') })];
+for (const id of [paid, soon]) { await link(id); await pay(id); }
+await deskPaid(atDesk);
+await runOut(lapsed);
+await sql(`UPDATE bookings SET note = 'her note', start_at = now() - interval '3 days', end_at = now() - interval '3 days' + interval '10 minutes', status = 'attended', fee = 300 WHERE id = $1`, [came]);
+await sql(`UPDATE bookings SET start_at = now() + interval '100 minutes', end_at = now() + interval '110 minutes' WHERE id = $1`, [soon]);
+const neighbour = (await bridge('/bookings', her(8, { start: at(18, '11:00') }))).data.bookingId;
+for (const phone of ['9800000177', '9800000178']) await sql(`INSERT INTO queries (name, phone, need, message) VALUES ('Gone Woman', $1, 'x', 'her words')`, [phone]);
+const eraseHer = (phone = HER, ...secret) => bridge('/patients/erase', { phone }, ...secret);
+ok((await eraseHer(HER, 'another-secret-another-secret-12345')).status === 401 && (await eraseHer('x')).status === 400 && (await status(paid)).name === 'Gone Woman', 'a wrong secret or no number removes nothing');
+connect.calls.length = 0;
+r = await eraseHer();
+ok(r.status === 200 && JSON.stringify(r.data) === '{"cancelled":4}', 'her future bookings are cancelled; a hold that had run out does not count', r);
+const left = await sql(`SELECT * FROM bookings WHERE id = ANY($1)`, [[paid, atDesk, plain, lapsed, came, soon]]);
+ok(left.length === 6 && left.every(b => b.name === '' && b.phone === '' && b.note === '' && b.age === null && b.start_at && b.diary_id === diary.id) && left.every(b => (b.id === came ? b.status === 'attended' && b.fee === 300 : b.status === 'cancelled' && b.cancelled_by === 'patient')), 'the date, diary and money stay; her details do not', left);
+const by = id => left.find(b => b.id === id);
+ok(by(paid).refund === 300 && by(paid).refunded_at && by(soon).refund === null && by(atDesk).desk_refund_due, 'the usual refunds, though her name is gone', left);
+ok(told().map(e => e.type).join() === 'payment.refunded', 'Connect hears of the refund, not of the cancellations', told());
+ok(!(await sql(`SELECT 1 FROM connect_outbox WHERE booking_id = ANY($1)`, [left.map(b => b.id)])).length, 'what was sent about her bookings is gone');
+ok((await sql(`SELECT phone FROM queries WHERE name = 'Gone Woman'`)).map(x => x.phone).join() === '9800000178', "her call-back request is gone, another woman's is not");
+for (const { t } of await sql(`SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'public'`)) { const n = (await sql(`SELECT count(*)::int AS n FROM "${t}" x WHERE x::text LIKE '%9800000177%'`))[0].n; if (n) ok(false, `${t} still holds her number`); }
+r = (await people.front_desk('GET', `admin/bookings?day=${day(17)}`)).data.bookings;
+ok(r.length === 4 && r.every(b => b.name === 'Details removed at her request' && !b.phone), 'staff see that her details were removed', r);
+ok((await back(atDesk)).status === 200 && (await bridge('/bookings/cancel', { bookingId: paid })).data.refund === 300, 'the desk can still record the money given back');
+r = (await admin('GET', 'admin/access-log')).data.entries.filter(e => e.action === 'details removed at her request');
+ok(r.length === 7 && r.every(e => /^([0-9a-f-]{36}|request \d+)$/.test(e.item) && !e.detail), 'the access log holds ids only', r);
+for (const phone of [HER, '919800000999']) ok(JSON.stringify((await eraseHer(phone)).data) === '{"cancelled":0}', 'asking again, or for an unknown number, is safe');
+ok((await status(neighbour)).name === 'Test 8' && (await admin('GET', 'admin/access-log')).data.entries.filter(e => e.action === 'details removed at her request').length === 7, 'nobody else is touched');
+
+/* ---------- new hours with bookings outside them ---------- */
+const only = (from, to, over) => admin('PUT', `admin/diaries/${diary.id}`, { ...FLRM, ...over, hours: every.map(h => ({ ...h, from, to })) });
+await sql(`DELETE FROM connect_outbox`); await sql(`DELETE FROM bookings`);
+const early = (await bridge('/bookings', her(1, { start: at(19, '10:00') }))).data.bookingId;
+await bridge('/bookings', her(2, { start: at(19, '11:30') }));
+r = [await only('10:00', '12:00'), await only('10:30', '12:00'), await only('10:30', '11:45'), await only('10:00', '12:00', { active: false })].map(x => x.data.outside.length);
+ok(r.join() === '0,1,2,2' && (await status(early)).status === 'booked' && (await status(early)).start_at.toISOString() === at(19, '10:00'), 'saving says how many bookings are outside the hours, and changes none', r);
+await admin('PUT', `admin/diaries/${diary.id}`, { ...FLRM, videoFee: 500 });
+connect.answer = null;
+
 /* ---------- outreached and booked ---------- */
 await sql(`DELETE FROM connect_outbox`); await sql(`DELETE FROM bookings`);
 const bk = async (n, time, code = 'FLRM') => (await bridge('/bookings', her(n, { start: at(11, time), doctorCode: code }))).data.bookingId;
@@ -541,7 +668,7 @@ ok(!/98000/.test(JSON.stringify(r.data)), 'the report holds counts, no numbers o
 ok(/\/outreach\?from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}$/.test(connect.calls.find(c => c.path.includes('/outreach')).path), 'Connect is asked for the same period');
 r = await people.clinical_lead('GET', 'admin/whatsapp-report.csv?days=90');
 ok(r.data.includes('Doctor,Outreached,Booked,Outreached and booked') && r.data.includes('"All doctors","5","3","2"') && !/98000/.test(r.data), 'the Excel file has the same counts', r.data);
-ok((await people.nurse('GET', 'admin/whatsapp-report')).status === 403, 'not for a nurse');
+ok((await people.on_call('GET', 'admin/whatsapp-report')).status === 403, 'not for on-call staff');
 connect.answer = req => (req.url.includes('/insights') ? [200, { new_chats: 4 }] : req.url.includes('/clicks') ? [200, []] : [404]);
 r = await people.clinical_lead('GET', 'admin/whatsapp-report?days=30');
 ok(r.status === 200 && r.data.doctors.at(-1).booked === 2 && r.data.doctors.every(d => d.outreached === null && d.both === null), 'without the link counts from Connect: booked is shown, the others are not known, never 0', r);
@@ -561,7 +688,7 @@ r = await toDoctor(at(14, '10:20'), 'OTHER');
 ok(r.data.start === at(14, '10:20') && (await status(c1)).diary_id === other.id && (await slots(14)).length === 4 && !(await sql(`SELECT 1 FROM connect_outbox WHERE booking_id = $1`, [c1])).length, 'moved to the chosen doctor, and Connect is not told what it asked for', r);
 
 /* ---------- the doctors she can choose ---------- */
-const put = (d, over) => admin('PUT', `admin/diaries/${d.id}`, { ...FLRM, code: d.code, name: d.name, ...over });
+const put = (d, over) => admin('PUT', `admin/diaries/${d.id}`, { ...FLRM, code: d.code, name: d.name, about: 'Fertility', ...over });
 const list = async () => (await bridge('/doctors', {})).data;
 await put(diary, { visitFee: 300, videoFee: 500 });
 await put(other, { about: ' High-risk \n care ', visitFee: 350, videoFee: 400 });
@@ -571,6 +698,7 @@ process.env.PAYMENT_PROVIDER = '';
 ok((await list()).doctors[0].modes.join() === 'visit', 'paid video is not offered without a way to pay');
 process.env.PAYMENT_PROVIDER = 'simulated';
 await put(other, { offersVideo: false });
+await sql(`UPDATE diaries SET about = '' WHERE id = $1`, [other.id]); // saved before a speciality was needed
 ok((await list()).doctors[0].modes.join() === 'visit' && (await list()).doctors[0].about === null, 'a doctor without video, and without a line');
 await put(other, { active: false }); await put(diary, { hours: [] });
 r = await list();
@@ -590,9 +718,9 @@ connect.answer = null;
 /* ---------- Connect switched off (last: it stays off) ---------- */
 fakeConnect.closeAllConnections();
 await new Promise(r => fakeConnect.close(r));
-r = await people.nurse('GET', 'admin/connect');
+r = await people.on_call('GET', 'admin/connect');
 ok(r.data.link === 'down', 'Connect switched off shows as not working', r);
-r = await people.nurse('GET', 'admin/emergencies');
+r = await people.on_call('GET', 'admin/emergencies');
 ok(r.status === 502 && !r.data.cases, 'Connect switched off is a failure on the emergency screen', r);
 ok((await deliver({ 'x-aisensy-signature': 'abc' })) === 502, 'Connect switched off: AiSensy is asked to send again');
 

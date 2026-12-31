@@ -205,10 +205,10 @@ ok(r.data.duplicate === true, 'same number twice in 12 hours is not duplicated')
 r = await admin('GET', '/api/admin/queries?status=new');
 const inbox = r.data.queries;
 ok(r.status === 200 && inbox.length === 1 && inbox[0].phone === '9876543210' && inbox[0].callTimeLabel.startsWith('Morning'), 'request shows in the admin inbox (bot one filtered out)', JSON.stringify(r.data).slice(0, 300));
-r = await admin('PUT', `/api/admin/queries/${inbox[0].id}`, { status: 'booked', notes: 'Booked with Dr. Swarnima, Tue 11 am' });
+r = await admin('PUT', `/api/admin/queries/${inbox[0].id}`, { status: 'booked', notes: '=Booked with Dr. Swarnima, Tue 11 am' });
 ok(r.status === 200 && r.data.query.status === 'booked' && r.data.query.handledByName, 'mark request as booked with a note');
 r = await admin('GET', '/api/admin/queries.csv');
-ok(typeof r.data === 'string' && r.data.includes('Harpreet Kaur') && r.data.includes('Booked with Dr. Swarnima'), 'admin can export requests as CSV');
+ok(typeof r.data === 'string' && r.data.includes('Harpreet Kaur') && r.data.includes(`"'=Booked with Dr. Swarnima`), 'admin can export requests as CSV, notes as plain text');
 r = await anon('GET', '/api/admin/queries');
 ok(r.status === 401, 'inbox needs sign-in');
 

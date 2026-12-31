@@ -358,8 +358,11 @@ body[data-world="care"] .toast{background:#EEF1FF;color:#0A0A21}
   .scrim.open{display:block}
   .mbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:40;background:var(--rail);color:var(--rail-ink);padding:10px 14px;transition:background-color .7s}
   .mbar img{width:92px;filter:brightness(0) invert(1)}
+  /* The emergency badge and both workspace buttons need the logo's room. */
+  .mbar:has(.mstat:not([hidden])):has(.mw button) img{display:none}
+  .mbar:has(.mstat:not([hidden])):has(.mw button){gap:8px}
   .mbar .icon-btn{color:var(--rail-ink)}
-  .mbar .mw{margin-left:auto;display:flex;gap:4px;background:rgba(255,255,255,.08);border-radius:999px;padding:3px}
+  .mbar .mw{margin-left:auto;flex:none;display:flex;gap:4px;background:rgba(255,255,255,.08);border-radius:999px;padding:3px}
   .mbar .mw button{height:30px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--rail-muted);display:flex;align-items:center;gap:6px}
   .mbar .mw button[aria-current="true"]{background:rgba(255,255,255,.14);color:var(--rail-ink)}
   .main{padding:20px 14px 90px}
@@ -704,6 +707,14 @@ body[data-world="care"] :is(.chatpage .btn-primary,#yf .btn-primary,#dayf .btn-p
 .cstrip svg{width:22px;height:22px;flex:none}
 .cstrip .btn{margin-left:auto;background:#fff;color:var(--stop);flex:none}
 .cstrip .btn:focus-visible{outline-color:#fff}
+.cstory{flex:0 1 auto;min-height:44px;max-height:42%;overflow-y:auto;padding:0 16px 10px;font-size:14px;line-height:1.4;border-bottom:1px solid var(--line)}
+.cstory:not([open]){padding-bottom:0;flex-shrink:0}
+.cstory summary{position:sticky;top:0;padding:11px 0;font-weight:650;background:var(--panel);cursor:pointer}
+.cstory h3{font-size:14px;font-weight:650;margin:4px 0}
+.cstory ul{list-style:none;padding:0;margin:0 0 10px}
+.cstory li{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:10px;padding:2px 0;overflow-wrap:anywhere}
+.cstory li b{font-weight:500;color:var(--muted)}
+.cstory :is(li small,p){font-size:12px;color:var(--muted)}
 .cscroll{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:3px;background:var(--bg);scrollbar-color:var(--line) transparent}
 .cscroll:focus-visible{outline-offset:-3px}
 .cday{align-self:center;margin:14px 0 6px;font-size:12.5px;font-weight:600;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 12px}
@@ -768,10 +779,9 @@ body[data-world="care"] .chatside h2 svg{color:var(--bad)}
   .cwrite small{display:none}
   .cform{padding:8px 12px 10px}
 }
-/* ---------- questions and chat list ---------- */
+/* ---------- chat list ---------- */
 a.ecard{text-decoration:none}
 a.ecard:hover{border-color:var(--ink)}
-.ecard .eacts{display:flex;gap:8px;flex-wrap:wrap}
 .ecard .chip.hot{background:var(--bad);color:#fff}
 
 /* ---------- WhatsApp report ---------- */
@@ -787,6 +797,7 @@ a.ecard:hover{border-color:var(--ink)}
 .brow .ewarn{color:var(--bad)}
 .brow .bt{font-variant-numeric:tabular-nums}
 .brow.st-cancelled{opacity:.55}
+.own .menu{min-width:104px} /* room for the link, which comes later */
 @media (max-width:760px){.brow{grid-template-columns:72px 1fr}.brow>:nth-child(n+3){grid-column:2}}
 .dweek{align-items:center}
 .dweek>b{min-width:150px;text-align:center;font-variant-numeric:tabular-nums}
@@ -858,7 +869,4 @@ a.ecard:hover{border-color:var(--ink)}
 }
 
 
-.mstat{background:var(--bad);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:5px 12px;text-decoration:none;white-space:nowrap}
-
-.qwords{display:grid;gap:8px;width:100%}
-.qwords small{display:block;color:var(--muted);font-size:12px}
+.mstat{background:var(--bad);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:5px 12px;text-decoration:none;line-height:1.2;text-align:center}

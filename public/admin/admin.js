@@ -308,10 +308,9 @@ async function signOut() {
 // Hospital staff have no article workspace; their screens use the Ob/Gyn colours.
 const writes = () => state.user.worlds.length > 0;
 const allowed = w => (writes() ? state.user.worlds.includes(w) : w === 'mc');
-const isNurse = () => state.user.role !== 'admin' && state.user.staffRole === 'nurse';
 const canOpen = s => (state.user.screens || []).includes(s);
-const STAFF_ROLE = { nurse: 'Nurse', front_desk: 'Front desk', on_call: 'On-call', doctor: 'Doctor', clinical_lead: 'Clinical lead' };
-const roleName = u => (u.role === 'admin' ? 'Admin' : STAFF_ROLE[u.staffRole] || 'Editor');
+const STAFF_ROLE = { front_desk: 'Front desk', on_call: 'On-call', doctor: 'Doctor', clinical_lead: 'Clinical lead' };
+const roleName = u => (u.role === 'admin' ? 'Admin' : STAFF_ROLE[u.staffRole] || (u.worlds.length ? 'Editor' : 'No role'));
 const homeView = () => (writes() ? 'articles' : canOpen('emergencies') ? 'emergencies' : canOpen('bookings') ? 'bookings' : ['queries', 'doctors', 'insights', 'media', 'hiring'].find(can) || 'none');
 const can = p => state.user.role === 'admin' || (state.user.perms || []).includes(p);
 let viewTimer = null;
@@ -341,7 +340,6 @@ function renderShell() {
       ${writes() ? `<div class="wswitch"><p>Workspace</p>${tile('mc')}${tile('care')}</div>` : ''}
       <nav class="rnav">
         ${canOpen('emergencies') ? `<a href="#" data-view="emergencies">${I.phone}Emergencies<em data-emerg></em></a>` : ''}
-        ${canOpen('answers') ? `<a href="#" data-view="answers">${I.edit}Questions<em data-waiting></em></a>` : ''}
         ${canOpen('chats') ? `<a href="#" data-view="chats">${I.chat}Chats</a>` : ''}
         ${canOpen('callbacks') ? `<a href="#" data-view="callbacks">${I.inbox}WhatsApp call-backs</a>` : ''}
         ${canOpen('bookings') ? `<a href="#" data-view="bookings">${I.calendar}Bookings</a>` : ''}
@@ -432,7 +430,6 @@ async function route() {
   scrollTo(0, 0);
   try {
     if (view === 'emergencies' && canOpen('emergencies')) await viewEmergencies(main);
-    else if (view === 'answers' && canOpen('answers')) await viewAnswers(main);
     else if (view === 'callbacks' && canOpen('callbacks')) await viewCallbacks(main);
     else if (view === 'bookings' && canOpen('bookings')) await viewBookings(main);
     else if (view === 'diaries' && canOpen('diaries')) await viewDiaries(main);
@@ -447,7 +444,7 @@ async function route() {
     else if (view === 'trash') await viewTrash(main);
     else if (view === 'team' && state.user.role === 'admin') await viewTeam(main);
     else if (view === 'access' && state.user.role === 'admin') await viewAccessLog(main);
-    else if (view === 'none') main.innerHTML = '<div class="empty-state"><h3>No screens yet</h3><p>Your account works, but the screens for your role are not ready. Ask an admin if you need something now.</p></div>';
+    else if (view === 'none') main.innerHTML = '<div class="empty-state"><h3>No access yet</h3><p>Your account works, but it has no role that opens a screen. Ask an admin to give you one under Team.</p></div>';
     else if (view === 'queries' && can('queries')) await viewQueries(main);
     else if (view === 'doctors' && can('doctors')) await viewDoctors(main);
     else if (view === 'insights' && can('insights')) await viewInsights(main);
@@ -466,7 +463,6 @@ async function refreshLink() {
   if (!$('#clink')) return;
   let r;
   try { r = await api('GET', 'admin/connect', undefined, { timeout: 15_000 }); } catch { r = { link: 'down', message: 'This site did not answer.' }; }
-  if (r.link === 'ok') state.waiting = r.waiting;
   paintLink(r.link === 'ok', r.open, r.message);
 }
 function paintLink(ok, open, message = '') {
@@ -501,8 +497,6 @@ function paintCounts() {
   if (qn) { qn.textContent = n || ''; qn.classList.toggle('hot', n > 0); }
   const em = $('[data-emerg]'), open = canOpen('emergencies') ? state.emergencies : 0;
   if (em) { em.textContent = open || ''; em.classList.toggle('hot', !!open); }
-  const wn = $('[data-waiting]');
-  if (wn) wn.textContent = state.waiting || '';
   const ms = $('#mstat');
   if (ms) {
     ms.hidden = !open;
@@ -1597,7 +1591,7 @@ function userDialog(u, after) {
     <form id="uf"><label class="field"><span>Name</span><input class="input" name="name" value="${esc(u?.name || '')}" required maxlength="120"></label>
     ${u ? '' : '<label class="field"><span>Work email</span><input class="input" type="email" name="email" required></label>'}
     <label class="field"><span>Role</span><select class="select" name="role"><option value="editor">Editor: writes and publishes articles</option>${Object.entries(STAFF_ROLE).map(([k, v]) => `<option value="${k}" ${u?.staffRole === k ? 'selected' : ''}>${v}</option>`).join('')}<option value="admin" ${u?.role === 'admin' ? 'selected' : ''}>Admin: everything, including patient chats and cases</option></select></label>
-    <label class="check" id="clinF"><input type="checkbox" name="clinician" ${u?.clinician ? 'checked' : ''}><span><b>Clinician</b>, a registered nurse or doctor who may approve medical content</span></label>
+    <label class="check" id="clinF"><input type="checkbox" name="clinician" ${u?.clinician ? 'checked' : ''}><span><b>Clinician</b>, a registered doctor who may approve medical content</span></label>
     <label class="field" id="diaryF"><span>Diary</span><select class="select" name="diaryId"><option value="">None yet: sees no bookings</option>${diaryChoices.map(x => `<option value="${x.id}" ${u?.diaryId === x.id ? 'selected' : ''}>${esc(x.name)} (${esc(x.code)})</option>`).join('')}</select><small>A doctor sees their own diary only.</small></label>
     <fieldset class="field" id="accF" style="border:0"><div id="worldF"><span>Workspaces they can use</span>
       <label class="check"><input type="checkbox" name="w" value="mc" ${!u || u.worlds.includes('mc') ? 'checked' : ''}><span><b>Ob/Gyn</b>, mother and child articles</span></label>
@@ -1635,7 +1629,7 @@ const intlPhone = p => /^91\d{10}$/.test(p) ? `+91 ${p.slice(2, 7)} ${p.slice(7)
 
 function emergencyCard(c, canMiss) {
   const title = c.noCall ? 'DO NOT PHONE' : c.kind === 'emergency' ? 'Emergency' : 'Distress';
-  const kind = c.noCall ? 'She may be hurt at home and has not said that a call is safe' : c.kind === 'emergency' ? String(c.category || '').replaceAll('_', ' ') : 'Promised a call from the nurse';
+  const kind = c.noCall ? 'She may be hurt at home and has not said that a call is safe' : c.kind === 'emergency' ? String(c.category || '').replaceAll('_', ' ') : 'Promised a call from Florem';
   const contact = c.noCall
     ? '<p class="ewarn">Do not call or send her a message from another phone. Answer her only in her WhatsApp chat with Florem.</p>'
     : !c.phone ? '<p class="ewarn">There is no phone number for this case.</p>'
@@ -1645,8 +1639,8 @@ function emergencyCard(c, canMiss) {
     <header><h2>${title}</h2><b>Waiting ${waited(c.createdAt)}</b></header>
     <p class="ekind">${esc(kind)}</p>${c.summary ? `<p class="esum">${esc(c.summary)}</p>` : ''}
     ${contact}
-    ${c.chatId ? `<a class="btn ${c.noCall ? 'btn-primary' : 'btn-line'}" href="#/${state.world}/chat/${esc(c.chatId)}">${I.chat}${(c.noCall || c.callUnsafe) && isNurse() ? 'Open the chat, or decide if a call is safe' : 'Open the chat'}</a>` : ''}
-    <footer><small>Since ${fmtDateTime(c.createdAt)}. ${c.alertedAt === undefined ? '' : `${c.alertedAt ? 'Staff phone alerted' : '<b>No staff phone was alerted</b>'}${c.escalatedAt ? ', then the next people' : ''}.`}${c.missedAt ? ' <b>Could not be reached</b>; the next people are told.' : ''}</small>
+    ${c.chatId ? `<a class="btn ${c.noCall ? 'btn-primary' : 'btn-line'}" href="#/${state.world}/chat/${esc(c.chatId)}">${I.chat}${(c.noCall || c.callUnsafe) && state.user.decidesCallSafe ? 'Open the chat, or decide if a call is safe' : 'Open the chat'}</a>` : ''}
+    <footer><small>Since ${fmtDateTime(c.createdAt)}. ${c.alertedAt === undefined ? '' : `${c.alertedAt ? 'Emergency desk alerted.' : '<b>The emergency desk was not alerted.</b>'}${c.escalatedAt ? ' Desk reminded.' : ''}`}${c.missedAt ? ' <b>Could not be reached</b>: try again.' : ''}</small>
       ${c.noCall || c.missedAt || !canMiss ? '' : '<button class="btn btn-line" data-missed>Could not reach</button>'}<button class="btn btn-line" data-done>${c.noCall ? 'Answered in the chat' : 'Called back'}</button></footer></article>`;
 }
 
@@ -1708,7 +1702,7 @@ const viewEmergencies = main => liveList(main, {
         load();
       };
       const missed = card.querySelector('[data-missed]');
-      if (missed) missed.onclick = () => record('could-not-reach', 'Recorded. The next people are being told; the case stays open.');
+      if (missed) missed.onclick = () => record('could-not-reach', 'Recorded. The case stays open, and the emergency desk is reminded once.');
       btn.onclick = async () => {
         if (!(await confirmDialog({ title: c.noCall ? 'Was she answered in the chat?' : 'Did you speak to her?', body: `<b>${esc(c.summary || '')}</b><br>This closes the case for everyone. If nobody has reached her yet, leave it open.`, ok: c.noCall ? 'Yes, she was answered' : 'Yes, she was called back', cancel: 'No, leave it open' }))) return;
         record(c.noCall ? 'answered' : 'called-back', 'Recorded. The case is closed.');
@@ -1717,82 +1711,7 @@ const viewEmergencies = main => liveList(main, {
   },
 });
 
-/* ================= questions for a nurse ================= */
 const herFacts = p => [p.weeks ? `${p.weeks} weeks` : (p.stage || '').replaceAll('_', ' '), p.age && `age ${p.age}`].filter(Boolean).join(', ');
-
-const viewAnswers = main => liveList(main, {
-  path: 'admin/answers', key: 'questions', title: 'Questions',
-  help: 'Health questions waiting for an answer, one card for each woman, oldest first. A card closes by itself when a nurse answers her here or in the chat.',
-  danger: 'Questions may be waiting.',
-  paint(list, rows, load) {
-    state.waiting = rows.length; paintCounts();
-    list.querySelector(':scope > .empty-state')?.remove();
-    const cards = $$('.ecard', list);
-    // A card with a half-written answer is never taken away or emptied.
-    cards.filter(el => !rows.some(q => q.id === el.dataset.id)).forEach(el => {
-      const t = el.querySelector('textarea');
-      if (el.classList.contains('gone')) return;
-      if (!t || t.value === t.defaultValue) return el.remove();
-      el.classList.add('gone');
-      el.querySelector('.eacts').innerHTML = '<p class="ewarn">This question has already been answered or closed. Your text was not sent.</p>';
-    });
-    rows.forEach(q => {
-      const el = cards.find(x => x.dataset.id === q.id);
-      if (el) return el.update(q);
-      const fresh = questionCard(q, load);
-      if (q.aiDown) list.prepend(fresh); else list.append(fresh);
-    });
-    if (!rows.length && !list.children.length) list.innerHTML = '<div class="empty-state"><h3>No questions waiting</h3><p>New questions appear here within about 10 seconds.</p></div>';
-  },
-});
-
-function questionCard(q, load) {
-  const mine = isNurse(), el = document.createElement('article');
-  el.className = 'ecard'; el.dataset.id = q.id;
-  el.innerHTML = `<header><h2>${esc(q.name || 'Name not given')}</h2><b data-wait></b></header>
-    <p class="ewarn" data-down hidden>The assistant was down: read this now. It may be urgent.</p>
-    <p class="ekind">${esc(herFacts(q))}</p><div class="qwords" data-words></div>
-    ${q.private ? `<p class="ekind">${mine ? 'Private: only nurses can read and answer this.' : 'Only a nurse can read and answer this.'}</p>` : ''}
-    ${q.private && !mine ? '' : `<label class="field" style="width:100%"><span data-hint></span><textarea class="textarea" rows="5" maxlength="2000"></textarea></label>
-    <div class="eacts"><button class="btn btn-primary" data-send>Send to her</button><button class="btn btn-line" data-done>Mark as complete</button><button class="btn btn-line" data-no>Close without an answer</button></div>`}
-    <a class="btn btn-quiet btn-sm" href="#/${state.world}/chat/${esc(q.chatId)}">${I.chat}Open the chat</a>`;
-  const t = el.querySelector('textarea');
-  let words = '';
-  el.update = next => {
-    q = next;
-    el.querySelector('[data-wait]').textContent = `Waiting ${waited(q.createdAt)}`;
-    el.querySelector('[data-down]').hidden = !q.aiDown;
-    const html = q.messages.map(m => `<p class="esum">${m.at ? `<small>${fmtDateTime(m.at)}</small>` : ''}${esc(m.text)}</p>`).join('');
-    if (html !== words) el.querySelector('[data-words]').innerHTML = words = html;
-    if (!t) return;
-    el.querySelector('[data-hint]').textContent = q.draft ? 'Draft by the assistant. Check it before you send it' : 'No draft. Write the answer';
-    // A new draft replaces the old one only while nobody has changed it.
-    if (t.value === t.defaultValue && t.defaultValue !== (q.draft || '')) t.value = q.draft || '';
-    t.defaultValue = q.draft || '';
-  };
-  el.update(q);
-  if (!t) return el;
-  const send = el.querySelector('[data-send]');
-  const act = async (body, seen, done) => {
-    busy(send, true);
-    try { await api('POST', `admin/answers/${q.id}`, { ...body, seen }); toast(done); el.remove(); }
-    catch (ex) { toast(`Not confirmed. ${ex.message}`, { bad: true, ms: 9000 }); busy(send, false); }
-    load();
-  };
-  const newest = () => q.messages.at(-1).at; // what is on the screen when the nurse decides
-  send.onclick = () => {
-    const text = t.value.trim();
-    if (!text) return toast('Write the answer first.', { bad: true });
-    act(q.draft && text === q.draft.trim() ? { action: 'approve' } : { action: 'edit', text }, newest(), 'Sent to her.');
-  };
-  const close = async (action, seen, dialog, done) => {
-    const unsent = t.value !== t.defaultValue ? ' <b>What you have written here is not sent.</b>' : '';
-    if (await confirmDialog({ ...dialog, body: dialog.body + unsent })) act({ action }, seen, done);
-  };
-  el.querySelector('[data-done]').onclick = () => close('done', newest(), { title: 'Mark as complete?', body: 'Choose this when she already has her answer, for example by phone. Nothing is sent to her. Your name is recorded.', ok: 'Mark as complete' }, 'Marked as complete.');
-  el.querySelector('[data-no]').onclick = () => close('reject', newest(), { title: 'Close without an answer?', body: 'She gets no answer to this question, and nothing is sent to her. Your name is recorded.', ok: 'Close it', danger: true }, 'Closed. Nothing was sent.');
-  return el;
-}
 
 /* ================= chats ================= */
 const viewChats = main => liveList(main, {
@@ -1800,7 +1719,7 @@ const viewChats = main => liveList(main, {
   paint(list, rows) {
     const html = rows.map(c => `<a class="ecard" href="#/${state.world}/chat/${esc(c.id)}"><header><h2>${esc(c.name || 'Name not given')}</h2><small>${ago(c.lastAt)}</small></header>
       <p class="ekind">${esc(herFacts(c))}</p><p class="esum">${esc(c.lastText || 'Photo, voice note or file')}</p>
-      <span class="chips">${c.emergency ? '<span class="chip hot">Open emergency</span>' : ''}${c.question ? '<span class="chip">Question waiting</span>' : ''}${c.callLead ? '<span class="chip">Wants a call</span>' : ''}</span></a>`).join('') || '<div class="empty-state"><h3>No chats yet</h3></div>';
+      <span class="chips">${c.emergency ? '<span class="chip hot">Open emergency</span>' : ''}${c.callLead ? '<span class="chip">Wants a call</span>' : ''}</span></a>`).join('') || '<div class="empty-state"><h3>No chats yet</h3></div>';
     if (html === list.shown) return;
     list.shown = html; list.innerHTML = html;
   },
@@ -1817,8 +1736,9 @@ const viewCallbacks = main => liveList(main, {
       const due = c.dueAt && new Date(c.dueAt);
       return `<article class="ecard ${c.callUnsafe ? 'nocall' : ''}" data-id="${esc(c.id)}"><header><h2>${c.callUnsafe ? 'DO NOT PHONE' : esc(c.name || 'Name not given')}</h2><b>${due ? (due < Date.now() ? 'Due now' : `From ${fmtDateTime(due)}`) : 'No time chosen'}</b></header>
         <p class="ekind">${esc(c.reason || 'Needs a call from Florem')}${c.window ? `. She chose ${esc(WINDOW[c.window] || c.window)}` : ''}</p>
+        ${c.tell ? `<p class="esum"><b>Tell her:</b> ${esc(c.tell)}</p>` : ''}
         ${c.forWhom && c.forWhom !== 'self' ? `<p>For: ${esc(String(c.forWhom).replaceAll('_', ' '))}</p>` : ''}
-        ${c.callUnsafe ? '<p class="ewarn">A call may not be safe for her now. Ask the nurse.</p>' : c.phone ? `<a class="btn btn-primary ecall" href="tel:+${esc(c.phone)}">${I.phone}Call ${intlPhone(esc(c.phone))}</a>` : '<p class="ewarn">There is no phone number.</p>'}
+        ${c.callUnsafe ? '<p class="ewarn">A call may not be safe for her now. Ask the clinical lead.</p>' : c.phone ? `<a class="btn btn-primary ecall" href="tel:+${esc(c.phone)}">${I.phone}Call ${intlPhone(esc(c.phone))}</a>` : '<p class="ewarn">There is no phone number.</p>'}
         ${c.chatId ? `<a class="btn btn-quiet btn-sm" href="#/${state.world}/chat/${esc(c.chatId)}">${I.chat}Open the chat</a>` : ''}
         <footer><small>Asked ${fmtDateTime(c.createdAt)}.${c.attempts ? ` <b>Called ${c.attempts} time, no answer.</b>` : ''}</small>
           ${c.callUnsafe ? '' : `${canMiss ? '<button class="btn btn-line" data-r="no">Could not reach</button>' : ''}<button class="btn btn-line" data-r="yes">Reached her</button>`}</footer></article>`;
@@ -1850,10 +1770,11 @@ const istTime = d => new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata'
 const dayName = day => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 async function viewBookings(main) {
-  let day = new URLSearchParams(location.hash.split('?')[1] || '').get('day') || istToday(), canEdit = false;
+  let day = new URLSearchParams(location.hash.split('?')[1] || '').get('day') || istToday(), canEdit = false, chats = {};
   main.innerHTML = `<div class="topline"><div><h1>Bookings</h1><p id="bday"></p></div><button class="btn btn-primary" id="badd" hidden>${I.plus}Add a booking</button></div>
     <div class="filters"><button class="btn btn-line btn-sm" data-step="-1">Day before</button><input class="input" type="date" id="bdate" aria-label="Day" style="width:auto"><button class="btn btn-line btn-sm" data-step="1">Next day</button><button class="btn btn-quiet btn-sm" id="btoday">Today</button></div>
     <div class="notice bad" id="berr" role="alert" hidden></div><div class="notice" id="bowed" hidden></div><div class="list" id="blist" data-screen="bookings"></div>`;
+  const linkChats = () => $$('.brow', main).forEach(row => { const id = chats[row.dataset.id]; row.querySelector('.menu').innerHTML = id ? `<a class="btn btn-line btn-sm" href="#/${state.world}/chat/${esc(id)}">${I.chat}Her chat</a>` : ''; });
   const load = async () => {
     if (!$('#bdate')) return; // a change finished after another screen was opened
     const asked = day;
@@ -1864,7 +1785,7 @@ async function viewBookings(main) {
     if (!$('#blist') || asked !== day) return;
     canEdit = r.canEdit;
     $('#berr').hidden = !r.numbersHidden;
-    if (r.numbersHidden) $('#berr').textContent = 'Phone numbers are hidden: Connect is not answering, so this site cannot tell who must not be phoned. Ask the nurse before you call anyone.';
+    if (r.numbersHidden) $('#berr').textContent = 'Phone numbers are hidden: Connect is not answering, so this site cannot tell who must not be phoned. Ask the clinical lead before you call anyone.';
     $('#badd').hidden = !canEdit;
     $('#bowed').hidden = !r.deskRefundDays.length;
     $('#bowed').innerHTML = `Money to give back at Florem for cancelled visits on: ${r.deskRefundDays.map(d => `<button class="btn btn-line btn-sm" data-owed="${d}">${dayName(d)}</button>`).join(' ')}`;
@@ -1872,6 +1793,11 @@ async function viewBookings(main) {
     $('#bday').textContent = `${dayName(day)}. ${r.bookings.filter(b => b.status !== 'cancelled').length} booked.`;
     $('#blist').innerHTML = r.bookings.length ? r.bookings.map(b => bookingRow(b, canEdit)).join('') : '<div class="empty-state"><h3>No bookings on this day</h3></div>';
     bindBookings($('#blist'), r.bookings, load);
+    if (canEdit) return;
+    // A doctor's own view. The links come after the list; without an answer there are none.
+    $('#blist').classList.add('own');
+    linkChats();
+    api('GET', 'admin/chats/bookings').then(x => { chats = x.chats; }, () => { chats = {}; }).then(linkChats);
   };
   const show = d => { day = d; history.replaceState(null, '', `#/${state.world}/bookings?day=${d}`); state.lastHash = location.hash; $('#blist').innerHTML = '<div class="empty-state">Loading…</div>'; load(); };
   $$('[data-step]', main).forEach(b => (b.onclick = () => show(new Date(Date.parse(day) + Number(b.dataset.step) * 864e5).toISOString().slice(0, 10))));
@@ -1893,7 +1819,7 @@ function paidText(b) {
 }
 const canPayDesk = b => b.mode === 'visit' && ['booked', 'attended'].includes(b.status) && !b.paidAt && !b.deskPaidAt;
 const bookingRow = (b, canEdit) => `<div class="brow st-${b.status}" data-id="${esc(b.id)}"><b class="bt">${istTime(b.start)}</b>
-  <span><b>${esc(b.name)}</b><small>${b.age ? `Age ${b.age}. ` : ''}${b.callUnsafe ? '<b class="ewarn">Do not phone her. Ask the nurse.</b>' : b.phone ? `<a href="tel:+${esc(b.phone)}">${intlPhone(esc(b.phone))}</a>` : 'Number hidden'}</small></span>
+  <span><b>${esc(b.name)}</b><small>${b.age ? `Age ${b.age}. ` : ''}${b.callUnsafe ? '<b class="ewarn">Do not phone her. Ask the clinical lead.</b>' : b.phone ? `<a href="tel:+${esc(b.phone)}">${intlPhone(esc(b.phone))}</a>` : b.phone === '' ? '' : 'Number hidden'}</small></span>
   <span>${esc(b.diaryName)}${b.shared && ['booked', 'held'].includes(b.status) ? '<small>No doctor yet</small>' : ''}<small>${b.mode === 'video' ? 'Video' : 'Visit'}, ${BSOURCE[b.source]}</small></span>
   <span><span class="chip">${b.status === 'held' && new Date(b.holdUntil) < new Date() ? 'Not paid in time' : BSTATUS[b.status]}</span>${paidText(b)}${b.untold ? '<small class="ewarn">She has not been told yet. Trying again.</small>' : ''}${b.note ? `<small>${esc(b.note)}</small>` : ''}</span>
   <span class="menu">${canEdit && (['booked', 'held'].includes(b.status) || canPayDesk(b) || b.deskRefundDue) ? `<button class="icon-btn" data-menu aria-label="Actions for ${esc(b.name)}">${I.more}</button><div class="menu-pop">
@@ -1912,7 +1838,7 @@ function bindBookings(list, rows, load) {
       } catch (ex) { toast(ex.message, { bad: true }); }
       load();
     };
-    const tell = chat ? 'She is told on WhatsApp.' : b.callUnsafe ? 'She must not be phoned now: ask the nurse how to tell her.' : 'She did not book on WhatsApp, so tell her yourself.';
+    const tell = chat ? 'She is told on WhatsApp.' : b.callUnsafe ? 'She must not be phoned now: ask the clinical lead how to tell her.' : 'She did not book on WhatsApp, so tell her yourself.';
     bindMenu(row, {
       attended: () => act('attended', null, 'Recorded.'),
       back: async () => { if (await confirmDialog({ title: `${esc(b.name)} has her money back?`, body: 'Record this only when she has it. The reminder then goes away.', ok: 'Yes, she has it' })) act('desk-refunded', null, 'Recorded.'); },
@@ -2020,7 +1946,7 @@ async function viewDiaries(main, week) {
   const row = d => {
     const later = d.daysOff.filter(x => !days.includes(x));
     return `<tr data-id="${d.id}" class="${d.active ? '' : 'closed'}"><th scope="row"><div class="dname"><b>${esc(d.name)}</b><button class="btn btn-line btn-sm" data-edit aria-label="Edit ${esc(d.name)}">Edit</button></div>
-      <p>${d.shared ? 'Shared by the hospital: no doctor of its own' : esc(d.about || 'No line about this doctor yet')}</p>
+      <p>${d.shared ? 'Shared by the hospital: no doctor of its own' : esc(d.about || 'No speciality yet: the assistant cannot tell when to recommend this doctor')}</p>
       <span class="chips">${d.active ? '' : '<span class="chip hot">Closed for booking</span>'}<span class="chip ${d.offersVideo ? 'video' : 'novideo'}">${d.offersVideo ? `${I.video}Video ${d.videoFee ? `₹${d.videoFee}` : 'free'}` : 'No video'}</span><span class="chip">Visit ${d.visitFee ? `₹${d.visitFee}` : 'fee not set'}</span><span class="chip">${d.slotMinutes} min</span></span>
       ${later.length ? `<p>Also off: ${later.slice(0, 3).map(shortDay).join(', ')}${later.length > 3 ? ` and ${later.length - 3} more` : ''}</p>` : ''}</th>${days.map(x => cell(d, x)).join('')}</tr>`;
   };
@@ -2074,7 +2000,7 @@ function diaryDialog(x, after, focusDay = null) {
   const d = openDialog(`<h2>${x ? `Edit ${esc(x.name)}` : 'Add a diary'}</h2><form id="yf">
     <div class="two"><label class="field"><span>Doctor or diary name</span><input class="input" name="name" value="${esc(x?.name || '')}" required maxlength="100"></label>
     <label class="field"><span>Code</span><input class="input" name="code" value="${esc(x?.code || '')}" required maxlength="20"><small>The WhatsApp assistant uses the same code.</small></label></div>
-    <label class="field"><span>About, one line (optional)</span><input class="input" name="about" value="${esc(x?.about || '')}" maxlength="80" placeholder="e.g. Pregnancy and high-risk care"><small>Women read this on WhatsApp when they choose a doctor.</small></label>
+    <label class="field"><span>Speciality, one line</span><input class="input" name="about" value="${esc(x?.about || '')}" maxlength="80" placeholder="e.g. High-risk pregnancy"><small>The WhatsApp assistant recommends a doctor by this line, and women read it there. Not needed for the shared diary.</small></label>
     <div class="three"><label class="field"><span>Minutes each</span><input class="input" type="number" name="slot" min="5" max="240" value="${x?.slotMinutes || 15}" required></label>
     <label class="field"><span>Visit fee, ₹</span><input class="input" type="number" name="vfee" min="0" value="${x?.visitFee ?? ''}"><small>Empty: she cannot pay it on WhatsApp.</small></label>
     <label class="field"><span>Video fee, ₹</span><input class="input" type="number" name="fee" min="0" value="${x?.videoFee ?? ''}"><small>Empty: free.</small></label></div>
@@ -2104,8 +2030,13 @@ function diaryDialog(x, after, focusDay = null) {
     const data = { name: f.name.value, about: f.about.value, code: f.code.value, slotMinutes: f.slot.value, offersVideo: f.video.checked, visitFee: f.vfee.value, videoFee: f.fee.value, active: f.active.checked, hours: $$('.hday', box).flatMap(read) };
     const btn = f.querySelector('.dstick .btn-primary');
     busy(btn, true);
-    try { await api(x ? 'PUT' : 'POST', `admin/diaries${x ? `/${x.id}` : ''}`, data); d.close(); toast('Saved.'); after(); }
-    catch (ex) { const el = d.querySelector('#yErr'); el.textContent = ex.message; el.hidden = false; el.scrollIntoView({ block: 'nearest' }); busy(btn, false); }
+    try {
+      const { outside } = await api(x ? 'PUT' : 'POST', `admin/diaries${x ? `/${x.id}` : ''}`, data), on = [...new Set(outside)];
+      d.close(); toast('Saved.');
+      if (outside.length) await confirmDialog({ title: `${outside.length} booked outside these hours`, body: `On ${on.slice(0, 6).map(shortDay).join(', ')}${on.length > 6 ? ` and ${on.length - 6} more days` : ''}. They stay booked and are not told: move or cancel them under Bookings.`, ok: 'I will do that', cancel: 'Close' });
+      after();
+    }
+    catch (ex) { const el = d.querySelector('#yErr'); el.textContent = ex.message; el.hidden = false; el.scrollIntoView({ block: 'center' }); busy(btn, false); }
   };
 }
 
@@ -2121,7 +2052,7 @@ async function viewReport(main) {
     if (!$('#rbody')) return;
     const n = v => nf(v ?? 0), sum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
     const rows = [['New chats', n(w.new_chats)], ['Messages from women', n(w.messages_in)], ['Bookings', n(sum(w.bookings))], ['Missed visits', n(w.no_shows)], ['Call-backs asked for', n(w.call_leads)], ['Call-backs reached', n(w.call_leads_reached)],
-      ['Emergencies', n(w.emergencies?.emergency)], ['Distress cases', n(w.emergencies?.distress)], ['Usual wait for an emergency call-back', w.emergency_callback_minutes == null ? 'Not known' : `${n(w.emergency_callback_minutes)} min`], ['Questions for a nurse', n(sum(w.drafts))]];
+      ['Emergencies', n(w.emergencies?.emergency)], ['Distress cases', n(w.emergencies?.distress)], ['Usual wait for an emergency call-back', w.emergency_callback_minutes == null ? 'Not known' : `${n(w.emergency_callback_minutes)} min`]];
     const table = (head, body) => `<table class="rtable"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${body.map(([k, ...v]) => `<tr><th scope="row">${esc(k)}</th>${v.map(x => `<td>${x === null ? 'Not known' : n(x)}</td>`).join('')}</tr>`).join('')}</table>`;
     $('#rbody').innerHTML = `<section class="box" style="margin-bottom:14px"><h3>Doctors, last ${days} days</h3><p class="muted">Outreached: women whose first ever message on WhatsApp came through that doctor's link. Booked: women who made a booking that was not cancelled, by WhatsApp, phone or at the desk. Bookings nobody has given to a doctor yet count under Florem. Outreached and booked: women in both. Each woman counts once.</p>
       ${table(['Doctor', 'Outreached', 'Booked', 'Outreached and booked'], doctors.map(d => [d.name, d.outreached, d.booked, d.both]))}
@@ -2148,6 +2079,17 @@ function chatMessages(messages) {
   }).join('') || '<div class="empty-state"><h3>No messages yet</h3></div>';
 }
 
+const STORY = { symptom: 'Symptom', timing: 'Since when', strength: 'How strong', worse: 'Worse with', better: 'Better with', food: 'Food', daily_life: 'Daily life', feelings: 'Feelings',
+  tried: 'Already tried', concern: 'Her worry', history: 'Health history', preference: 'Her wish', for_whom: 'For whom' };
+/** What she told the assistant, by trouble, the latest trouble first; what belongs to no trouble comes last. */
+function chatStory(story) {
+  const topics = new Map();
+  for (const s of story) topics.set(s.topic, [...(topics.get(s.topic) || []), s]);
+  const last = ([topic, items]) => (topic ? Math.max(...items.map(s => Date.parse(s.at))) : 0);
+  return [...topics].sort((a, b) => last(b) - last(a)).map(([topic, items]) => `<h3>${esc(topic || 'Also')}</h3><ul>${items.map(s => `<li><b>${esc(STORY[s.kind] || s.kind.replaceAll('_', ' '))}</b>
+    <span>${s.means ? `${esc(s.means)} <q>${esc(s.text)}</q>` : `<q>${esc(s.text)}</q>`}</span><small>${fmtDate(`${istDayOf(s.at)}T12:00`)}</small></li>`).join('')}</ul>`).join('');
+}
+
 function chatSide(c) {
   const facts = [['Pregnancy', c.weeks ? `${c.weeks} weeks` : (c.stage || '').replaceAll('_', ' ')], ['Age', c.age]].filter(([, v]) => v);
   const row = b => `<li><b>${dayName(istDayOf(b.start))}, ${istTime(b.start)}</b><span>${esc(b.diaryName)}, ${b.mode === 'video' ? 'video' : 'visit'}</span><span class="chip">${BSTATUS[b.status]}</span>${paidText(b)}
@@ -2166,7 +2108,8 @@ async function viewChat(main, id) {
       <button class="btn btn-line btn-sm" id="cinfo" type="button" aria-expanded="false" aria-controls="cside">Details</button></header>
     <section class="cconv" aria-label="Conversation">
       <div class="cstrip" id="cfail" role="alert" hidden></div>
-      <div class="cstrip stop" id="cnocall" hidden>${I.nophone}<p><b>DO NOT PHONE.</b> She may be hurt at home and has not said that a call is safe. Answer her only here.</p>${isNurse() ? '<button class="btn btn-sm" type="button" id="csafe">A call is safe now</button>' : ''}</div>
+      <div class="cstrip stop" id="cnocall" hidden>${I.nophone}<p><b>DO NOT PHONE.</b> She may be hurt at home and has not said that a call is safe. Answer her only here.</p>${state.user.decidesCallSafe ? '<button class="btn btn-sm" type="button" id="csafe">A call is safe now</button>' : ''}</div>
+      <details class="cstory" id="cstory" open hidden><summary>What she told us</summary><p>In her own words, from WhatsApp. Not a medical assessment.</p><div id="cstorylist"></div></details>
       <div class="cscroll" id="cmsgs" data-screen="chat" tabindex="0" role="region" aria-label="Messages"><div class="empty-state">Loading…</div></div>
       <form class="cform" id="cform"><button class="btn btn-primary btn-sm cnew" id="cnew" type="button" hidden>${I.down}New message</button><div class="cbar" id="cbar"></div>
         <div class="cwrite" id="cwrite"><label class="sr" for="ctext">Your message to her</label><textarea class="textarea" id="ctext" name="text" maxlength="2000" rows="2" placeholder="Write to her. She reads it as “Florem: …”" aria-describedby="chint" required></textarea>
@@ -2192,6 +2135,8 @@ async function viewChat(main, id) {
     $('#cfacts').textContent = herFacts(c);
     $('#cstate').innerHTML = `<span class="chip ${c.takenOver ? 'mine' : ''}">${c.takenOver ? `${I.users}${esc(c.takenOverBy || 'Staff')} has this chat` : `${I.chat}The assistant is answering`}</span>${c.openEmergency ? `<span class="chip hot">${I.alert}${c.openEmergency.kind === 'emergency' ? 'Emergency open' : 'Distress case open'}</span>` : ''}`;
     $('#cnocall').hidden = !c.noCall;
+    $('#cstory').hidden = !c.story?.length;
+    $('#cstorylist').innerHTML = chatStory(c.story || []);
     const top = box.scrollTop;
     box.innerHTML = chatMessages(c.messages);
     $('#cside').innerHTML = chatSide(c);
@@ -2210,7 +2155,7 @@ async function viewChat(main, id) {
     };
     const safe = $('#csafe');
     if (safe) safe.onclick = async () => {
-      // What the nurse has read when deciding: if she writes meanwhile, Connect refuses.
+      // What was read before deciding: if she writes meanwhile, Connect refuses.
       const seen = c.messages.findLast(m => m.fromHer)?.at;
       if (!(await confirmDialog({ title: 'Is a call safe for her now?', body: 'Say yes only if you are sure, for example because she told you so. All staff then see her number and can phone her again. This does not close her case. Your name is recorded.', ok: 'Yes, a call is safe', cancel: 'No, do not phone', danger: true }))) return;
       try { await api('POST', `${url}/call-safe`, { seen }); toast('Recorded. She can be phoned again.'); }
