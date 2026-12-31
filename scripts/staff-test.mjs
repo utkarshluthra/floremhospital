@@ -414,6 +414,7 @@ const beside = [];
 for (const [doctorCode, time] of [['OTHER', '10:00'], ['FLRM', '11:00']]) beside.push((await bridge('/bookings', her(9, { doctorCode, start: at(20, time), phone: '919800000009' }))).data.bookingId);
 r = (await people.doctor('GET', `admin/chats/${CTX}`)).data.chat;
 ok(beside.every(Boolean) && r.bookings.length === 1 && r.bookings[0].id === beside[0] && !('phone' in r.bookings[0]), "a doctor's chat brings her booking in their own diary only", r);
+for (const name of ['Asha', null, undefined]) { desk[`/conversations/${CTX}`].name = name; ok((await people.doctor('GET', `admin/chats/${CTX}`)).data.chat.name === name, `a doctor's chat passes on her name: ${name}`); }
 const links = async (who = people.doctor) => { const x = await who('GET', 'admin/chats/bookings'); return x.data.chats ? JSON.stringify(x.data.chats) : x.status; };
 ok(await links() === '{}', 'an older assistant names no bookings: no links');
 desk['/conversations'][0].appointments = [...beside, UUID, 'x'];
