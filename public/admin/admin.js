@@ -2073,6 +2073,17 @@ function chatMessages(messages) {
   }).join('') || '<div class="empty-state"><h3>No messages yet</h3></div>';
 }
 
+const STORY = { symptom: 'Symptom', timing: 'Since when', strength: 'How strong', worse: 'Worse with', better: 'Better with', food: 'Food', daily_life: 'Daily life', feelings: 'Feelings',
+  tried: 'Already tried', concern: 'Her worry', history: 'Health history', preference: 'Her wish', for_whom: 'For whom' };
+/** What she told the assistant, by trouble, the latest trouble first; what belongs to no trouble comes last. */
+function chatStory(story) {
+  const topics = new Map();
+  for (const s of story) topics.set(s.topic, [...(topics.get(s.topic) || []), s]);
+  const last = ([topic, items]) => (topic ? Math.max(...items.map(s => Date.parse(s.at))) : 0);
+  return [...topics].sort((a, b) => last(b) - last(a)).map(([topic, items]) => `<h3>${esc(topic || 'Also')}</h3><ul>${items.map(s => `<li><b>${esc(STORY[s.kind] || s.kind.replaceAll('_', ' '))}</b>
+    <span>${s.means ? `${esc(s.means)} <q>${esc(s.text)}</q>` : `<q>${esc(s.text)}</q>`}</span><small>${fmtDate(`${istDayOf(s.at)}T12:00`)}</small></li>`).join('')}</ul>`).join('');
+}
+
 function chatSide(c) {
   const facts = [['Pregnancy', c.weeks ? `${c.weeks} weeks` : (c.stage || '').replaceAll('_', ' ')], ['Age', c.age]].filter(([, v]) => v);
   const row = b => `<li><b>${dayName(istDayOf(b.start))}, ${istTime(b.start)}</b><span>${esc(b.diaryName)}, ${b.mode === 'video' ? 'video' : 'visit'}</span><span class="chip">${BSTATUS[b.status]}</span>${paidText(b)}
@@ -2092,6 +2103,7 @@ async function viewChat(main, id) {
     <section class="cconv" aria-label="Conversation">
       <div class="cstrip" id="cfail" role="alert" hidden></div>
       <div class="cstrip stop" id="cnocall" hidden>${I.nophone}<p><b>DO NOT PHONE.</b> She may be hurt at home and has not said that a call is safe. Answer her only here.</p>${state.user.decidesCallSafe ? '<button class="btn btn-sm" type="button" id="csafe">A call is safe now</button>' : ''}</div>
+      <details class="cstory" id="cstory" open hidden><summary>What she told us</summary><p>In her own words, from WhatsApp. Not a medical assessment.</p><div id="cstorylist"></div></details>
       <div class="cscroll" id="cmsgs" data-screen="chat" tabindex="0" role="region" aria-label="Messages"><div class="empty-state">Loading…</div></div>
       <form class="cform" id="cform"><button class="btn btn-primary btn-sm cnew" id="cnew" type="button" hidden>${I.down}New message</button><div class="cbar" id="cbar"></div>
         <div class="cwrite" id="cwrite"><label class="sr" for="ctext">Your message to her</label><textarea class="textarea" id="ctext" name="text" maxlength="2000" rows="2" placeholder="Write to her. She reads it as “Florem: …”" aria-describedby="chint" required></textarea>
@@ -2117,6 +2129,8 @@ async function viewChat(main, id) {
     $('#cfacts').textContent = herFacts(c);
     $('#cstate').innerHTML = `<span class="chip ${c.takenOver ? 'mine' : ''}">${c.takenOver ? `${I.users}${esc(c.takenOverBy || 'Staff')} has this chat` : `${I.chat}The assistant is answering`}</span>${c.openEmergency ? `<span class="chip hot">${I.alert}${c.openEmergency.kind === 'emergency' ? 'Emergency open' : 'Distress case open'}</span>` : ''}`;
     $('#cnocall').hidden = !c.noCall;
+    $('#cstory').hidden = !c.story?.length;
+    $('#cstorylist').innerHTML = chatStory(c.story || []);
     const top = box.scrollTop;
     box.innerHTML = chatMessages(c.messages);
     $('#cside').innerHTML = chatSide(c);

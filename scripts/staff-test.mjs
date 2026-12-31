@@ -238,6 +238,11 @@ ok((await people.on_call('POST', `admin/chats/${UUID}/takeover`, { on: true })).
 ok((await people.on_call('POST', `admin/chats/${UUID}/messages`, { text: ' Are you safe? ' })).status === 200 && connect.calls.at(-1).body === '{"text":"Are you safe?"}', 'a message reaches Connect');
 ok((await people.on_call('POST', `admin/chats/${UUID}/messages`, { text: ' ' })).status === 422, 'an empty message is refused');
 for (const role of ['front_desk', 'website']) ok((await people[role]('GET', `admin/chats/${UUID}`)).status === 403, `${role} cannot open a chat`);
+ok(!('story' in r.data.chat), 'a chat without a story has none');
+chat.story = [{ kind: 'symptom', text: 'I keep vomiting', means: null, topic: 'Nausea and vomiting', at: '2026-12-31T10:00:00Z' }];
+r = await people.on_call('GET', `admin/chats/${UUID}`);
+ok(JSON.stringify(r.data.chat.story) === JSON.stringify(chat.story), 'other staff who may open the chat get her story', r);
+for (const role of ['front_desk', 'website']) { r = await people[role]('GET', `admin/chats/${UUID}`); ok(r.status === 403 && !JSON.stringify(r.data).includes('vomiting'), `${role} gets nothing of her story`, r); }
 const safe = (who, body = { seen: '2026-12-28T10:00:00.000Z' }) => people[who]('POST', `admin/chats/${UUID}/call-safe`, body);
 ok((await safe('clinical_lead')).status === 200 && connect.calls.at(-1).path === `/bridge/ops/conversations/${UUID}/call-safe` && connect.calls.at(-1).body === '{"seen":"2026-12-28T10:00:00.000Z"}' && connect.calls.at(-1).who.role === 'clinical_lead', 'the clinical lead decides that a call is safe');
 const asked = connect.calls.length;
@@ -391,6 +396,20 @@ r = await people.doctor('GET', `admin/chats/${CTX}`);
 ok(r.data.chat?.noCall && r.data.chat.messages[0].text === 'Hello' && !JSON.stringify(r.data).includes('98000'), 'her chat says do not phone, and has no number', r);
 for (const [says, shown] of [[undefined, true], [false, false]]) { desk[`/conversations/${CTX}`].no_call = says; ok((await people.doctor('GET', `admin/chats/${CTX}`)).data.chat.noCall === shown, `no_call ${says}: ${shown ? 'counts as unsafe' : 'safe to phone'}`); }
 ok((await people.doctor('GET', `admin/chats/${UUID}`)).status === 404, "a colleague's chat stays closed");
+ok(!('story' in (await people.doctor('GET', `admin/chats/${CTX}`)).data.chat), "a doctor's chat without a story has none");
+const story = [{ kind: 'symptom', text: '<img src=x onerror=alert(1)>', means: null, topic: 'Headache', at: '2026-12-29T10:00:00Z' }, { kind: 'for_whom', text: 'for me', means: null, topic: null, at: '2026-12-31T11:00:00Z' },
+  { kind: 'symptom', text: 'I keep vomiting', means: null, topic: 'Nausea <b>', at: '2026-12-31T10:00:00Z' }, { kind: 'worse', text: 'haan ji', means: 'worse after meals', topic: 'Nausea <b>', at: '2026-12-31T20:00:00Z' }, { kind: 'new_<i>', text: 'x', means: '<u>', topic: 'Headache', at: '2026-12-29T10:01:00Z' }];
+desk[`/conversations/${CTX}`].story = story;
+desk[`/conversations/${UUID}`].story = story;
+r = await people.doctor('GET', `admin/chats/${CTX}`);
+ok(JSON.stringify(r.data.chat.story) === JSON.stringify(story), "a doctor's chat brings what she told the assistant", r);
+r = await people.doctor('GET', `admin/chats/${UUID}`);
+ok(r.status === 404 && !JSON.stringify(r.data).includes('vomiting'), "nothing of a colleague's patient's story", r);
+// The card's own code, taken out of the panel: there is no browser here.
+const panel = await readFile('public/admin/admin.js', 'utf8');
+const card = new Function(`${['const esc = ', 'const fmtDate = ', 'const istDayOf = '].map(s => panel.split('\n').find(l => l.startsWith(s))).join('\n')}\n${panel.match(/const STORY = [\s\S]*?\n}\n/)[0]}return chatStory;`)()(story);
+ok(!/<(img|i|u)\b/.test(card) && card.includes('<q>&lt;img src=x onerror=alert(1)&gt;</q>') && card.includes('<h3>Nausea &lt;b&gt;</h3>') && card.includes('new &lt;i&gt;') && card.includes('&lt;u&gt;'), 'HTML in her words is shown as text', card);
+ok([...card.matchAll(/<h3>(\w+)/g)].map(m => m[1]).join() === 'Nausea,Headache,Also' && card.includes('<b>Worse with</b>') && card.includes('worse after meals <q>haan ji</q>') && card.includes('1 Jan 2027'), 'the latest trouble first, the meaning before her words, dates in India time', card);
 const beside = [];
 for (const [doctorCode, time] of [['OTHER', '10:00'], ['FLRM', '11:00']]) beside.push((await bridge('/bookings', her(9, { doctorCode, start: at(20, time), phone: '919800000009' }))).data.bookingId);
 r = (await people.doctor('GET', `admin/chats/${CTX}`)).data.chat;
