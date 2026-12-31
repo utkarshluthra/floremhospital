@@ -1770,10 +1770,11 @@ const istTime = d => new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata'
 const dayName = day => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 async function viewBookings(main) {
-  let day = new URLSearchParams(location.hash.split('?')[1] || '').get('day') || istToday(), canEdit = false;
+  let day = new URLSearchParams(location.hash.split('?')[1] || '').get('day') || istToday(), canEdit = false, chats = {};
   main.innerHTML = `<div class="topline"><div><h1>Bookings</h1><p id="bday"></p></div><button class="btn btn-primary" id="badd" hidden>${I.plus}Add a booking</button></div>
     <div class="filters"><button class="btn btn-line btn-sm" data-step="-1">Day before</button><input class="input" type="date" id="bdate" aria-label="Day" style="width:auto"><button class="btn btn-line btn-sm" data-step="1">Next day</button><button class="btn btn-quiet btn-sm" id="btoday">Today</button></div>
     <div class="notice bad" id="berr" role="alert" hidden></div><div class="notice" id="bowed" hidden></div><div class="list" id="blist" data-screen="bookings"></div>`;
+  const linkChats = () => $$('.brow', main).forEach(row => { const id = chats[row.dataset.id]; row.querySelector('.menu').innerHTML = id ? `<a class="btn btn-line btn-sm" href="#/${state.world}/chat/${esc(id)}">${I.chat}Her chat</a>` : ''; });
   const load = async () => {
     if (!$('#bdate')) return; // a change finished after another screen was opened
     const asked = day;
@@ -1792,6 +1793,11 @@ async function viewBookings(main) {
     $('#bday').textContent = `${dayName(day)}. ${r.bookings.filter(b => b.status !== 'cancelled').length} booked.`;
     $('#blist').innerHTML = r.bookings.length ? r.bookings.map(b => bookingRow(b, canEdit)).join('') : '<div class="empty-state"><h3>No bookings on this day</h3></div>';
     bindBookings($('#blist'), r.bookings, load);
+    if (canEdit) return;
+    // A doctor's own view. The links come after the list; without an answer there are none.
+    $('#blist').classList.add('own');
+    linkChats();
+    api('GET', 'admin/chats/bookings').then(x => { chats = x.chats; }, () => { chats = {}; }).then(linkChats);
   };
   const show = d => { day = d; history.replaceState(null, '', `#/${state.world}/bookings?day=${d}`); state.lastHash = location.hash; $('#blist').innerHTML = '<div class="empty-state">Loading…</div>'; load(); };
   $$('[data-step]', main).forEach(b => (b.onclick = () => show(new Date(Date.parse(day) + Number(b.dataset.step) * 864e5).toISOString().slice(0, 10))));
